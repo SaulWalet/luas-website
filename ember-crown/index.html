@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120c08">
+  <meta name="description" content="A single-player fantasy choose-your-own-adventure with hidden-odds combat. Everything, art, music and sound, is generated in code.">
+  <title>Embers of the Hollow Crown</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23201208' stroke='%23d9a24a' stroke-width='5'/%3E%3Cpath d='M50 18 C64 38 72 48 63 64 C58 72 42 72 37 64 C28 48 44 38 50 18Z' fill='%23ff9a3a'/%3E%3C/svg%3E">
+  <style>html, body { margin: 0; height: 100%; background: #08060a; }</style>
+  <script>
+    /* Loader. Classic scripts, never ES modules: Chromium blocks module scripts on file://, and this must run by opening this file.
+       Why a loader instead of plain <script src="js/..."> tags: some hosts (e.g. Vercel with cleanUrls + trailingSlash:false) serve this page at
+       ".../ember-crown" WITHOUT a trailing slash. The browser then resolves "js/core.js" against the parent folder and the game fails to load.
+       So when the URL looks like a folder without a slash, pin <base> to that folder first. Everywhere else (file://, ".../", ".../index.html") nothing changes.
+       To add a story file, add it to FILES below (tools/load.js, build-single.js and hosting-test.js read this list), then rebuild ember-crown-single.html (node tools/build-single.js). */
+    (function () {
+      var path = location.pathname, last = path.split('/').pop(), base = '';
+      if (location.protocol !== 'file:' && path.charAt(path.length - 1) !== '/' && !/\.html?$/i.test(last)) base = path + '/';
+      if (base) { var b = document.createElement('base'); b.href = base; document.head.insertBefore(b, document.head.firstChild); }
+
+      var FILES = ['js/core.js', 'js/data.js', 'js/intent.js', 'js/engine.js',
+        'js/story/meta.js', 'js/story/ch1.js', 'js/story/ch2.js', 'js/story/ch3.js', 'js/story/ch4.js', 'js/story/ch5.js', 'js/story/ch6.js',
+        'js/story/sands/meta.js', 'js/story/sands/k1.js', 'js/story/sands/k2.js', 'js/story/sands/k3.js', 'js/story/sands/k4.js', 'js/story/sands/k5.js',
+        'js/audio-files.js', 'js/audio.js', 'js/visuals.js', 'js/portraits.js', 'js/ui.js', 'js/main.js'];
+
+      function fail(msg) { /* a visible message instead of a blank page, so hosting problems are easy to diagnose */
+        var d = document.getElementById('load-error');
+        if (!d) { d = document.createElement('pre'); d.id = 'load-error'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;margin:0;padding:1rem;background:#120c08;color:#f0e2bd;white-space:pre-wrap;font:14px/1.4 monospace;overflow:auto'; (document.body || document.documentElement).appendChild(d); d.textContent = 'The game could not load all of its files.\n\n'; }
+        d.textContent += msg + '\n';
+      }
+      var started = false;
+      function loadScripts() {
+        if (started) return; started = true;
+        for (var i = 0; i < FILES.length; i++) {
+          var s = document.createElement('script'); s.src = FILES[i]; s.async = false; /* parallel download, in-order execution */
+          s.onerror = (function (el) { return function () { fail('Could not load ' + el.src); }; })(s);
+          document.head.appendChild(s);
+        }
+      }
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/style.css';
+      css.onload = loadScripts; css.onerror = function () { fail('Could not load ' + css.href); loadScripts(); };
+      document.head.appendChild(css);
+    })();
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="stage" aria-hidden="true">
+      <canvas id="bgA" class="bg"></canvas>
+      <canvas id="bgB" class="bg"></canvas>
+      <div id="vignette"></div>
+      <div id="flash"></div>
+    </div>
+    <section id="screen-title" class="screen active" aria-label="Title"></section>
+    <section id="screen-create" class="screen" aria-label="Character creation"></section>
+    <section id="screen-game" class="screen" aria-label="Game"></section>
+    <div id="modal-root"></div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <div id="chapter-card" aria-hidden="true"></div>
+  </div>
+  <noscript><p style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;background:#120c08;color:#f0e2bd;padding:2rem;font-family:serif">This game needs JavaScript. Everything runs locally in your browser.</p></noscript>
+</body>
+</html>
