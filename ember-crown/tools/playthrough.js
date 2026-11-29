@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* playthrough.js — automated random playthroughs through the real engine (same API the UI uses).
-   Run:  node tools/playthrough.js [--runs 600] [--seed 1]
+   Run:  node tools/playthrough.js [--runs 600] [--seed 1] [--story ember|<id>|all]
    Per step it checks: no exceptions, no template braces in any rendered text, A/B/C always offered (3 choices),
    HP/Bond bounds, phase consistency, rejected free-text leaves state untouched, hard step cap (no soft-locks).
    It also reports ending distribution, combat win-rates (random vs. sensible play), and scene coverage. */
@@ -8,6 +8,16 @@ const RPG = require('./load');
 const D = RPG.DATA, SC = RPG.SCENES;
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? +process.argv[i + 1] : d; };
 const RUNS = arg('runs', 600), SEED = arg('seed', 1);
+const strArg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
+const STORY = strArg('story', 'ember');
+if (STORY === 'all') { // one child process per story so each gets its own report and exit code
+  let bad = 0;
+  for (const id of Object.keys(RPG.STORIES)) { console.log(`\n===== story: ${id} =====`); const r = require('child_process').spawnSync(process.execPath, [__filename, ...process.argv.slice(2).filter((a, i, all) => a !== '--story' && all[i - 1] !== '--story'), '--story', id], { stdio: 'inherit' }); if (r.status !== 0) bad++; }
+  process.exit(bad ? 1 : 0);
+}
+if (!RPG.STORIES[STORY]) { console.error('unknown story: ' + STORY + ' (have: ' + Object.keys(RPG.STORIES).join(', ') + ')'); process.exit(2); }
+const TESTS = RPG.STORIES[STORY].tests;
+const STORY_SCENES = Object.keys(SC).filter((id) => SC[id].story === STORY);
 
 const FREE_TEXT = [
   'I sneak past quietly', 'try to persuade them to let us through', 'cast a spell at them', 'attack!', 'run away', 'look around carefully',
@@ -28,7 +38,7 @@ function setupFor(i) { // cycle every option so each class / fear / motivation /
   s.partner.traits = [traits[(i + 4) % 12], traits[(i + 7) % 12]];
   const body = (o, j) => { o.height = heights[(i + j) % heights.length]; o.build = builds[(i * 3 + j) % builds.length]; o.age = ages[(i + 2 * j) % ages.length]; o.voice = voices[(i + j) % voices.length]; };
   body(s.player, 0); body(s.partner, 3);
-  if (i % 9 === 0) s.partner.build = 'titanic'; // the special partner-only build: exercise every story branch that uses it
+  // the partner is always Towering + Titanic (D.partnerFixed): normalizeSetup enforces it, whatever is asked for here
   s.player.name = i % 7 === 0 ? 'X'.repeat(24) : s.player.name; s.partner.memory = i % 9 === 0 ? 'the "night" of *fire* & {braces}' : s.partner.memory;
   return RPG.normalizeSetup(s);
 }
@@ -90,7 +100,8 @@ function play(run, setup, policy, opts) {
   opts = opts || {};
   const ctx = { run, seed: SEED + run, setupTag: `${setup.player.cls}/${setup.partner.rel}/${policy}` };
   RPG.seedRng(ctx.seed);
-  const g = RPG.Game.create(setup);
+  const g = RPG.Game.create(setup, STORY);
+  if (g.S.setup.partner.build !== 'titanic' || g.S.setup.partner.height !== 'towering') fail(ctx, 'the partner is not Towering + Titanic');
   if (g.S.setup.player.build === 'titanic') fail(ctx, 'the hero has the partner-only build');
   const res = { ending: null, actions: 0, combats: [], visited: new Set(), bond: null, bondAtChoice: null, ctx };
   let guard = 0, cMin = 1, cMinQ = 1, cDown = false;
@@ -98,7 +109,7 @@ function play(run, setup, policy, opts) {
     let v;
     try { v = g.view(); checkView(ctx, g, v); } catch (e) { fail(ctx, `view() threw in ${g.S.scene}: ${e.message}`); break; }
     res.visited.add(v.scene);
-    if (v.scene === 'c6_choice' && res.bondAtChoice === null) res.bondAtChoice = g.S.bond;
+    if (v.scene === TESTS.bondScene && res.bondAtChoice === null) res.bondAtChoice = g.S.bond;
     if (v.phase === 'combat') { cMin = Math.min(cMin, g.S.hp / g.S.hpMax); cMinQ = Math.min(cMinQ, g.S.php / g.S.phpMax); if (g.S.combat.partnerDown) cDown = true; }
     if (v.phase === 'ending') { res.ending = v.ending.id; res.bond = g.S.bond; break; }
     try {
@@ -115,7 +126,7 @@ function play(run, setup, policy, opts) {
         if (g.S.combat && !g.S.combat.over && g.S.combat.round > 60) { fail(ctx, `combat in ${v.scene} exceeded 60 rounds`); break; }
       } else {
         let forced = opts.force && opts.force(g, v);
-        if (forced === undefined && (policy === 'caring' || policy === 'selfish')) forced = v.scene === 'c6_choice' ? 0 : pickBySentiment(g, policy);
+        if (forced === undefined && (policy === 'caring' || policy === 'selfish')) forced = v.scene === TESTS.bondScene ? 0 : pickBySentiment(g, policy);
         if (forced !== undefined) g.choose(forced);
         else if (v.free && RPG.rand() < 0.2) {
           const snap = JSON.stringify({ s: g.S.scene, ph: g.S.phase, hp: g.S.hp, b: g.S.bond, f: g.S.flags });
@@ -138,9 +149,11 @@ function play(run, setup, policy, opts) {
 {
   const forced = RPG.normalizeSetup({ player: { build: 'titanic' }, partner: { build: 'titanic' } });
   if (forced.player.build === 'titanic') problems.push('partner-only build leaked onto the hero');
-  if (forced.partner.build !== 'titanic') problems.push('the partner lost their explicitly chosen special build');
+  if (forced.partner.build !== 'titanic') problems.push('the partner lost the special build');
+  const small = RPG.normalizeSetup({ partner: { build: 'slight', height: 'short' } });
+  if (small.partner.build !== 'titanic' || small.partner.height !== 'towering') problems.push('the partner build/height lock did not hold: ' + small.partner.build + '/' + small.partner.height);
   RPG.seedRng(99);
-  for (let i = 0; i < 2000; i++) { const s = RPG.randomSetup(); if (s.player.build === 'titanic' || s.partner.build === 'titanic') { problems.push('a random setup picked the special build'); break; } }
+  for (let i = 0; i < 2000; i++) { const s = RPG.randomSetup(); if (s.player.build === 'titanic') { problems.push('a random setup gave the hero the special build'); break; } if (s.partner.build !== 'titanic' || s.partner.height !== 'towering') { problems.push('a random setup gave the partner a different build/height'); break; } }
 }
 
 /* ---------- runs ---------- */
@@ -161,19 +174,13 @@ for (let i = 0; i < RUNS; i++) {
 
 /* targeted runs: force the final choice at different bond levels so every ending is exercised, and check each is reached */
 const forced = {};
-const targets = [
-  { name: 'relight, bond high', bond: 17, pick: { c6_choice: 0 }, expect: ['dawn', 'embers'] },
-  { name: 'relight, bond mid', bond: 8, pick: { c6_choice: 0 }, expect: ['embers', 'parting', 'dawn'] },
-  { name: 'relight, bond very low', bond: 2, pick: { c6_choice: 0 }, expect: ['parting'] },
-  { name: 'slay the dragon', bond: 10, pick: { c6_choice: 1 }, expect: ['slayer'] },
-  { name: 'take the crown', bond: 10, pick: { c6_choice: 2 }, expect: ['crown'] },
-];
+const targets = TESTS.targets; // per story, from its defineStory(): { name, bond, clues?, flags?, pick, expect }
 for (const t of targets) {
   forced[t.name] = {};
   for (let i = 0; i < 40; i++) {
     const r = play(10000 + i, setupFor(i * 7 + 1), 'smart', {
-      onScene: (g, v) => { if (v.scene === 'c6_choice' && g.__setFor !== g.S.visited.c6_choice) { g.S.bond = t.bond; g.__setFor = g.S.visited.c6_choice; } },
-      force: (g, v) => (t.pick[v.scene] !== undefined ? t.pick[v.scene] : undefined),
+      onScene: (g, v) => { if (v.scene === TESTS.bondScene && g.__setFor !== g.S.visited[TESTS.bondScene]) { g.S.bond = t.bond; if (t.clues !== undefined) g.S.clues = t.clues; (t.flags || []).forEach((f) => { g.S.flags[f] = true; }); g.__setFor = g.S.visited[TESTS.bondScene]; } },
+      force: (g, v) => (v.scene === TESTS.bondScene ? t.pick : undefined),
     });
     if (r.ending) forced[t.name][r.ending] = (forced[t.name][r.ending] || 0) + 1;
     else fail(r.ctx, `targeted run "${t.name}" produced no ending`);
@@ -204,8 +211,8 @@ const hist = (a) => { const b = {}; a.forEach((x) => { const k = Math.min(20, Ma
 const avg = (a) => (a.reduce((x, y) => x + y, 0) / (a.length || 1)).toFixed(1);
 console.log('\nBond when reaching the final choice (0-20):');
 policies.forEach((p) => console.log(`  ${p.padEnd(8)} avg ${avg(bondHist[p])}  [${hist(bondHist[p])}]`));
-const never = Object.keys(SC).filter((id) => !visited.has(id));
-console.log(`\nScene coverage: ${visited.size}/${Object.keys(SC).length}` + (never.length ? `  never visited: ${never.join(', ')}` : ''));
+const never = STORY_SCENES.filter((id) => !visited.has(id));
+console.log(`\nScene coverage: ${visited.size}/${STORY_SCENES.length}` + (never.length ? `  never visited: ${never.join(', ')}` : ''));
 if (never.length) fail({ run: '-', seed: '-', setupTag: 'coverage' }, `scenes never visited by any run: ${never.join(', ')}`);
 
 if (problems.length) {

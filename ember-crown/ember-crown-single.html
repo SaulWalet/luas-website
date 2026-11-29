@@ -82,6 +82,7 @@ button { cursor: pointer; }
 .chip small { opacity: .7; }
 .chip.special { border-color: #b8742a; background: linear-gradient(#ffeab8, #f4c874); font-weight: 700; }
 .chip.special::before { content: "\2605 "; }
+.chip.locked { cursor: default; display: inline-block; }
 .chip.special[aria-pressed=true] { background: #8a3f08; color: #fff3d4; border-color: #3d1c04; }
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cls { display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid #a98a52; background: #fff4d2; color: #3a2610; border-radius: 10px; padding: 6px 8px; }
@@ -523,6 +524,7 @@ button { cursor: pointer; }
     tall: B('Tall', 'tall', 'You look over most heads. Guards notice you first.', { intimidate: 0.03, sneak: -0.02 }),
     towering: B('Towering', 'towering', 'Doorframes are your enemy.', { intimidate: 0.05, force: 0.02, sneak: -0.05 }),
   };
+  heights.towering.aura = { intimidate: 0.05, sneak: -0.04 }; // presence: how the partner's size shifts the PLAYER's checks (a partner this tall cannot hide)
   const builds = {
     slight: B('Slight', 'slight', 'Light on your feet, easy to knock down.', { sneak: 0.04, flee: 0.03, force: -0.04, endure: -0.04, protect: -0.02 }, -2),
     lean: B('Lean', 'lean', 'Wiry and quick.', { flee: 0.03, sneak: 0.02 }, -1),
@@ -533,7 +535,8 @@ button { cursor: pointer; }
     titanic: B('Titanic', 'titanically muscled', 'Biceps the size of heads, quads the size of torsos. Only your partner can be built like this.', { force: 0.1, intimidate: 0.06, endure: 0.06, protect: 0.05, sneak: -0.08, flee: -0.06 }, 5),
   };
   builds.titanic.only = 'partner'; // special option: selectable and storable ONLY on the partner (enforced in fillChar, the UI and the validator)
-  builds.titanic.dmg = 1.2;         // the partner also hits 20% harder in fights
+  builds.titanic.dmg = 1.2;
+  builds.titanic.aura = { intimidate: 0.05, force: 0.04, protect: 0.04, sneak: -0.04 };         // the partner also hits 20% harder in fights
   const ages = {
     young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),
     adult: B('Adult', 'adult', 'In your prime.'),
@@ -548,6 +551,8 @@ button { cursor: pointer; }
     rasping: B('Rasping', 'rasping', 'Gravel and smoke. Unsettling.', { intimidate: 0.03, persuade: -0.02 }),
   };
   const bodyTables = { height: heights, build: builds, age: ages, voice: voices };
+  /* The partner is ALWAYS this tall and strong (locked in the creation screen and enforced in fillChar / on load). Clear this object to make them freely choosable again. */
+  const partnerFixed = { height: 'towering', build: 'titanic' };
 
   const conds = {
     bruised: { name: 'Bruised ribs', desc: 'Lower odds on agile actions.', skills: ['sneak', 'flee', 'force', 'trick'], pen: 0.12, left: 4 },
@@ -568,6 +573,10 @@ button { cursor: pointer; }
     silvered: { name: 'Silvered blade', desc: 'Bites the restless dead.', bonus: { force: 0.04 } },
     mask: { name: 'Masquerade mask', desc: 'A face that is not yours.', bonus: { persuade: 0.04, sneak: 0.03 } },
     signet: { name: "Tamsin's signet", desc: 'The Warden of Highcairn vouches for you.', bonus: { persuade: 0.04 } },
+    button: { name: 'Horn button', desc: 'Found in the dead steward\u2019s fist.', key: true },
+    vial: { name: 'Tincture vial', desc: 'Foxglove, from the Lady\u2019s medicine.', key: true },
+    ledger: { name: 'Steward\u2019s ledger', desc: 'Marrick\u2019s private accounts.', key: true },
+    furs: { name: 'Fur-lined cloak', desc: 'Keeps the blizzard out.', bonus: { endure: 0.05, flee: 0.02 } },
     shard1: { name: 'Sunstone shard (I)', desc: 'Warm to the touch.', key: true },
     shard2: { name: 'Sunstone shard (II)', desc: 'Pulses faintly in the dark.', key: true },
     shard3: { name: 'Sunstone shard (III)', desc: 'The brightest of the three.', key: true },
@@ -616,6 +625,21 @@ button { cursor: pointer; }
       { v: 'brands with a white-hot palm', d: [8, 13], w: 3, tell: "Voss's hand blazes white." },
       { v: 'unleashes a ring of fire through', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'The air around Voss ripples with heat.' },
     ] }] }),
+    wolf: E({ name: 'Starving Wolf', hp: 18, def: 0.04, icon: 'wolf', mind: true, moves: [
+      { v: 'snaps at', d: [4, 7], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
+      { v: 'lunges at', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
+    ] }),
+    aldane: E({ name: 'Captain Aldane', hp: 54, def: 0.1, icon: 'knight', mind: true, moves: [
+      { v: 'swings a heavy sabre at', d: [6, 10], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
+      { v: 'drives a shield into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.35 }, tell: 'Aldane raises his shield like a hammer.' },
+    ] }),
+    brandt: E({ name: 'Doctor Brandt', hp: 62, def: 0.08, icon: 'doctor', mind: true, moves: [
+      { v: 'jabs a poisoned needle at', d: [5, 8], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
+      { v: 'hurls a flask of caustic salts at', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.3 }, tell: 'Brandt uncorks a flask with her teeth.' },
+    ], phases: [{ at: 0.5, text: "Brandt tears off her gloves. 'I did all of it for this keep,' she hisses. 'All of it.'", moves: [
+      { v: 'lashes out with a scalpel at', d: [7, 11], w: 3, tell: 'Brandt stops being careful.' },
+      { v: 'flings a spray of caustic salts over', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Brandt empties the whole bottle.' },
+    ] }] }),
     auroth: E({ name: 'Auroth, the Cinder-Mother', hp: 240, def: 0.12, icon: 'dragon', mind: false, boss: true, moves: [
       { v: 'rakes with obsidian claws at', d: [9, 14], w: 3, tell: 'Auroth rears back, claws spread wide.' },
       { v: 'sweeps her tail through', d: [6, 10], aoe: true, w: 2, tell: "Auroth's tail coils behind her like a drawn bow." },
@@ -657,13 +681,14 @@ button { cursor: pointer; }
   const TUNING = {
     bondGain: 0.45,        // multiplier on every POSITIVE bond change in story data (losses apply in full): closeness is slow to build, quick to lose
     bondStartBase: 6,      // + relationship + how-you-met bonuses
-    enemyHp: 1.15,         // multiplier on every enemy's hit points
-    enemyDmg: 1.4,         // multiplier on every enemy's damage
+    enemyHp: 1.25,         // multiplier on every enemy's hit points
+    enemyDmg: 1.55,        // multiplier on every enemy's damage
     enemyDmgPerLevel: 0.05,// extra enemy damage per chapter after the first
     enemyHit: 0.9,         // chance an enemy attack connects
+    falter: 0.12,          // per round, chance a thinking enemy freezes at the sight of a partner with presence (towering/titanic); not in duels, not vs mindless bosses
   };
 
-  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, heights, builds, ages, voices, bodyTables, conds, items, enemies, generic, skillSfx, inspire };
+  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, heights, builds, ages, voices, bodyTables, partnerFixed, conds, items, enemies, generic, skillSfx, inspire };
 
   /* ---------- setup helpers ---------- */
   const keys = (o) => Object.keys(o);
@@ -683,6 +708,7 @@ button { cursor: pointer; }
       const t = D.bodyTables[k];
       if (!RPG.bodyAllowed(k, out[k], isPartner)) out[k] = pick(keys(t).filter((v) => !t[v].only)); // special options are never random and never leak to the wrong character
     });
+    if (isPartner) Object.keys(RPG.DATA.partnerFixed || {}).forEach((k) => { out[k] = RPG.DATA.partnerFixed[k]; });
     let tr = (out.traits || []).filter((t, i, a) => D.traits[t] && a.indexOf(t) === i).slice(0, 2);
     while (tr.length < 2) { const t = pick(keys(D.traits)); if (!tr.includes(t)) tr.push(t); }
     out.traits = tr;
@@ -704,7 +730,7 @@ button { cursor: pointer; }
     return RPG.normalizeSetup({ player: one(false), partner: one(true) }, rnd);
   };
   /** may this character have this physique value? (`only: 'partner'` options are partner-only) */
-  RPG.bodyAllowed = (attr, value, isPartner) => { const o = RPG.DATA.bodyTables[attr][value]; return !!o && (!o.only || (isPartner && o.only === 'partner')); };
+  RPG.bodyAllowed = (attr, value, isPartner) => { const o = RPG.DATA.bodyTables[attr][value]; if (isPartner && RPG.DATA.partnerFixed[attr]) return value === RPG.DATA.partnerFixed[attr]; return !!o && (!o.only || (isPartner && o.only === 'partner')); };
   RPG.bodyChoices = (attr, isPartner) => Object.keys(RPG.DATA.bodyTables[attr]).filter((v) => RPG.bodyAllowed(attr, v, isPartner));
   RPG.bodyHp = (o) => RPG.DATA.builds[o.build].hp + RPG.DATA.ages[o.age].hp;
   RPG.startBond = (setup) => RPG.DATA.TUNING.bondStartBase + RPG.DATA.rels[setup.partner.rel].bond + RPG.DATA.mets[setup.partner.met].bond;
@@ -789,9 +815,10 @@ button { cursor: pointer; }
   'use strict';
   const RPG = g.RPG, D = RPG.DATA, TPL = RPG.template;
   const SCENES = (RPG.SCENES = RPG.SCENES || {});
-  RPG.CHAPTERS = RPG.CHAPTERS || {};
-  RPG.START_SCENE = 'c1_tavern';
-  RPG.addScenes = (list) => list.forEach((s) => { if (SCENES[s.id]) throw new Error('Duplicate scene id: ' + s.id); SCENES[s.id] = s; });
+  /* A story is a set of scenes tagged with a story id plus metadata. Define it first, then register its scenes: RPG.addScenes(list, 'storyId'). */
+  RPG.STORIES = RPG.STORIES || {};
+  RPG.defineStory = (def) => { RPG.STORIES[def.id] = Object.assign({ chapters: {}, clues: {}, endings: 0, blurb: '', tests: {} }, def); };
+  RPG.addScenes = (list, story) => list.forEach((s) => { if (SCENES[s.id]) throw new Error('Duplicate scene id: ' + s.id); s.story = story || 'ember'; SCENES[s.id] = s; });
 
   const SAVE_KEY = 'emberCrown.save.v1', ENDINGS_KEY = 'emberCrown.endings.v1', SAVE_VERSION = 1;
   const CASTERS = ['mage', 'cleric', 'bard'];
@@ -799,8 +826,10 @@ button { cursor: pointer; }
   const clamp = RPG.clamp, rint = RPG.rint;
   const store = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } };
 
-  RPG.endingsSeen = () => { try { return JSON.parse(store().getItem(ENDINGS_KEY) || '[]'); } catch (e) { return []; } };
-  RPG.recordEnding = (id) => { try { const s = RPG.endingsSeen(); if (!s.includes(id)) { s.push(id); store().setItem(ENDINGS_KEY, JSON.stringify(s)); } } catch (e) { /* storage unavailable */ } };
+  // endings are stored as plain ids for the first story (older saves) and as "story:id" for the others
+  const rawEndings = () => { try { return JSON.parse(store().getItem(ENDINGS_KEY) || '[]'); } catch (e) { return []; } };
+  RPG.endingsSeen = (story) => { const st = story || 'ember'; return rawEndings().filter((k) => (st === 'ember' ? !k.includes(':') : k.startsWith(st + ':'))).map((k) => k.replace(/^[^:]*:/, '')); };
+  RPG.recordEnding = (id, story) => { try { const key = !story || story === 'ember' ? id : story + ':' + id, s = rawEndings(); if (!s.includes(key)) { s.push(key); store().setItem(ENDINGS_KEY, JSON.stringify(s)); } } catch (e) { /* storage unavailable */ } };
 
   function buildTags(setup) {
     const t = new Set();
@@ -819,8 +848,11 @@ button { cursor: pointer; }
   class Game {
     constructor(S) {
       this.S = S;
+      if (!S.story) S.story = 'ember';
+      if (S.clues === undefined) S.clues = 0;
       // saves made before the physique tags existed get neutral defaults
       ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!RPG.bodyAllowed(k, o[k], w === 'partner')) o[k] = def[k]; }); });
+      Object.assign(S.setup.partner, D.partnerFixed); // the partner's height and build are fixed
       this.tags = buildTags(S.setup);
       this.events = [];
       this.notes = [];
@@ -829,18 +861,20 @@ button { cursor: pointer; }
     }
 
     /* ---------- creation / persistence ---------- */
-    static create(rawSetup) {
+    static create(rawSetup, storyId) {
+      const story = RPG.STORIES[storyId || 'ember'];
+      if (!story) throw new Error('Unknown story ' + storyId);
       const setup = RPG.normalizeSetup(rawSetup);
       const cls = D.classes[setup.player.cls], pcls = D.classes[setup.partner.cls];
       const hp0 = cls.hp + RPG.bodyHp(setup.player), php0 = pcls.hp + RPG.bodyHp(setup.partner);
       const S = {
-        v: SAVE_VERSION, setup, ch: 1, level: 1, scene: null, phase: 'scene',
+        v: SAVE_VERSION, story: story.id, clues: 0, setup, ch: 1, level: 1, scene: null, phase: 'scene',
         hp: hp0, hpMax: hp0, mp: cls.res.max, mpMax: cls.res.max, php: php0, phpMax: php0,
         conds: [], pconds: [], bond: RPG.startBond(setup), flags: {}, items: { potion: 1 }, journal: [], visited: {},
         checkpoints: {}, combat: null, pending: null, ending: null, steps: 0,
       };
       const game = new Game(S);
-      game.enter(RPG.START_SCENE);
+      game.enter(story.start);
       return game;
     }
     static load() {
@@ -848,7 +882,8 @@ button { cursor: pointer; }
         const ls = store(); if (!ls) return null;
         const raw = ls.getItem(SAVE_KEY); if (!raw) return null;
         const S = JSON.parse(raw);
-        if (!S || S.v !== SAVE_VERSION || !SCENES[S.scene]) return null;
+        if (S && !S.story) S.story = 'ember'; // saves from before there were several stories
+        if (!S || S.v !== SAVE_VERSION || !SCENES[S.scene] || !RPG.STORIES[S.story]) return null;
         return new Game(S);
       } catch (e) { return null; }
     }
@@ -900,10 +935,10 @@ button { cursor: pointer; }
     }
     test(atom) {
       const S = this.S;
-      let m = atom.match(/^(bond|hp|php|mp|level|ch)(>=|<=|>|<|=)(-?\d+)$/);
+      let m = atom.match(/^(bond|hp|php|mp|level|ch|clues)(>=|<=|>|<|=)(-?\d+)$/);
       if (m) {
         const pct = (a, b) => (100 * a) / b;
-        const v = { bond: S.bond, hp: pct(S.hp, S.hpMax), php: pct(S.php, S.phpMax), mp: pct(S.mp, S.mpMax), level: S.level, ch: S.ch }[m[1]];
+        const v = { bond: S.bond, hp: pct(S.hp, S.hpMax), php: pct(S.php, S.phpMax), mp: pct(S.mp, S.mpMax), level: S.level, ch: S.ch, clues: S.clues || 0 }[m[1]];
         const n = +m[3];
         switch (m[2]) { case '>=': return v >= n; case '<=': return v <= n; case '>': return v > n; case '<': return v < n; default: return v === n; }
       }
@@ -928,6 +963,8 @@ button { cursor: pointer; }
       return this.t(raw).split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
     }
     pname() { return this.S.setup.partner.name; }
+    partnerAura() { const p = this.S.setup.partner; return Object.keys(D.bodyTables).some((k) => D.bodyTables[k][p[k]].aura); }
+    chTitle(ch) { const st = RPG.STORIES[this.S.story]; return ((st && st.chapters[ch]) || {}).title || ''; }
 
     /* ---------- hidden probabilities ---------- */
     skillBonus(skill) {
@@ -944,6 +981,7 @@ button { cursor: pointer; }
       Object.keys(D.bodyTables).forEach((k) => { pa += (D.bodyTables[k][su.partner[k]].skills[skill] || 0) * 0.5; });
       if (S.combat && S.combat.partnerDown) pa = 0;
       b += pa * 0.3 * (0.6 + S.bond * 0.04);
+      if (!(S.combat && S.combat.partnerDown)) Object.keys(D.bodyTables).forEach((k) => { const a = D.bodyTables[k][su.partner[k]].aura; if (a && a[skill]) b += a[skill]; }); // the partner's presence
       return Math.min(b, 0.45);
     }
     condPen(skill) {
@@ -993,6 +1031,7 @@ button { cursor: pointer; }
       if (fx.cure) { S.conds = []; S.pconds = []; this.notes.push('Your aches ease.'); }
       if (fx.rest) this.rest();
       if (fx.flag) arr(fx.flag).forEach((f) => { S.flags[f] = true; });
+      if (fx.clue) arr(fx.clue).forEach((c) => { const f = 'clue_' + c; if (S.flags[f]) return; S.flags[f] = true; S.clues = (S.clues || 0) + 1; const t = RPG.STORIES[S.story].clues[c]; this.notes.push('Clue: ' + (t || c)); this.emit('sfx', { n: 'bell' }); });
       if (fx.unflag) arr(fx.unflag).forEach((f) => { delete S.flags[f]; });
       if (fx.item) arr(fx.item).forEach((i) => {
         if (!D.items[i]) throw new Error('Unknown item ' + i);
@@ -1016,7 +1055,7 @@ button { cursor: pointer; }
           this.emit('level', { level: S.level });
         }
         S.ch = sc.ch;
-        this.emit('chapter', { ch: sc.ch, title: (RPG.CHAPTERS[sc.ch] || {}).title || '' });
+        this.emit('chapter', { ch: sc.ch, title: this.chTitle(sc.ch) });
       } else {
         S.conds = S.conds.filter((c) => --c.left > 0); S.pconds = S.pconds.filter((c) => --c.left > 0);
       }
@@ -1025,7 +1064,7 @@ button { cursor: pointer; }
       if (sc.sfx) this.emit('sfx', { n: sc.sfx });
       if (sc.ending) {
         S.phase = 'ending'; S.ending = { id: sc.ending.id || sc.id, title: sc.ending.title };
-        RPG.recordEnding(S.ending.id);
+        RPG.recordEnding(S.ending.id, S.story);
       } else if (sc.combat) { S.phase = 'combat'; this.setupCombat(sc); }
       else S.phase = 'scene';
       if (sc.start) { const copy = JSON.parse(JSON.stringify(S)); delete copy.checkpoints; S.checkpoints[sc.ch] = copy; }
@@ -1139,7 +1178,7 @@ button { cursor: pointer; }
     }
     view() {
       const S = this.S, sc = SCENES[S.scene];
-      const v = { phase: S.phase, scene: sc.id, ch: S.ch, chapterTitle: (RPG.CHAPTERS[S.ch] || {}).title || '', title: this.t(sc.title || ''), bg: sc.bg, mus: sc.mus, party: this.partyView(), notes: this.notes.slice(), note: this.note, battle: false, choices: [], free: null, paragraphs: [] };
+      const v = { phase: S.phase, scene: sc.id, ch: S.ch, chapterTitle: this.chTitle(S.ch), title: this.t(sc.title || ''), bg: sc.bg, mus: sc.mus, party: this.partyView(), notes: this.notes.slice(), note: this.note, battle: false, choices: [], free: null, paragraphs: [] };
       switch (S.phase) {
         case 'scene':
           v.paragraphs = this.paras(sc.text);
@@ -1156,7 +1195,7 @@ button { cursor: pointer; }
           break;
         }
         case 'combat_end': v.paragraphs = this.paras(S.pending.text); v.tier = S.pending.tier; v.notes = S.pending.notes.slice(); v.mus = S.pending.tier === 'win' ? 'victory' : S.pending.tier === 'lose' ? 'sad' : sc.mus; break;
-        case 'ending': v.paragraphs = this.paras(sc.text); v.ending = { id: S.ending.id, title: S.ending.title, tone: sc.ending.tone || 'victory', bond: this.bondWord(), scenes: Object.keys(S.visited).length, seen: RPG.endingsSeen() }; break;
+        case 'ending': v.paragraphs = this.paras(sc.text); v.ending = { id: S.ending.id, title: S.ending.title, tone: sc.ending.tone || 'victory', bond: this.bondWord(), scenes: Object.keys(S.visited).length, seen: RPG.endingsSeen(S.story), total: RPG.STORIES[S.story].endings }; break;
         default: break;
       }
       return v;
@@ -1166,7 +1205,8 @@ button { cursor: pointer; }
       const S = this.S, su = S.setup;
       const who = (o, isP) => ({ name: o.name, pro: D.pronouns[o.pro].label, cls: o.cls, clsName: D.classes[o.cls].name, bg: D.backgrounds[o.bg].name, body: `${D.heights[o.height].name} · ${D.builds[o.build].name} build · ${D.ages[o.age].name} · ${D.voices[o.voice].name} voice`, traits: o.traits.map((t) => D.traits[t].name), flaw: D.flaws[o.flaw].name, fear: D.fears[o.fear].name, mot: D.motives[o.mot].name, look: o.look, ...(isP ? { rel: D.rels[o.rel].name, met: D.mets[o.met].name, metPhrase: D.mets[o.met].phrase, memory: o.memory } : {}) });
       return {
-        player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: (RPG.CHAPTERS[S.ch] || {}).title || '',
+        player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: this.chTitle(S.ch), story: RPG.STORIES[S.story].title,
+        clueList: Object.keys(S.flags).filter((f) => f.indexOf('clue_') === 0).map((f) => RPG.STORIES[S.story].clues[f.slice(5)] || f.slice(5)),
         items: Object.keys(S.items).filter((i) => S.items[i] > 0).map((i) => ({ name: D.items[i].name + (S.items[i] > 1 ? ' ×' + S.items[i] : ''), desc: D.items[i].desc })),
         log: S.journal.slice(), checkpoints: Object.keys(S.checkpoints).map(Number).sort((a, b) => a - b),
       };
@@ -1424,6 +1464,7 @@ button { cursor: pointer; }
       for (const en of C.enemies) {
         if (en.hp <= 0) continue;
         if (en.stun > 0) { en.stun--; this.clog(`${en.name} reels, losing its turn.`); continue; }
+        if (!cc.duel && !C.partnerDown && S.php > 0 && D.enemies[en.type].mind && this.partnerAura() && RPG.rand() < D.TUNING.falter) { this.clog(`${en.name} looks up at ${pn}, and up, and forgets what it was about to do.`); continue; }
         const m = en.plan; if (!m) continue;
         const partnerIn = !C.partnerDown && S.php > 0 && !cc.duel;
         const T = D.TUNING, base = RPG.rrange(m.d) * T.enemyDmg * (1 + T.enemyDmgPerLevel * (S.level - 1)) * (C.debuff > 0 ? 0.7 : 1);
@@ -1506,18 +1547,38 @@ button { cursor: pointer; }
 </script>
 <script>
 /* js/story/meta.js */
-/* meta.js — chapter titles. Add a line here when you add a chapter. */
+/* meta.js — story definitions for the first tale (chapter titles, start scene, test targets).
+   Add a chapter title here when you add a chapter. A new story gets its own defineStory call in its own meta file (see story/gallowmere/meta.js). */
 (function (g) {
   'use strict';
   const RPG = g.RPG;
-  RPG.CHAPTERS = {
-    1: { title: 'The Courier of Marrowbrook' },
-    2: { title: "The Warden's Errand" },
-    3: { title: 'The Underhalls' },
-    4: { title: 'The Masque of Lanterns' },
-    5: { title: 'The Siege of Highcairn' },
-    6: { title: 'The Cinder-Mother' },
-  };
+  RPG.defineStory({
+    id: 'ember',
+    title: 'Embers of the Hollow Crown',
+    blurb: 'High fantasy for two: carry three shards of sunstone to a dying Lamp before the dragon beneath the mountain wakes.',
+    start: 'c1_tavern',
+    endings: 5,
+    chapters: {
+      1: { title: 'The Courier of Marrowbrook' },
+      2: { title: "The Warden's Errand" },
+      3: { title: 'The Underhalls' },
+      4: { title: 'The Masque of Lanterns' },
+      5: { title: 'The Siege of Highcairn' },
+      6: { title: 'The Cinder-Mother' },
+    },
+    // data for tools/playthrough.js: the scene where the ending is decided, and forced-bond runs that must reach given endings
+    tests: {
+      bondScene: 'c6_choice',
+      lastScenePrefix: 'c6_',
+      targets: [
+        { name: 'relight, bond high', bond: 17, pick: 0, expect: ['dawn', 'embers'] },
+        { name: 'relight, bond mid', bond: 8, pick: 0, expect: ['embers', 'parting', 'dawn'] },
+        { name: 'relight, bond very low', bond: 2, pick: 0, expect: ['parting'] },
+        { name: 'slay the dragon', bond: 10, pick: 1, expect: ['slayer'] },
+        { name: 'take the crown', bond: 10, pick: 2, expect: ['crown'] },
+      ],
+    },
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2089,12 +2150,10 @@ Behind the altar, exactly as the old maps promise, a stair descends into black. 
           s: `Slow, careful, and entirely effective.`, p: `Slow and mostly effective.`, f: `A pebble sets off a plate. You dive aside, and the blade misses you narrowly.`, fx_f: { hp: -5 } },
       ],
       c: [
-        { when: 'p.build:titanic', label: `Let {partner.name} jam the scythe-slots shut with {partner.their} bare arms while you walk through.`, skill: 'protect', diff: 0.08, to: 'c3_lamps',
-          s: `{partner.name} plants both hands in the wall, and the blades, which have cut through a century of lamp-keepers, simply stop. 'Hurry,' {partner.they} say{partner.s} through {partner.their} teeth. 'It *tickles*.'`, p: `The blades slow, shudder, and nick {partner.name}'s forearms before you are through.`, f: `A scythe finds the gap {partner.name} could not cover. It is not a small cut.`, fx_s: { bond: 1 }, fx_p: { php: -3 }, fx_f: { php: -7 } },
         { when: 'p.class:rogue|p.class:ranger|p.class:bard', label: `Let {partner.name} take point. This is exactly {partner.their} kind of work.`, skill: 'inspect', diff: 0.08, to: 'c3_lamps',
-          s: `{partner.name} lights up. 'Trust me,' {partner.they} say{partner.s}, and you do. {partner.They} thread the corridor like a needle, and look back at you, delighted.`, p: `{partner.name} finds most of the way, and you cover the rest.`, f: `{partner.name} misjudges a plate. You pull {partner.them} back by the collar.`, fx_s: { bond: 1 }, fx_f: { hp: -3 } },
-        { label: `Make a run for it. Speed beats traps.`, skill: 'flee', diff: 0.25, to: 'c3_lamps',
-          s: `You and {partner.name} sprint down the corridor in a hail of clicks, whistles and curses. Not one blade touches you.`, p: `You make it, scratched and breathless.`, f: `You make it, but not unscathed.`, fx_p: { hp: -3 }, fx_f: { hp: -7, cond: 'bruised' } },
+          s: `{partner.name} lights up. 'Trust me,' {partner.they} say{partner.s}, and you do. {partner.They} fold {partner.their} enormous frame into the corridor with surprising grace, and look back at you, delighted.`, p: `{partner.name} finds most of the way, and you cover the rest.`, f: `{partner.name} misjudges a plate. You pull {partner.them} back by the collar.`, fx_s: { bond: 1 }, fx_f: { hp: -3 } },
+        { label: `Let {partner.name} jam the scythe-slots shut with {partner.their} bare arms while you walk through.`, skill: 'protect', diff: 0.08, to: 'c3_lamps',
+          s: `{partner.name} plants both hands in the wall, and the blades, which have cut through a century of lamp-keepers, simply stop. 'Hurry,' {partner.they} say{partner.s} through {partner.their} teeth. 'It *tickles*.'`, p: `The blades slow, shudder, and nick {partner.name}'s forearms before you are through.`, f: `A scythe finds the gap {partner.name} could not cover. It is not a small cut.`, fx_s: { bond: 1 }, fx_p: { php: -3 }, fx_f: { php: -7 } },
       ],
       free: {
         inspect: { skill: 'inspect', diff: 0.08, to: 'c3_lamps', s: `You study the floor until it makes sense, then walk through it.`, p: `You study the floor until it mostly makes sense.`, f: `The floor was cleverer than you.`, fx_f: { hp: -5 } },
@@ -2188,10 +2247,9 @@ At the far end stands a wide stone basin, its rim carved with Lamplighter script
 
     {
       id: 'c3_shade', ch: 3, bg: 'dungeon', mus: 'combat', title: 'The Gloom Shade', sfx: 'roar',
-      text: `{if:flag:rescued_before}{partner.name} is free, shaking and furious, but the shade is between you and the vault, a thing like the memory of a drowned man, long fingers trailing frost.{elif:p.build:titanic}{partner.name} has torn the coils apart with both hands, and stands in the wreckage of them, furious. The shade, a thing like the memory of a drowned man, hangs between you and the vault with its long fingers trailing frost.{else}The darkness takes shape: a Gloom Shade, a thing like the memory of a drowned man, long fingers trailing frost. It has {partner.name} wrapped in its coils, held above the stone, and it turns its hollow face toward the shard in your pack and *hungers*.{/if}`,
+      text: `{if:flag:rescued_before}{partner.name} is free, shaking and furious, but the shade is between you and the vault, a thing like the memory of a drowned man, long fingers trailing frost.{else}{partner.name} has torn the coils apart with both hands, and stands in the wreckage of them, furious. The shade, a thing like the memory of a drowned man, hangs between you and the vault with its long fingers trailing frost.{/if}`,
       combat: {
         enemies: [{ type: 'shade' }, { type: 'skeleton', when: '!flag:quill_blessing' }],
-        partnerDown: '!flag:rescued_before&!p.build:titanic',
         tactic: { label: `Smash the nearest lamp. Fire is light, and light hurts it.`, skill: 'force', diff: 0.1, one: true, dmg: [10, 15], stun: true, s: `The lamp shatters. Burning oil splashes the shade, which shrieks and recoils.`, p: `The oil splashes only half of it. The shade hisses.`, f: `The lamp bounces, and rolls away unbroken.` },
         win: 'c3_vault', lose: 'c3_shade_lost', loseCond: 'gloom',
         winText: `The shade unravels into threads of cold that drift upward and go out. In the silence, {partner.name}'s breathing is the loudest sound in the world. 'Don't,' {partner.they} whisper{partner.s}, 'do that again.' {if:rel:romantic}You hold each other a little longer than the moment needs.{/if}`,
@@ -2244,13 +2302,10 @@ Carved around the plinth is the inscription Quill spoke of: *The Lamp does not b
           s: `A dome of pale light flares above the stair. Stone strikes it and slides off. You walk out under it, hair on end.`, p: `The ward flickers. You run the last stretch beneath it.`, f: `The ward collapses, and you with it.`, fx_f: { hp: -7, cond: 'dazed' } },
         { when: 'class:cleric', label: `Call a column of light to hold the ceiling.`, skill: 'magic', diff: 0.22, to: 'c4_gates',
           s: `Warm light fills the stairwell. The rubble hesitates, as if embarrassed, and you pass.`, p: `The light holds for half the stair.`, f: `The light flickers, and the roof falls.`, fx_f: { hp: -7, cond: 'dazed' } },
-        { when: 'p.build:titanic', label: `Let {partner.name} brace the collapsing stair on {partner.their} shoulders while you climb past.`, skill: 'protect', diff: 0.12, to: 'c4_gates',
-          s: `{partner.name} sets {partner.their} back against the falling ceiling and *pushes*. Stone groans, and holds. You climb past. {partner.They} follow{partner.s} last, with half the stair still on {partner.their} shoulders, and throw{partner.s} it down behind you.`, p: `{partner.name} holds the ceiling until you are through, then comes out limping and swearing.`, f: `The ceiling wins by an inch. {partner.name} drags you both out of the dust.`, fx_s: { bond: 1 }, fx_p: { php: -4 }, fx_f: { php: -8, hp: -3 } },
         { when: 'build:muscular|build:broad', label: `Shoulder the falling slab and hold it for a few heartbeats.`, skill: 'endure', diff: 0.2, mods: [['flag:took_hoard', -0.06]], to: 'c4_gates',
           s: `The slab comes down across your shoulders and you *hold* it. Something in your back says no; you say it louder. {partner.name} scrambles under you and out.`, p: `You hold it long enough. Then it drops, and for a moment you are underneath it.`, f: `It is far heavier than it looks.`, fx_s: { bond: 1 }, fx_p: { hp: -4 }, fx_f: { hp: -8, cond: 'bruised' } },
-        { label: `Take {partner.name}'s hand and run together.`, skill: 'protect', diff: 0.18, to: 'c4_gates',
-          s: `You pull {partner.them} over the gaps and around the falling slabs, and neither of you lets go once.`, p: `You lose your grip once, and find it again.`, f: `You lose each other's hands, and each other, for one terrible moment, and find them again at the top.`,
-          fx_s: { bond: 1 }, fx_p: { hp: -2 }, fx_f: { hp: -6, cond: 'bruised' } },
+        { label: `Let {partner.name} brace the collapsing stair on {partner.their} shoulders while you climb past.`, skill: 'protect', diff: 0.12, to: 'c4_gates',
+          s: `{partner.name} sets {partner.their} back against the falling ceiling and *pushes*. Stone groans, and holds. You climb past. {partner.They} follow{partner.s} last, with half the stair still on {partner.their} shoulders, and throw{partner.s} it down behind you.`, p: `{partner.name} holds the ceiling until you are through, then comes out limping and swearing.`, f: `The ceiling wins by an inch. {partner.name} drags you both out of the dust.`, fx_s: { bond: 1 }, fx_p: { php: -4 }, fx_f: { php: -8, hp: -3 } },
       ],
       c: [
         { when: 'trait:kind|trait:honorable', label: `Turn back for Quill, even though he is only an echo.`, to: 'c4_gates',
@@ -2320,7 +2375,7 @@ On a wall, in chalk: a green leaf and an arrow. Corvin's mark. {if:flag:corvin_b
 
 At the top of the stair stands a tall figure in a grey veil: Seneschal Voss. His head turns slowly, as if he can feel the shard in your pack like a second heartbeat. {if:flag:watched}He is already looking at you.{/if}
 
-{if:rel:romantic}{partner.name} appears at your elbow in a mask the colour of dusk. 'Dance with me,' {partner.they} murmur{partner.s}. 'It's the best cover in the room, and I need an excuse.' {if:p.height:tall|p.height:towering}{partner.They} {partner.has} to stoop a little to say it in your ear.{elif:p.height:short}{partner.They} {partner.has} to stand on {partner.their} toes to say it in your ear.{/if}{elif:rel:sibling}{partner.name} appears at your elbow, mask askew, and whispers, 'If you laugh, I'll never speak to you again.'{else}{partner.name} appears at your elbow and murmurs, 'The chapel stair is behind the third pillar. We have about a song.'{/if}`,
+{if:rel:romantic}{partner.name} appears at your elbow in a mask the colour of dusk. 'Dance with me,' {partner.they} murmur{partner.s}. 'It's the best cover in the room, and I need an excuse.' {partner.They} {partner.has} to stoop a long way to say it in your ear.{elif:rel:sibling}{partner.name} appears at your elbow, mask askew, and whispers, 'If you laugh, I'll never speak to you again.'{else}{partner.name} appears at your elbow and murmurs, 'The chapel stair is behind the third pillar. We have about a song.'{/if}`,
       a: { label: `Slip away toward the chapel stair while the guests dance.`, skill: 'sneak', diff: 0.18, mods: [['flag:watched', -0.1], ['item:mask', 0.05], ['flag:clean_tail', 0.05], ['flag:tailed', -0.05], ['height:towering', -0.06], ['height:tall', -0.03], ['height:short', 0.03]], to: 'c4_vault',
         s: `A gap in the dancers, a swish of silk, and the stair door is behind you. Nobody noticed. Nobody ever does.`, p: `A servant sees you slip out. You hope he is not the gossiping kind.`, f: `A masked guard's hand falls on your shoulder. 'Wrong way,' he says. You talk your way free, but he remembers your face.`, fx_f: { flag: 'watched' } },
       b: [
@@ -2393,8 +2448,8 @@ One lock is a ring of keys, one is a riddle-dial, and one is a weighted plate. '
 Corvin takes a long step back. 'That,' he says, 'was not in the plan.'`,
       combat: {
         enemies: [{ type: 'golem' }, { type: 'guard', when: 'flag:watched' }],
-        tactic: [{ when: 'p.build:titanic', label: `{partner.name} lifts a whole slab of the vault wall and brings it down on the Warden.`, skill: 'force', diff: 0.08, one: true, dmg: [24, 34], stun: true, sfx: 'crit', s: `{partner.name} bellows, hauls a slab the size of a door out of the wall, and brings it down on the Stone Warden's head. The vault rings like a bell. Corvin, very quietly, says a prayer.`, p: `The slab lands on the Warden's shoulder, and it staggers.`, f: `The slab slips, and {partner.name} has to hop aside, swearing.` },
-          { label: `Lure the Warden into the weighted plate.`, skill: 'trick', diff: 0.15, one: true, dmg: [14, 20], stun: true, s: `The Warden's foot comes down on the plate, and a hidden portcullis drops onto its shoulders with a boom that rattles your teeth.`, p: `The Warden stumbles on the plate, and the portcullis clips it.`, f: `The Warden steps over the plate with horrible grace.` }],
+        tactic: [{ when: 'class:rogue|class:ranger|class:bard', label: `Lure the Warden into the weighted plate.`, skill: 'trick', diff: 0.15, one: true, dmg: [14, 20], stun: true, s: `The Warden's foot comes down on the plate, and a hidden portcullis drops onto its shoulders with a boom that rattles your teeth.`, p: `The Warden stumbles on the plate, and the portcullis clips it.`, f: `The Warden steps over the plate with horrible grace.` },
+          { label: `{partner.name} lifts a whole slab of the vault wall and brings it down on the Warden.`, skill: 'force', diff: 0.08, one: true, dmg: [24, 34], stun: true, sfx: 'crit', s: `{partner.name} bellows, hauls a slab the size of a door out of the wall, and brings it down on the Stone Warden's head. The vault rings like a bell. Corvin, very quietly, says a prayer.`, p: `The slab lands on the Warden's shoulder, and it staggers.`, f: `The slab slips, and {partner.name} has to hop aside, swearing.` }],
         win: 'c4_voss', lose: 'c4_golem_lost', loseCond: 'bruised',
         winText: `The Stone Warden grinds to a halt, one fist raised, the lamp-fire in its eyes guttering out. Corvin lets out a long breath. 'Right,' he says. 'We'll never speak of that again.' He has not stopped grinning.`,
         winFx: { item: 'shard3', log: `Felled the Stone Warden in the vault beneath Veldmere's palace.` },
@@ -2551,10 +2606,9 @@ Corvin is already moving. 'This way!' The palace becomes a tumble of corridors, 
         enemies: [{ type: 'ash_soldier' }, { type: 'ash_soldier' }, { type: 'brute', when: '!flag:role_sortie' }],
         survive: 7,
         tactic: [
-          { when: 'p.build:titanic', label: `{partner.name} wrenches a whole section of battlement free and drops it on the ladders.`, skill: 'force', diff: 0.05, dmg: [16, 24], stun: true, s: `A section of parapet, cart-sized, leaves the wall and lands on four ladders at once. For a moment nobody on either side moves. Then the defenders cheer so loudly that it hurts.`, p: `The stone takes two ladders and half a siege tower.`, f: `The stone lands in the courtyard. {partner.name} apologises to the courtyard.` },
           { when: 'flag:role_archer', label: `Order a volley onto the ladders.`, skill: 'ranged', diff: 0.1, dmg: [10, 15], stun: true, s: `A hundred arrows blot out the torchlight. Ladders empty like shaken sacks.`, p: `The volley thins the ladders, if it does not clear them.`, f: `The volley ripples wide, and the climbers cheer.` },
           { when: 'flag:role_sortie', label: `Hurl a burning barrel off the wall.`, skill: 'force', diff: 0.1, dmg: [10, 15], stun: true, s: `The barrel strikes the foot of the ladders and bursts. Fire licks up the wood, and the climbers fall.`, p: `The barrel bursts, but half the ladder-men are quick.`, f: `The barrel rolls off at an angle, harmlessly.` },
-          { label: `Rally the defenders to heave the ladders off the wall.`, skill: 'persuade', diff: 0.12, dmg: [10, 15], stun: true, s: `A shout, a surge, a dozen pairs of hands on a dozen ladders. They all go over at once.`, p: `Most of the ladders go over. The rest hold.`, f: `The defenders hesitate, and the moment is lost.` },
+          { label: `{partner.name} wrenches a whole section of battlement free and drops it on the ladders.`, skill: 'force', diff: 0.05, dmg: [16, 24], stun: true, s: `A section of parapet, cart-sized, leaves the wall and lands on four ladders at once. For a moment nobody on either side moves. Then the defenders cheer so loudly that it hurts.`, p: `The stone takes two ladders and half a siege tower.`, f: `The stone lands in the courtyard. {partner.name} apologises to the courtyard.` },
         ],
         win: 'c5_partner', lose: 'c5_fight_lost', loseCond: 'burned',
         winText: `The assault breaks on the wall like a wave on a rock. The last grapnel is cut, and the besiegers fall back in a roar of smoke and swearing. The moon, at last, clears the eastern ridge. Across the courtyard, someone is cheering, and someone is crying. {partner.name} is not among those standing.`,
@@ -2582,11 +2636,7 @@ Corvin is already moving. 'This way!' The palace becomes a tumble of corridors, 
 A runner skids to a halt beside you, soot-faced. 'The gate's going! The Warden wants the shards at the stair *now*. Leave the wounded to the healers!'
 
 {partner.name} grips your sleeve. 'Go. I'll be fine, I'll...' 'Don't you dare finish that sentence,' you say. {if:mot:protect}Everything you have ever sworn to protect narrows to one pair of hands.{elif:mot:glory}There is glory at the gate. There is also {partner.name}.{elif:mot:redemption}You have failed someone before. You will not do it again.{elif:mot:revenge}The Hand did this. They will answer for it. Later.{elif:mot:justice}Justice can wait a minute. This cannot.{/if}`,
-      a: [
-        { when: 'p.build:titanic', label: `Get {partner.their} arm over your shoulders and down the stair, one step at a time. Nobody is carrying {partner.name}.`, to: 'c5_tamsin', s: `It takes both of you, a great deal of swearing, and half a banister. 'If you say anything about my weight,' {partner.name} grits, 'I will sit down on you.' You say nothing. You do not even smile. Much.`, fx: { bond: 2, hp: -2, flag: 'stayed_with_partner', log: `Helped {partner.name} down the stair while the gate of Highcairn fell.` } },
-        { when: 'build:muscular|build:broad|build:athletic', label: `Sweep {partner.name} up into your arms and carry {partner.them} the whole way yourself.`, to: 'c5_tamsin', s: `You lift {partner.them} as if {partner.they} {partner.was} made of straw. Behind you the gate shudders, and falls. In front of you: a cellar door, a healer, and {partner.name}'s arm around your neck. 'You are *very* strong,' {partner.they} murmur{partner.s}, 'and *very* stupid. My idiot.'`, fx: { bond: 2, flag: 'stayed_with_partner', log: `Carried {partner.name} to the healers while the gate of Highcairn fell.` } },
-        { label: `Carry {partner.name} to the healers yourself. Whatever else falls, falls.`, to: 'c5_tamsin', s: `You gather {partner.them} up and run. Behind you the gate shudders, and falls. In front of you, a cellar door, a healer, and {partner.name}'s hand in yours. 'You idiot,' {partner.they} whisper{partner.s}. 'My idiot.'`, fx: { bond: 2, hp: -3, flag: 'stayed_with_partner', log: `Carried {partner.name} to the healers while the gate of Highcairn fell.` } },
-      ],
+      a: { label: `Get {partner.their} arm over your shoulders and down the stair, one step at a time. Nobody is carrying {partner.name}.`, to: 'c5_tamsin', s: `It takes both of you, a great deal of swearing, and half a banister. 'If you say anything about my weight,' {partner.name} grits, 'I will sit down on you.' You say nothing. You do not even smile. Much.`, fx: { bond: 2, hp: -2, flag: 'stayed_with_partner', log: `Helped {partner.name} down the stair while the gate of Highcairn fell.` } },
       b: [
         { when: 'class:cleric|bg:acolyte', label: `Pour everything into a healing prayer. Quickly, then go.`, skill: 'heal', diff: 0.1, to: 'c5_tamsin',
           s: `The words, the warmth, the whole of your faith in one long breath. The wound knits. {partner.name} sits up, wide-eyed, with colour in {partner.their} cheeks.`, p: `The wound closes, mostly. {partner.name} can stand.`, f: `The prayer falters. {partner.name} manages a thin smile. 'Next time,' {partner.they} whisper{partner.s}.`,
@@ -2758,9 +2808,9 @@ Voss stands beside it, veil thrown back, the Hollow Crown in his hands. {if:flag
       b: { label: `Look for a weakness in her scales.`, skill: 'inspect', diff: 0.15, mods: [['trait:curious', 0.05], ['bg:hunter', 0.05], ['flag:scale_weak', 0.1]], to: 'c6_dragon',
         s: `There. Under her jaw, a scale cracked long ago and never healed, where an old spear once went in. Hold that thought.`, p: `You see something, a lighter patch, a seam.`, f: `She is a wall of scale and fire. You see no weakness.`, fx_s: { flag: 'scale_weak' }, fx_f: {} },
       c: [
-        { when: 'p.build:titanic', label: `Let {partner.name} take the dragon's first charge on {partner.their} shoulders, and strike while Auroth is stopped.`, skill: 'protect', diff: 0.15, to: 'c6_dragon', s: `Auroth's lunge meets {partner.name}'s raised arms. The cavern floor skids; {partner.name} skids with it, for three full strides, and then *stops*. The dragon, astonished, stops too. You have never been so grateful for anyone's biceps.`, p: `{partner.name} turns the charge aside, though it costs {partner.them} a few ribs' worth of breath.`, f: `The charge is bigger than even {partner.name}. You both go down, but {partner.name} goes down *under* it, and nobody is crushed.`, fx_s: { bond: 1, flag: 'first_strike' }, fx_p: { php: -5, bond: 1 }, fx_f: { php: -8, hp: -3, cond: 'burned' } },
-        { label: `Stay with {partner.name} and shield {partner.them} from the first breath.`, skill: 'protect', diff: 0.18, to: 'c6_dragon',
+        { when: 'mot:protect|rel:romantic|trait:kind', label: `Stay with {partner.name} and shield {partner.them} from the first breath.`, skill: 'protect', diff: 0.18, to: 'c6_dragon',
         s: `You throw your whole body between {partner.them} and the wall of fire. It goes over you like a wave, and you come out of it singed and alive. {partner.name} is shouting your name, and meaning every letter.`, p: `The fire clips your shoulder, and spares {partner.name}.`, f: `The fire takes you both, a little.`, fx_s: { bond: 1, flag: 'ready_together' }, fx_p: { hp: -5, bond: 1 }, fx_f: { hp: -6, php: -4, cond: 'burned' } },
+        { label: `Let {partner.name} take the dragon's first charge on {partner.their} shoulders, and strike while Auroth is stopped.`, skill: 'protect', diff: 0.15, to: 'c6_dragon', s: `Auroth's lunge meets {partner.name}'s raised arms. The cavern floor skids; {partner.name} skids with it, for three full strides, and then *stops*. The dragon, astonished, stops too. You have never been so grateful for anyone's biceps.`, p: `{partner.name} turns the charge aside, though it costs {partner.them} a few ribs' worth of breath.`, f: `The charge is bigger than even {partner.name}. You both go down, but {partner.name} goes down *under* it, and nobody is crushed.`, fx_s: { bond: 1, flag: 'first_strike' }, fx_p: { php: -5, bond: 1 }, fx_f: { php: -8, hp: -3, cond: 'burned' } },
       ],
       free: {
         attack: { skill: 'force', diff: 0.25, to: 'c6_dragon', s: `You roar and run at the nearest enemy, which is, as it happens, enormous. Voss flinches. It is a start.`, p: `You land a blow on Voss's guard.`, f: `The dragon's tail stops you cold.`, fx_s: { flag: 'first_strike' }, fx_f: { hp: -6 } },
@@ -2779,9 +2829,8 @@ Voss stands beside it, veil thrown back, the Hollow Crown in his hands. {if:flag
         enemies: [{ type: 'auroth', frac: 0.9, when: 'flag:first_strike' }, { type: 'auroth', when: '!flag:first_strike' }],
         stopAt: 0.5, mus: 'boss',
         tactic: [
-          { when: 'p.build:titanic', label: `{partner.name} seizes a foreclaw and hauls the dragon's head down to where you can reach it.`, skill: 'force', diff: 0.12, one: true, dmg: [26, 36], stun: true, sfx: 'crit', s: `{partner.name} gets both arms around a claw as thick as a tree, plants {partner.their} feet, and *heaves*. Auroth's great head comes down with a roar of astonishment, straight into the line of your blow.`, p: `{partner.name} drags the claw sideways. It is not much, but nobody has done it to her in six centuries.`, f: `The claw rips free, and {partner.name} lands on {partner.their} back with a boom.` },
           { when: 'flag:scale_weak', label: `Strike the cracked scale beneath her jaw.`, skill: 'force', diff: 0.12, mods: [['class:ranger', 0.05], ['class:rogue', 0.05]], one: true, dmg: [30, 42], stun: true, sfx: 'crit', s: `Your blow finds the old wound exactly. Auroth shrieks, a sound like a hundred bells cracking, and rears back, stunned.`, p: `You clip the seam, and she snarls, hurt.`, f: `She twists away at the last instant.` },
-          { label: `Raise the shards high. Their light makes her flinch.`, skill: 'magic', diff: 0.2, one: true, dmg: [16, 24], stun: true, sfx: 'spell', s: `The three shards blaze in your pack and the cavern floods with sunrise. Auroth recoils, shielding her eyes with a wing.`, p: `The light flares, and flickers. She hesitates.`, f: `The light gutters out in the heat.` },
+          { label: `{partner.name} seizes a foreclaw and hauls the dragon's head down to where you can reach it.`, skill: 'force', diff: 0.12, one: true, dmg: [26, 36], stun: true, sfx: 'crit', s: `{partner.name} gets both arms around a claw as thick as a tree, plants {partner.their} feet, and *heaves*. Auroth's great head comes down with a roar of astonishment, straight into the line of your blow.`, p: `{partner.name} drags the claw sideways. It is not much, but nobody has done it to her in six centuries.`, f: `The claw rips free, and {partner.name} lands on {partner.their} back with a boom.` },
         ],
         win: 'c6_speaks', lose: 'c6_dragon_lost', loseCond: 'burned',
         winText: `Auroth rears back, a wall of scale and fury, and then the shards in your pack flare like three small suns. The dragon halts, mid-roar. The ash-white leaves her eyes like frost off a window. For the first time in six hundred years, the Cinder-Mother sees clearly.
@@ -2921,7 +2970,7 @@ She does it slowly, as if through deep water, shaking, every muscle fighting the
 
 {partner.name} draws a long, uneven breath. {if:flag:left_partner}{partner.They} {partner.has} not forgiven you yet. {partner.They} {partner.is} here anyway.{else}'Whatever you choose,' {partner.they} say{partner.s}, 'I'm with you.'{/if}`,
       combat: {
-        enemies: [{ type: 'auroth', frac: 0.5 }],
+        enemies: [{ type: 'auroth', frac: 0.4 }],
         tactic: { when: 'item:silvered|flag:scale_weak', label: `Drive your blade through the cracked scale at her throat.`, skill: 'force', diff: 0.15, one: true, dmg: [32, 44], stun: true, sfx: 'crit', s: `The blade bites to the hilt. Auroth's roar goes on and on, and the mountain shakes.`, p: `The blade finds the seam, and bites.`, f: `She shifts, and the seam is gone.` },
         win: 'end_slayer', lose: 'c6_slay_lost', loseCond: 'burned',
         winText: `The last blow lands. Auroth settles like a mountain settling, and her clear eyes find yours. 'I kept faith,' she says. Then the light in her goes out, slowly, and the last bead of the Lamp goes out with it.`,
@@ -3699,6 +3748,8 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     knight: (c) => `<path d="M24 78 V40 Q24 18 50 18 Q76 18 76 40 V78 Z" fill="#8c93a6" stroke="${c}" stroke-width="2.5"/><rect x="32" y="40" width="36" height="6" fill="#121218"/><path d="M50 40 V72" stroke="#5a6070" stroke-width="3"/><path d="M50 18 Q62 4 74 14 Q66 20 58 24" fill="#b3202a"/>`,
     brute: (c) => `<path d="M18 80 L22 36 Q50 12 78 36 L82 80 Z" fill="#4a3030" stroke="${c}" stroke-width="2.5"/><path d="M22 34 L10 14 M78 34 L90 14" stroke="#d9d2c0" stroke-width="5" stroke-linecap="round"/><path d="M30 48 H70" stroke="#ff7a3a" stroke-width="5" stroke-linecap="round"/><path d="M36 70 L38 80 M64 70 L62 80" stroke="#d9d2c0" stroke-width="4" stroke-linecap="round"/>`,
     voss: (c) => `<path d="M22 84 Q20 30 50 22 Q80 30 78 84 Z" fill="#3a3a48" stroke="${c}" stroke-width="2"/><path d="M34 46 Q50 36 66 46 V74 Q50 84 34 74 Z" fill="#a8a8b8" fill-opacity=".85"/><path d="M40 52 l6 3 M60 52 l-6 3" stroke="#ff6b3a" stroke-width="3.5" stroke-linecap="round"/><path d="M30 26 L36 12 L44 24 L50 8 L56 24 L64 12 L70 26 Z" fill="#6a6a78" stroke="${c}"/>`,
+    wolf: (c) => `<path d="M16 72 L24 32 L39 46 Q50 40 61 46 L76 32 L84 72 Q72 86 50 86 Q28 86 16 72Z" fill="#4e474c" stroke="${c}" stroke-width="2"/><path d="M33 60 l9 -6 M67 60 l-9 -6" stroke="#ffd25a" stroke-width="4.5" stroke-linecap="round"/><path d="M44 70 h12 M46 70 l1 6 M54 70 l-1 6" stroke="#ece4d2" stroke-width="2"/><path d="M47 64 h6 l-3 4z" fill="#120c0c"/>`,
+    doctor: (c) => `<path d="M20 86 Q18 30 50 20 Q82 30 80 86Z" fill="#2a2a36" stroke="${c}" stroke-width="2"/><path d="M24 34 H76" stroke="#15151c" stroke-width="5"/><circle cx="40" cy="48" r="8" fill="#9fd8e8" stroke="#15151c" stroke-width="2"/><circle cx="60" cy="48" r="8" fill="#9fd8e8" stroke="#15151c" stroke-width="2"/><path d="M46 56 L50 84 L54 56 Z" fill="#cdbb98" stroke="#15151c"/>`,
     dragon: (c) => `<path d="M12 64 Q18 38 40 32 Q54 12 74 10 Q64 22 70 30 Q88 34 92 54 Q80 50 74 58 Q60 78 36 74 Q22 74 12 64 Z" fill="#6b1a12" stroke="${c}" stroke-width="2.5"/><path d="M50 26 L56 6 L60 24 M64 28 L74 8 L74 28" stroke="${c}" stroke-width="3" fill="#2a0a08"/><ellipse cx="58" cy="44" rx="6" ry="4" fill="#ffd25a"/><ellipse cx="58" cy="44" rx="1.6" ry="4" fill="#150808"/><path d="M80 56 l8 4 l-8 2 z M70 62 l8 6 l-9 -1 z" fill="#f2e2c0"/>`,
   };
   function enemy(icon, size) {
@@ -3771,17 +3822,20 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
 
   /* ================================================================ TITLE */
   function buildTitle() {
-    const seen = RPG.endingsSeen().length;
+    const stories = Object.keys(RPG.STORIES), saved = RPG.Game.hasSave() ? RPG.Game.load() : null;
+    const foot = stories.map((id) => `${RPG.STORIES[id].title.replace(/^The /, '')}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
     $('#screen-title').innerHTML = `
       <h1><small>A TALE OF DRAGONS &amp; LAMPLIGHT</small>Embers of the<br>Hollow Crown</h1>
       <p class="tag">A fantasy adventure for two. You and the one beside you must carry three shards of sunstone to a dying Lamp, before the dragon beneath the mountain wakes.</p>
       <div class="title-btns">
         <button class="btn primary" id="btn-begin">Begin your adventure</button>
-        ${RPG.Game.hasSave() ? '<button class="btn" id="btn-continue">Continue</button>' : ''}
+        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}" title="${esc(RPG.STORIES[id].blurb)}">New tale: ${esc(RPG.STORIES[id].title)}</button>`).join('')}
+        ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>
-      <div class="title-foot">Endings discovered: ${seen} / 5 &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
-    $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(); });
+      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
+    $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation('ember'); });
+    $('#screen-title').querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(b.dataset.story); }));
     const c = $('#btn-continue'); if (c) c.addEventListener('click', () => { unlockAudio(); sfx('click'); const gm = RPG.Game.load(); if (gm) { game = gm; enterGame(false); } else toast('That save could not be read.'); });
     $('#btn-settings').addEventListener('click', () => { unlockAudio(); openSettings(); });
     RPG.Visuals.setBg('mountains');
@@ -3793,8 +3847,9 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
 
   /* ================================================================ CHARACTER CREATION */
   let draft = null, step = 0;
-  function startCreation() {
-    draft = { player: RPG.blankChar(false), partner: RPG.blankChar(true) };
+  function startCreation(storyId) {
+    draft = { story: storyId || 'ember', player: RPG.blankChar(false), partner: RPG.blankChar(true) };
+    Object.assign(draft.partner, D.partnerFixed); // locked: the partner is always Towering and Titanic
     draft.player.pro = ''; draft.partner.pro = ''; draft.player.cls = ''; draft.partner.cls = ''; draft.player.bg = ''; draft.partner.bg = '';
     step = 0; showScreen('create'); renderCreate(); RPG.Visuals.setBg('tavern'); RPG.Audio.music('tavern'); RPG.Audio.ambience('tavern');
   }
@@ -3853,8 +3908,10 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     form.appendChild(field('Class', clsWrap));
     form.appendChild(field('Background', chipGroup({ options: optsOf(D.backgrounds), value: c.bg, onChange: (v) => { c.bg = v; updatePreview(); } })));
     const gb = doc.createElement('div'); gb.className = 'grid2';
-    gb.appendChild(field('Height', chipGroup({ options: bodyOpts('height', isP), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
-    gb.appendChild(field('Build', chipGroup({ options: bodyOpts('build', isP), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
+    const lockedField = (attr) => { const d = doc.createElement('div'); d.className = 'chips'; d.innerHTML = `<span class="chip special locked" aria-pressed="true" title="Fixed for your partner">${esc(D.bodyTables[attr][D.partnerFixed[attr]].name)}</span><span class="hint">Fixed: your partner is always the tallest and strongest in any room.</span>`; return d; };
+    const fixedAttr = (attr) => isP && D.partnerFixed[attr];
+    gb.appendChild(field('Height', fixedAttr('height') ? lockedField('height') : chipGroup({ options: bodyOpts('height', isP), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
+    gb.appendChild(field('Build', fixedAttr('build') ? lockedField('build') : chipGroup({ options: bodyOpts('build', isP), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
     gb.appendChild(field('Age', chipGroup({ options: bodyOpts('age', isP), value: c.age, onChange: (v) => { c.age = v; } })));
     gb.appendChild(field('Voice', chipGroup({ options: bodyOpts('voice', isP), value: c.voice, onChange: (v) => { c.voice = v; } })));
     form.appendChild(gb);
@@ -3904,7 +3961,7 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
   }
   function beginGame() {
     try {
-      RPG.Game.clearSave(); game = RPG.Game.create(draft); enterGame(true);
+      RPG.Game.clearSave(); game = RPG.Game.create(draft, draft.story); enterGame(true);
     } catch (e) { UI.errors.push(String(e.stack || e)); toast('Something went wrong starting the game.'); }
   }
 
@@ -4053,10 +4110,10 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     $('#free').hidden = true; $('#hint').textContent = '';
     const head = doc.createElement('div'); head.className = 'ending-head'; head.innerHTML = `<small>THE END</small><h2>${esc(e.title)}</h2>`;
     box.appendChild(head);
-    const st = doc.createElement('div'); st.className = 'ending-stats'; st.textContent = `Your bond with ${game.S.setup.partner.name} was ${e.bond}. You saw ${e.scenes} scenes. Endings discovered: ${e.seen.length} of 5.`; box.appendChild(st);
+    const st = doc.createElement('div'); st.className = 'ending-stats'; st.textContent = `Your bond with ${game.S.setup.partner.name} was ${e.bond}. You saw ${e.scenes} scenes. Endings discovered: ${e.seen.length} of ${e.total}.`; box.appendChild(st);
     const row = doc.createElement('div'); row.className = 'endrow';
     const mkb = (t, fn, cls) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = t; b.addEventListener('click', () => { sfx('click'); fn(); }); row.appendChild(b); };
-    mkb('Play again', () => { startCreation(); }, 'primary'); mkb('Journal', openJournal);
+    mkb('Play again', () => { startCreation(game.S.story); }, 'primary'); mkb('Journal', openJournal);
     const cps = Object.keys(game.S.checkpoints); if (cps.length) mkb('Replay a chapter', openMenu);
     mkb('Title', () => { RPG.Audio.music('explore'); showScreen('title'); buildTitle(); });
     box.appendChild(row);
@@ -4138,7 +4195,7 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     const person = (p, isP) => `<div class="pcard">${RPG.Portraits.emblem(p.cls, 54, p.name)}<div><b>${esc(p.name)}</b> (${esc(p.pro)}), ${esc(p.clsName)}, ${esc(p.bg)}<br>${esc(p.body)}<br>${esc(p.traits.join(' & '))}. Flaw: ${esc(p.flaw)}. Fear: ${esc(p.fear)}. Drive: ${esc(p.mot)}.${isP ? `<br>${esc(p.rel)}; you ${esc(p.metPhrase)}.<br><em>“Remember ${esc(p.memory)}.”</em>` : ''}<br><em>${esc(p.look)}</em></div></div>`;
     const pv = j.party, cond = (c) => c.length ? c.map((x) => `<li><b>${esc(x.name)}</b>: ${esc(x.desc)} Fades in a few scenes, or after a rest.</li>`).join('') : '';
     const condHtml = cond(pv.p.conds) + cond(pv.q.conds.map((x) => ({ ...x, name: j.partner.name + ': ' + x.name })));
-    openModal('Journal', `<div><b>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)}</b> · Level ${pv.level}</div>
+    openModal('Journal', `<div><b>${esc(j.story)}</b><br>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)} · Level ${pv.level}</div>${j.clueList.length ? `<h3>Clues</h3><ul class="loglist">${j.clueList.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       <h3>The party</h3>${person(j.player, false)}${person(j.partner, true)}
       <h3>Conditions</h3>${condHtml ? `<ul class="loglist">${condHtml}</ul>` : '<div>None. You feel well enough.</div>'}
       <h3>Pack</h3>${j.items.length ? `<ul class="loglist">${j.items.map((i) => `<li><b>${esc(i.name)}</b>: ${esc(i.desc)}</li>`).join('')}</ul>` : '<div>Nothing of note.</div>'}
@@ -4163,7 +4220,7 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     const cps = game ? Object.keys(game.S.checkpoints).map(Number).sort((a, b) => a - b) : [];
     openModal('Menu', `<div class="menu-list">
       <button class="btn" data-m="resume">Resume</button><button class="btn" data-m="journal">Journal</button><button class="btn" data-m="settings">Settings</button>
-      ${cps.length ? '<h3>Restart from a chapter checkpoint</h3>' + cps.map((c) => `<button class="btn" data-cp="${c}">Chapter ${ROMAN[c]}: ${esc(RPG.CHAPTERS[c].title)}</button>`).join('') : ''}
+      ${cps.length ? '<h3>Restart from a chapter checkpoint</h3>' + cps.map((c) => `<button class="btn" data-cp="${c}">Chapter ${ROMAN[c]}: ${esc(RPG.STORIES[game.S.story].chapters[c].title)}</button>`).join('') : ''}
       <button class="btn" data-m="title">Save &amp; return to title</button></div>
       <p style="font-size:.82rem;opacity:.75">The game saves automatically at every scene. A checkpoint is stored at the start of each chapter.</p>`, (m) => {
       m.addEventListener('click', (e) => {

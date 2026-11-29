@@ -57,17 +57,20 @@
 
   /* ================================================================ TITLE */
   function buildTitle() {
-    const seen = RPG.endingsSeen().length;
+    const stories = Object.keys(RPG.STORIES), saved = RPG.Game.hasSave() ? RPG.Game.load() : null;
+    const foot = stories.map((id) => `${RPG.STORIES[id].title.replace(/^The /, '')}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
     $('#screen-title').innerHTML = `
       <h1><small>A TALE OF DRAGONS &amp; LAMPLIGHT</small>Embers of the<br>Hollow Crown</h1>
       <p class="tag">A fantasy adventure for two. You and the one beside you must carry three shards of sunstone to a dying Lamp, before the dragon beneath the mountain wakes.</p>
       <div class="title-btns">
         <button class="btn primary" id="btn-begin">Begin your adventure</button>
-        ${RPG.Game.hasSave() ? '<button class="btn" id="btn-continue">Continue</button>' : ''}
+        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}" title="${esc(RPG.STORIES[id].blurb)}">New tale: ${esc(RPG.STORIES[id].title)}</button>`).join('')}
+        ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>
-      <div class="title-foot">Endings discovered: ${seen} / 5 &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
-    $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(); });
+      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
+    $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation('ember'); });
+    $('#screen-title').querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(b.dataset.story); }));
     const c = $('#btn-continue'); if (c) c.addEventListener('click', () => { unlockAudio(); sfx('click'); const gm = RPG.Game.load(); if (gm) { game = gm; enterGame(false); } else toast('That save could not be read.'); });
     $('#btn-settings').addEventListener('click', () => { unlockAudio(); openSettings(); });
     RPG.Visuals.setBg('mountains');
@@ -79,8 +82,9 @@
 
   /* ================================================================ CHARACTER CREATION */
   let draft = null, step = 0;
-  function startCreation() {
-    draft = { player: RPG.blankChar(false), partner: RPG.blankChar(true) };
+  function startCreation(storyId) {
+    draft = { story: storyId || 'ember', player: RPG.blankChar(false), partner: RPG.blankChar(true) };
+    Object.assign(draft.partner, D.partnerFixed); // locked: the partner is always Towering and Titanic
     draft.player.pro = ''; draft.partner.pro = ''; draft.player.cls = ''; draft.partner.cls = ''; draft.player.bg = ''; draft.partner.bg = '';
     step = 0; showScreen('create'); renderCreate(); RPG.Visuals.setBg('tavern'); RPG.Audio.music('tavern'); RPG.Audio.ambience('tavern');
   }
@@ -139,8 +143,10 @@
     form.appendChild(field('Class', clsWrap));
     form.appendChild(field('Background', chipGroup({ options: optsOf(D.backgrounds), value: c.bg, onChange: (v) => { c.bg = v; updatePreview(); } })));
     const gb = doc.createElement('div'); gb.className = 'grid2';
-    gb.appendChild(field('Height', chipGroup({ options: bodyOpts('height', isP), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
-    gb.appendChild(field('Build', chipGroup({ options: bodyOpts('build', isP), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
+    const lockedField = (attr) => { const d = doc.createElement('div'); d.className = 'chips'; d.innerHTML = `<span class="chip special locked" aria-pressed="true" title="Fixed for your partner">${esc(D.bodyTables[attr][D.partnerFixed[attr]].name)}</span><span class="hint">Fixed: your partner is always the tallest and strongest in any room.</span>`; return d; };
+    const fixedAttr = (attr) => isP && D.partnerFixed[attr];
+    gb.appendChild(field('Height', fixedAttr('height') ? lockedField('height') : chipGroup({ options: bodyOpts('height', isP), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
+    gb.appendChild(field('Build', fixedAttr('build') ? lockedField('build') : chipGroup({ options: bodyOpts('build', isP), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
     gb.appendChild(field('Age', chipGroup({ options: bodyOpts('age', isP), value: c.age, onChange: (v) => { c.age = v; } })));
     gb.appendChild(field('Voice', chipGroup({ options: bodyOpts('voice', isP), value: c.voice, onChange: (v) => { c.voice = v; } })));
     form.appendChild(gb);
@@ -190,7 +196,7 @@
   }
   function beginGame() {
     try {
-      RPG.Game.clearSave(); game = RPG.Game.create(draft); enterGame(true);
+      RPG.Game.clearSave(); game = RPG.Game.create(draft, draft.story); enterGame(true);
     } catch (e) { UI.errors.push(String(e.stack || e)); toast('Something went wrong starting the game.'); }
   }
 
@@ -339,10 +345,10 @@
     $('#free').hidden = true; $('#hint').textContent = '';
     const head = doc.createElement('div'); head.className = 'ending-head'; head.innerHTML = `<small>THE END</small><h2>${esc(e.title)}</h2>`;
     box.appendChild(head);
-    const st = doc.createElement('div'); st.className = 'ending-stats'; st.textContent = `Your bond with ${game.S.setup.partner.name} was ${e.bond}. You saw ${e.scenes} scenes. Endings discovered: ${e.seen.length} of 5.`; box.appendChild(st);
+    const st = doc.createElement('div'); st.className = 'ending-stats'; st.textContent = `Your bond with ${game.S.setup.partner.name} was ${e.bond}. You saw ${e.scenes} scenes. Endings discovered: ${e.seen.length} of ${e.total}.`; box.appendChild(st);
     const row = doc.createElement('div'); row.className = 'endrow';
     const mkb = (t, fn, cls) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = t; b.addEventListener('click', () => { sfx('click'); fn(); }); row.appendChild(b); };
-    mkb('Play again', () => { startCreation(); }, 'primary'); mkb('Journal', openJournal);
+    mkb('Play again', () => { startCreation(game.S.story); }, 'primary'); mkb('Journal', openJournal);
     const cps = Object.keys(game.S.checkpoints); if (cps.length) mkb('Replay a chapter', openMenu);
     mkb('Title', () => { RPG.Audio.music('explore'); showScreen('title'); buildTitle(); });
     box.appendChild(row);
@@ -424,7 +430,7 @@
     const person = (p, isP) => `<div class="pcard">${RPG.Portraits.emblem(p.cls, 54, p.name)}<div><b>${esc(p.name)}</b> (${esc(p.pro)}), ${esc(p.clsName)}, ${esc(p.bg)}<br>${esc(p.body)}<br>${esc(p.traits.join(' & '))}. Flaw: ${esc(p.flaw)}. Fear: ${esc(p.fear)}. Drive: ${esc(p.mot)}.${isP ? `<br>${esc(p.rel)}; you ${esc(p.metPhrase)}.<br><em>“Remember ${esc(p.memory)}.”</em>` : ''}<br><em>${esc(p.look)}</em></div></div>`;
     const pv = j.party, cond = (c) => c.length ? c.map((x) => `<li><b>${esc(x.name)}</b>: ${esc(x.desc)} Fades in a few scenes, or after a rest.</li>`).join('') : '';
     const condHtml = cond(pv.p.conds) + cond(pv.q.conds.map((x) => ({ ...x, name: j.partner.name + ': ' + x.name })));
-    openModal('Journal', `<div><b>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)}</b> · Level ${pv.level}</div>
+    openModal('Journal', `<div><b>${esc(j.story)}</b><br>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)} · Level ${pv.level}</div>${j.clueList.length ? `<h3>Clues</h3><ul class="loglist">${j.clueList.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       <h3>The party</h3>${person(j.player, false)}${person(j.partner, true)}
       <h3>Conditions</h3>${condHtml ? `<ul class="loglist">${condHtml}</ul>` : '<div>None. You feel well enough.</div>'}
       <h3>Pack</h3>${j.items.length ? `<ul class="loglist">${j.items.map((i) => `<li><b>${esc(i.name)}</b>: ${esc(i.desc)}</li>`).join('')}</ul>` : '<div>Nothing of note.</div>'}
@@ -449,7 +455,7 @@
     const cps = game ? Object.keys(game.S.checkpoints).map(Number).sort((a, b) => a - b) : [];
     openModal('Menu', `<div class="menu-list">
       <button class="btn" data-m="resume">Resume</button><button class="btn" data-m="journal">Journal</button><button class="btn" data-m="settings">Settings</button>
-      ${cps.length ? '<h3>Restart from a chapter checkpoint</h3>' + cps.map((c) => `<button class="btn" data-cp="${c}">Chapter ${ROMAN[c]}: ${esc(RPG.CHAPTERS[c].title)}</button>`).join('') : ''}
+      ${cps.length ? '<h3>Restart from a chapter checkpoint</h3>' + cps.map((c) => `<button class="btn" data-cp="${c}">Chapter ${ROMAN[c]}: ${esc(RPG.STORIES[game.S.story].chapters[c].title)}</button>`).join('') : ''}
       <button class="btn" data-m="title">Save &amp; return to title</button></div>
       <p style="font-size:.82rem;opacity:.75">The game saves automatically at every scene. A checkpoint is stored at the start of each chapter.</p>`, (m) => {
       m.addEventListener('click', (e) => {

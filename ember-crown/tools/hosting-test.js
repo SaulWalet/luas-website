@@ -13,7 +13,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const GAME = path.resolve(__dirname, '..'), SITE = path.resolve(GAME, '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.md': 'text/plain' };
-const FILES = ['js/core.js', 'js/data.js', 'js/intent.js', 'js/engine.js', 'js/story/meta.js', 'js/story/ch1.js', 'js/story/ch2.js', 'js/story/ch3.js', 'js/story/ch4.js', 'js/story/ch5.js', 'js/story/ch6.js', 'js/audio-files.js', 'js/audio.js', 'js/visuals.js', 'js/portraits.js', 'js/ui.js', 'js/main.js'];
+const FILES = new Function('return ' + fs.readFileSync(path.join(GAME, 'index.html'), 'utf8').match(/var FILES = (\[[\s\S]*?\]);/)[1])(); // the one list, from index.html
 const OLD_INDEX = '<!doctype html><html><head><meta charset="utf-8"><title>old</title><link rel="stylesheet" href="css/style.css"></head><body><div id="app"><div id="stage"><canvas id="bgA" class="bg"></canvas><canvas id="bgB" class="bg"></canvas><div id="vignette"></div><div id="flash"></div></div><section id="screen-title" class="screen active"></section><section id="screen-create" class="screen"></section><section id="screen-game" class="screen"></section><div id="modal-root"></div><div id="toasts"></div><div id="chapter-card"></div></div>' + FILES.map((f) => `<script src="${f}"></script>`).join('') + '</body></html>';
 
 function serve(prefix, indexHtml) {

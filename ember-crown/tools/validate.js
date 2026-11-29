@@ -1,12 +1,22 @@
 #!/usr/bin/env node
 /* validate.js — static checks on the story graph.
-   Run:  node tools/validate.js
+   Run:  node tools/validate.js [--story <id>|all] [--selftest]     (default: every story, one report each; --selftest uses the first story)
    Checks: scene targets exist, no dead ends, endings reachable, every scene reaches an ending, every slot has a default,
    condition atoms valid, flags used are set somewhere, template variables resolve for many character setups,
    plus a personalisation-density report per chapter. Exit code 1 on any error. */
 const RPG = require('./load');
 const D = RPG.DATA, TPL = RPG.template, SC = RPG.SCENES;
 const SELFTEST = process.argv.includes('--selftest');
+const si = process.argv.indexOf('--story');
+const STORY = si > 0 ? process.argv[si + 1] : SELFTEST ? 'ember' : 'all';
+if (STORY === 'all') { // one child process per story: independent reports and exit codes
+  let bad = 0;
+  for (const id of Object.keys(RPG.STORIES)) { console.log(`\n===== story: ${id} =====`); const r = require('child_process').spawnSync(process.execPath, [__filename, '--story', id], { stdio: 'inherit' }); if (r.status !== 0) bad++; }
+  process.exit(bad ? 1 : 0);
+}
+if (!RPG.STORIES[STORY]) { console.error('unknown story: ' + STORY + ' (have: ' + Object.keys(RPG.STORIES).join(', ') + ')'); process.exit(2); }
+const STORYDEF = RPG.STORIES[STORY];
+const CHAPS = Object.keys(STORYDEF.chapters).map(Number).sort((a, b) => a - b), FIRST = CHAPS[0], LAST = CHAPS[CHAPS.length - 1];
 if (SELFTEST) {
   /* inject known-bad scenes; every defect below MUST be reported, otherwise the validator is not doing its job */
   RPG.addScenes([
@@ -25,10 +35,13 @@ if (SELFTEST) {
 const errors = [], warns = [];
 const err = (m) => errors.push(m);
 const warn = (m) => warns.push(m);
+const ids = Object.keys(SC).filter((id) => SC[id].story === STORY); // this story's scenes only; a target in another story is an error (checked below)
+if (!ids.length) err(`story "${STORY}" has no scenes`);
+if (!STORYDEF.title || !STORYDEF.start) err('defineStory needs a title and a start scene');
 
 const BG = ['forest', 'tavern', 'village', 'dungeon', 'mountains', 'castle', 'city', 'lair', 'siege'];
 const MUS = ['explore', 'tavern', 'tension', 'combat', 'boss', 'sad', 'victory'];
-const FX_KEYS = ['bond', 'hp', 'php', 'mp', 'cond', 'pcond', 'cure', 'rest', 'flag', 'unflag', 'item', 'lose', 'log'];
+const FX_KEYS = ['bond', 'hp', 'php', 'mp', 'cond', 'pcond', 'cure', 'rest', 'flag', 'unflag', 'item', 'lose', 'log', 'clue'];
 const scan = (str) => { try { return TPL.scan(str); } catch (e) { return { vars: [], conds: [] }; } }; // never crash the report on a broken template
 const arr = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 
@@ -43,7 +56,7 @@ for (const px of ['', 'p.']) {
   Object.keys(D.motives).forEach((k) => tagSet.add(px + 'mot:' + k));
   Object.keys(D.pronouns).forEach((k) => tagSet.add(px + 'pro:' + k));
   tagSet.add(px + 'caster');
-  Object.keys(D.bodyTables).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => { const only = D.bodyTables[t][k].only; if (only && (only === 'partner') !== (px === 'p.')) return; tagSet.add(px + t + ':' + k); })); // partner-only tags exist only with the p. prefix, so the story cannot test them on the hero
+  Object.keys(D.bodyTables).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => { const only = D.bodyTables[t][k].only; if (only && (only === 'partner') !== (px === 'p.')) return; if (px === 'p.' && D.partnerFixed[t] && D.partnerFixed[t] !== k) return; tagSet.add(px + t + ':' + k); })); // partner-only tags exist only with the p. prefix; the partner's fixed attributes (height, build) have ONE value, so a test for any other value is dead code and reported as an unknown tag
 }
 Object.keys(D.rels).forEach((k) => tagSet.add('rel:' + k));
 Object.keys(D.mets).forEach((k) => tagSet.add('met:' + k));
@@ -67,15 +80,42 @@ function targetsOf(route) {
 function fxList(v) { return ['fx', 'fx_s', 'fx_p', 'fx_f'].filter((k) => v[k]).map((k) => v[k]); }
 
 const flagsSet = new Set();
-Object.values(SC).forEach((sc) => {
-  const grab = (fx) => { if (fx) arr(fx.flag).forEach((f) => flagsSet.add(f)); };
+ids.map((id) => SC[id]).forEach((sc) => {
+  const grab = (fx) => { if (fx) { arr(fx.flag).forEach((f) => flagsSet.add(f)); arr(fx.clue).forEach((c) => flagsSet.add('clue_' + c)); } };
   grab(sc.onEnter);
   variantsOf(sc).forEach(({ v }) => fxList(v).forEach(grab));
   if (sc.combat) { grab(sc.combat.winFx); grab(sc.combat.loseFx); grab(sc.combat.fleeFx); }
 });
 
+/* The partner's height and build are fixed (D.partnerFixed), so a condition on them is a constant. A branch whose condition is ALWAYS true
+   silently hides everything after it ("first match wins"), which is how one partner-only option could mask every other player option.
+   alwaysTrue() tries every combination of the other atoms; conditions that do not involve a fixed attribute are never reported. */
+const FIXED_ALL = new Set(), FIXED_TRUE = new Set();
+Object.keys(D.partnerFixed).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => { FIXED_ALL.add('p.' + t + ':' + k); if (D.partnerFixed[t] === k) FIXED_TRUE.add('p.' + t + ':' + k); }));
+function alwaysTrue(expr) {
+  const atoms = [...new Set(TPL.condAtoms(expr))];
+  if (!atoms.some((a) => FIXED_ALL.has(a))) return false;
+  const unk = atoms.filter((a) => !FIXED_ALL.has(a)); if (unk.length > 8) return false;
+  for (let m = 0; m < (1 << unk.length); m++) {
+    const val = {}; unk.forEach((a, i) => { val[a] = !!((m >> i) & 1); });
+    if (!TPL.evalCond(expr, { test: (a) => (FIXED_ALL.has(a) ? FIXED_TRUE.has(a) : val[a]) })) return false;
+  }
+  return true;
+}
+function maskedBranches(str) { // {if:A}..{elif:B}..{else}..{/if}: anything after an always-true branch can never show
+  const re = /\{(\/if|else|(?:if|elif):[^{}]+)\}/g, stack = [], out = []; let m;
+  while ((m = re.exec(str))) {
+    const t = m[1], top = stack[stack.length - 1];
+    if (t.startsWith('if:')) stack.push({ on: alwaysTrue(t.slice(3)) });
+    else if (t.startsWith('elif:')) { if (top && top.on) out.push(t); else if (top && alwaysTrue(t.slice(5))) top.on = true; }
+    else if (t === 'else') { if (top && top.on) out.push('{else}'); }
+    else stack.pop();
+  }
+  return out;
+}
+
 function checkAtom(a, where) {
-  if (/^(bond|hp|php|mp|level|ch)(>=|<=|>|<|=)-?\d+$/.test(a)) return;
+  if (/^(bond|hp|php|mp|level|ch|clues)(>=|<=|>|<|=)-?\d+$/.test(a)) return;
   const i = a.indexOf(':');
   if (i > 0) {
     const k = a.slice(0, i), val = a.slice(i + 1);
@@ -93,6 +133,7 @@ function checkFx(fx, where) {
   arr(fx.item).concat(arr(fx.lose)).forEach((i) => { if (!D.items[i]) err(`${where}: unknown item "${i}"`); });
   arr(fx.cond).concat(arr(fx.pcond)).forEach((c) => { if (!D.conds[c]) err(`${where}: unknown condition "${c}"`); });
   arr(fx.unflag).forEach((f) => { if (!flagsSet.has(f)) warn(`${where}: unflag of never-set flag "${f}"`); });
+  arr(fx.clue).forEach((c) => { if (!STORYDEF.clues[c]) err(`${where}: clue "${c}" is not defined in this story's clues`); });
 }
 
 /* all templated strings in a scene, with a label for error messages */
@@ -119,17 +160,15 @@ function stringsOf(sc) {
 
 /* ---------- structural checks ---------- */
 const edges = {}; // id -> [targets]
-const ids = Object.keys(SC);
 for (const id of ids) {
   const sc = SC[id];
   const w = id;
   if (sc.id !== id) err(`${w}: id mismatch`);
-  if (!(sc.ch >= 1 && sc.ch <= 6)) err(`${w}: bad chapter`);
+  if (!CHAPS.includes(sc.ch)) err(`${w}: chapter ${sc.ch} has no title in this story's defineStory chapters`);
   if (!BG.includes(sc.bg)) err(`${w}: unknown bg "${sc.bg}"`);
   if (!MUS.includes(sc.mus)) err(`${w}: unknown mus "${sc.mus}"`);
   if (!sc.title) err(`${w}: missing title`);
   if (!sc.text) err(`${w}: missing text`);
-  if (!RPG.CHAPTERS[sc.ch]) err(`${w}: chapter ${sc.ch} has no title in meta.js`);
   edges[id] = [];
   const isEnding = !!sc.ending, isCombat = !!sc.combat;
   if (sc.onEnter) checkFx(sc.onEnter, w + '.onEnter');
@@ -143,7 +182,7 @@ for (const id of ids) {
     ['win', 'lose'].forEach((k) => { if (!c[k]) err(`${w}: combat missing "${k}"`); });
     ['win', 'lose', 'flee'].forEach((k) => { if (c[k]) targetsOf(c[k]).forEach((t) => edges[id].push(t)); });
     if (c.partnerDown && c.partnerDown !== true) checkCond(c.partnerDown, w + '.combat.partnerDown');
-    arr(c.tactic).forEach((t, i) => { if (t.when) checkCond(t.when, `${w}.combat.tactic[${i}]`); if (t.skill && !D.SKILLS.includes(t.skill)) err(`${w}: tactic skill "${t.skill}"`); (t.mods || []).forEach(([c2]) => checkCond(c2, w + '.tactic.mods')); });
+    arr(c.tactic).forEach((t, i, all) => { if (t.when && alwaysTrue(t.when) && i < all.length - 1) err(`${w}.combat.tactic[${i}]: condition "${t.when}" is always true, so it hides the ${all.length - 1 - i} later tactic(s)`); if (t.when) checkCond(t.when, `${w}.combat.tactic[${i}]`); if (t.skill && !D.SKILLS.includes(t.skill)) err(`${w}: tactic skill "${t.skill}"`); (t.mods || []).forEach(([c2]) => checkCond(c2, w + '.tactic.mods')); });
     ['winFx', 'loseFx', 'fleeFx'].forEach((k) => c[k] && checkFx(c[k], `${w}.combat.${k}`));
     if (c.stopAt && c.survive) warn(`${w}: both stopAt and survive set`);
     if (['a', 'b', 'c'].some((k) => sc[k])) err(`${w}: combat scene should not also define a/b/c`);
@@ -155,6 +194,7 @@ for (const id of ids) {
     if (!free && !v.label) err(`${where}: missing label`);
     if (!free && last && v.when) err(`${where}: last variant of a slot must have no "when" (needs a default)`);
     if (v.when) checkCond(v.when, where + '.when');
+    if (!free && !last && v.when && alwaysTrue(v.when)) err(`${where}: condition "${v.when}" is always true (the partner is fixed), so it hides every later variant of this slot`);
     if (free && !RPG.Intent.LABELS[intent]) err(`${where}: "${intent}" is not a known intent`);
     if (v.skill && !D.SKILLS.includes(v.skill)) err(`${where}: unknown skill "${v.skill}"`);
     if (v.diff !== undefined && !(v.diff >= -0.2 && v.diff <= 0.6)) err(`${where}: odd diff ${v.diff}`);
@@ -167,26 +207,31 @@ for (const id of ids) {
     }
     for (const [k, r] of routesOf(v)) {
       if (Array.isArray(r)) {
-        r.forEach(([c, tgt], i) => { if (c) checkCond(c, `${where}.${k}[${i}]`); if (!c && i !== r.length - 1) err(`${where}.${k}: default route must be last`); });
+        r.forEach(([c, tgt], i) => { if (c && alwaysTrue(c) && i < r.length - 1) err(`${where}.${k}[${i}]: route condition "${c}" is always true, later routes are unreachable`); if (c) checkCond(c, `${where}.${k}[${i}]`); if (!c && i !== r.length - 1) err(`${where}.${k}: default route must be last`); });
         if (r[r.length - 1][0]) err(`${where}.${k}: conditional route has no default`);
       }
       targetsOf(r).forEach((t) => edges[id].push(t));
     }
     if (!v.skill && (v.to_s || v.to_p || v.to_f)) warn(`${where}: tier routes on a choice with no skill are ignored`);
   }
-  edges[id].forEach((t) => { if (!SC[t]) err(`${w}: target scene "${t}" does not exist`); });
+  edges[id].forEach((t) => { if (!SC[t]) err(`${w}: target scene "${t}" does not exist`); else if (SC[t].story !== STORY) err(`${w}: target scene "${t}" belongs to another story (${SC[t].story})`); });
   if (!isEnding && edges[id].length === 0) err(`${w}: dead end (no outgoing edges)`);
 }
 
 /* ---------- reachability ---------- */
-const start = RPG.START_SCENE;
-if (!SC[start]) err('START_SCENE does not exist');
+const start = STORYDEF.start;
+if (!SC[start] || SC[start].story !== STORY) err(`start scene "${start}" does not exist in this story`);
 const seen = new Set([start]);
 const q = [start];
 while (q.length) { const x = q.shift(); (edges[x] || []).forEach((t) => { if (SC[t] && !seen.has(t)) { seen.add(t); q.push(t); } }); }
 ids.forEach((id) => { if (!seen.has(id)) err(`${id}: unreachable from ${start}`); });
 const endings = ids.filter((id) => SC[id].ending);
 if (endings.length < 3) err(`only ${endings.length} endings (need 3+)`);
+if (endings.length !== STORYDEF.endings) err(`defineStory says ${STORYDEF.endings} endings but the story has ${endings.length}`);
+if (new Set(endings.map((e) => SC[e].ending.id)).size !== endings.length) err('two endings share the same ending.id');
+if (!SC[start] || !SC[start].start) warn('the start scene should have start:true (chapter title card + checkpoint)');
+CHAPS.forEach((c) => { if (!ids.some((id) => SC[id].ch === c && SC[id].start)) err(`chapter ${c} has no scene with start:true (checkpoint)`); });
+Object.keys(STORYDEF.clues).forEach((k) => { if (!flagsSet.has('clue_' + k)) warn(`clue "${k}" is defined but no scene grants it`); });
 endings.forEach((id) => { if (!seen.has(id)) err(`ending ${id} is not reachable`); });
 const rev = {}; ids.forEach((id) => (rev[id] = []));
 ids.forEach((id) => (edges[id] || []).forEach((t) => SC[t] && rev[t].push(id)));
@@ -201,10 +246,9 @@ const classes = Object.keys(D.classes), pros = Object.keys(D.pronouns), rels = O
 for (let i = 0; i < 48; i++) {
   const s = RPG.randomSetup();
   s.player.cls = classes[i % classes.length]; s.player.pro = pros[i % pros.length]; s.partner.pro = pros[(i + 1) % pros.length]; s.partner.rel = rels[i % rels.length];
-  // cycle every physique value (so every {if:height:...} / build / age / voice branch is rendered), and give every 3rd partner the special build
-  Object.keys(D.bodyTables).forEach((k, j) => { const pl = RPG.bodyChoices(k, false), pa = RPG.bodyChoices(k, true); s.player[k] = pl[(i + j) % pl.length]; s.partner[k] = pa[(i + 2 * j + 1) % pa.length]; });
-  if (i % 3 === 0) s.partner.build = 'titanic';
-  games.push(RPG.Game.create(s));
+  // cycle every physique value (so every {if:height:...} / build / age / voice branch is rendered)
+  Object.keys(D.bodyTables).forEach((k, j) => { const pl = RPG.bodyChoices(k, false), pa = RPG.bodyChoices(k, true); s.player[k] = pl[(i + j) % pl.length]; s.partner[k] = pa[(i + 2 * j + 1) % pa.length]; }); // the partner's height/build offer a single value
+  games.push(RPG.Game.create(s, STORY));
 }
 let rendered = 0;
 for (const id of ids) {
@@ -212,6 +256,7 @@ for (const id of ids) {
     try { TPL.check(str); } catch (e) { err(`${where}: template syntax: ${e.message}`); continue; }
     const sc = scan(str);
     sc.conds.forEach((c) => checkCond(c, where + ' {if:}'));
+    maskedBranches(str).forEach((b) => err(`${where}: ${b} can never show, because an earlier branch of the same {if:} chain is always true (the partner is fixed)`));
     for (const g of games) {
       const miss = [];
       const out = g.t(str, miss);
@@ -235,7 +280,7 @@ ids.forEach((id) => {
   if (sc.combat) { note(sc.combat.winFx); note(sc.combat.loseFx); note(sc.combat.fleeFx); }
 });
 const stats = {};
-for (let c = 1; c <= 6; c++) stats[c] = { scenes: 0, cls: 0, ident: 0, hist: 0, local: 0, withDeep: 0, dims: new Set() };
+for (const c of CHAPS) stats[c] = { scenes: 0, cls: 0, ident: 0, hist: 0, local: 0, withDeep: 0, dims: new Set() };
 const kindOf = (a, ch) => {
   if (/^(p\.)?class:|^(p\.)?caster$/.test(a)) return ['cls', 'class'];
   if (/^flag:/.test(a)) return flagFirstCh[a.slice(5)] < ch ? ['hist', 'past choices'] : ['local', null];
@@ -265,27 +310,27 @@ const combats = ids.filter((id) => SC[id].combat).length;
 const frees = ids.filter((id) => SC[id].free).length;
 const variants = ids.reduce((n, id) => n + variantsOf(SC[id]).length, 0);
 console.log(`Scenes: ${ids.length}  | endings: ${endings.length} (${endings.map((e) => SC[e].ending.id).join(', ')})  | combats: ${combats}  | scenes with free-text (D): ${frees}  | choice variants: ${variants}`);
-console.log(`Chapters: ` + [1, 2, 3, 4, 5, 6].map((c) => `${c}:${stats[c].scenes}`).join('  '));
+console.log(`Story: ${STORYDEF.title}  | chapters: ` + CHAPS.map((c) => `${c}:${stats[c].scenes}`).join('  '));
 console.log(`Template strings rendered across ${games.length} setups: ${rendered}`);
 console.log('\nPersonalisation per chapter (references per scene):');
 console.log('  ch  scenes  class-options  identity  past-choices  local-state   scenes with identity/past-choice refs');
 const deepAvg = {};
-for (let c = 1; c <= 6; c++) {
+for (const c of CHAPS) {
   const st = stats[c], n = st.scenes; deepAvg[c] = (st.ident + st.hist) / n;
   console.log(`  ${c}   ${String(n).padStart(3)}     ${(st.cls / n).toFixed(2).padStart(6)}        ${(st.ident / n).toFixed(2).padStart(6)}     ${(st.hist / n).toFixed(2).padStart(6)}        ${(st.local / n).toFixed(2).padStart(6)}        ${Math.round((100 * st.withDeep) / n)}%`);
 }
 console.log('\nIdentity / past-choice dimensions in use per chapter [new in that chapter]:');
 const everSeen = new Set();
-for (let c = 1; c <= 6; c++) {
+for (const c of CHAPS) {
   const dims = [...stats[c].dims].filter((d) => d !== 'class'); const fresh = dims.filter((d) => !everSeen.has(d)); dims.forEach((d) => everSeen.add(d));
   console.log(`  ch${c}: ${String(dims.length).padStart(2)}` + (fresh.length ? `  [new: ${fresh.join(', ')}]` : ''));
   stats[c].nd = dims.length;
 }
-if (deepAvg[6] < deepAvg[1] * 3) err(`personalisation must ramp: identity+history refs/scene ch1=${deepAvg[1].toFixed(2)} ch6=${deepAvg[6].toFixed(2)} (need ch6 >= 3x ch1)`);
-if (stats[1].nd > 2) err(`chapter 1 should be mostly generic: it uses ${stats[1].nd} identity dimensions (max 2)`);
-if (stats[6].nd < 9) err(`chapter 6 should use at least 9 identity/past-choice dimensions (has ${stats[6].nd})`);
-for (let c = 2; c <= 6; c++) if (deepAvg[c] < deepAvg[c - 1] * 0.85) warn(`personalisation dips from ch${c - 1} (${deepAvg[c - 1].toFixed(2)}) to ch${c} (${deepAvg[c].toFixed(2)})`);
-if (deepAvg[2] <= deepAvg[1]) err('chapter 2 should be more personalised than chapter 1');
+if (deepAvg[LAST] < deepAvg[FIRST] * 3) err(`personalisation must ramp: identity+history refs/scene ch${FIRST}=${deepAvg[FIRST].toFixed(2)} ch${LAST}=${deepAvg[LAST].toFixed(2)} (need last >= 3x first)`);
+if (stats[FIRST].nd > 2) err(`chapter ${FIRST} should be mostly generic: it uses ${stats[FIRST].nd} identity dimensions (max 2)`);
+if (stats[LAST].nd < 9) err(`chapter ${LAST} should use at least 9 identity/past-choice dimensions (has ${stats[LAST].nd})`);
+for (let k = 1; k < CHAPS.length; k++) { const c = CHAPS[k], p = CHAPS[k - 1]; if (deepAvg[c] < deepAvg[p] * 0.85) warn(`personalisation dips from ch${p} (${deepAvg[p].toFixed(2)}) to ch${c} (${deepAvg[c].toFixed(2)})`); }
+if (CHAPS.length > 1 && deepAvg[CHAPS[1]] <= deepAvg[FIRST]) err(`chapter ${CHAPS[1]} should be more personalised than chapter ${FIRST}`);
 
 warns.forEach((w) => console.log('  warn: ' + w));
 if (errors.length) { console.log(`\n${errors.length} ERROR(S):`); errors.forEach((e) => console.log('  - ' + e)); process.exit(1); }

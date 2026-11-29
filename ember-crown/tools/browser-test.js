@@ -55,15 +55,18 @@ async function createCharactersViaUI(page) {
   await page.click('button:has-text("Randomise this character")');
   await page.fill('input[type=text]', 'Bram');
   await page.click('.chip:has-text("he / him")'); await page.click('.chip:has-text("Romantic partner")'); await page.click('.chip:has-text("Pulled each other")');
-  check((await page.locator('.chip:text-is("Titanic")').count()) === 1, 'creation: the partner form does not offer the Titanic build');
-  await page.click('.chip:text-is("Titanic")');
+  // the partner's height and build are LOCKED (always Towering + Titanic): shown as fixed chips, no other choice offered
+  check((await page.locator('.chip.locked:text-is("Titanic")').count()) === 1 && (await page.locator('.chip.locked:text-is("Towering")').count()) === 1, 'creation: the partner form does not show the locked Towering + Titanic chips');
+  check((await page.locator('.chip:text-is("Slight"), .chip:text-is("Short"), .chip:text-is("Average")').count()) === 0, 'creation: the partner form still offers other height/build values');
   await page.fill('textarea >> nth=1', 'the night we hid from the rain in a stranger hayloft');
   await shot(page, '03-create-partner');
   await page.click('#btn-next');
   await page.waitForSelector('.review');
   const reviewText = await page.textContent('.review');
   check(reviewText.includes('class:rogue') && reviewText.includes('trait:cunning') && reviewText.includes('fear:fire') && reviewText.includes('rel:romantic') && reviewText.includes('height:tall') && reviewText.includes('build:athletic') && reviewText.includes('age:adult') && reviewText.includes('voice:warm'), 'review pane does not show the structured tags');
-  check((reviewText.match(/build:titanic/g) || []).length === 1, 'review: expected exactly one build:titanic (the partner)');
+  const heroTags = await page.locator('.rcard').nth(0).locator('.tags').textContent(), partnerTags = await page.locator('.rcard').nth(1).locator('.tags').textContent();
+  check(partnerTags.includes('build:titanic') && partnerTags.includes('height:towering'), 'review: the partner card lacks build:titanic / height:towering: ' + partnerTags);
+  check(!heroTags.includes('titanic') && !heroTags.includes('towering'), 'review: the hero card carries a partner-only/locked tag: ' + heroTags); // this hero picked Tall + Athletic
   await shot(page, '04-create-review');
   await page.click('#btn-next');
 }

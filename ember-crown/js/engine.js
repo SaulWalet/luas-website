@@ -3,9 +3,10 @@
   'use strict';
   const RPG = g.RPG, D = RPG.DATA, TPL = RPG.template;
   const SCENES = (RPG.SCENES = RPG.SCENES || {});
-  RPG.CHAPTERS = RPG.CHAPTERS || {};
-  RPG.START_SCENE = 'c1_tavern';
-  RPG.addScenes = (list) => list.forEach((s) => { if (SCENES[s.id]) throw new Error('Duplicate scene id: ' + s.id); SCENES[s.id] = s; });
+  /* A story is a set of scenes tagged with a story id plus metadata. Define it first, then register its scenes: RPG.addScenes(list, 'storyId'). */
+  RPG.STORIES = RPG.STORIES || {};
+  RPG.defineStory = (def) => { RPG.STORIES[def.id] = Object.assign({ chapters: {}, clues: {}, endings: 0, blurb: '', tests: {} }, def); };
+  RPG.addScenes = (list, story) => list.forEach((s) => { if (SCENES[s.id]) throw new Error('Duplicate scene id: ' + s.id); s.story = story || 'ember'; SCENES[s.id] = s; });
 
   const SAVE_KEY = 'emberCrown.save.v1', ENDINGS_KEY = 'emberCrown.endings.v1', SAVE_VERSION = 1;
   const CASTERS = ['mage', 'cleric', 'bard'];
@@ -13,8 +14,10 @@
   const clamp = RPG.clamp, rint = RPG.rint;
   const store = () => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } };
 
-  RPG.endingsSeen = () => { try { return JSON.parse(store().getItem(ENDINGS_KEY) || '[]'); } catch (e) { return []; } };
-  RPG.recordEnding = (id) => { try { const s = RPG.endingsSeen(); if (!s.includes(id)) { s.push(id); store().setItem(ENDINGS_KEY, JSON.stringify(s)); } } catch (e) { /* storage unavailable */ } };
+  // endings are stored as plain ids for the first story (older saves) and as "story:id" for the others
+  const rawEndings = () => { try { return JSON.parse(store().getItem(ENDINGS_KEY) || '[]'); } catch (e) { return []; } };
+  RPG.endingsSeen = (story) => { const st = story || 'ember'; return rawEndings().filter((k) => (st === 'ember' ? !k.includes(':') : k.startsWith(st + ':'))).map((k) => k.replace(/^[^:]*:/, '')); };
+  RPG.recordEnding = (id, story) => { try { const key = !story || story === 'ember' ? id : story + ':' + id, s = rawEndings(); if (!s.includes(key)) { s.push(key); store().setItem(ENDINGS_KEY, JSON.stringify(s)); } } catch (e) { /* storage unavailable */ } };
 
   function buildTags(setup) {
     const t = new Set();
@@ -33,8 +36,11 @@
   class Game {
     constructor(S) {
       this.S = S;
+      if (!S.story) S.story = 'ember';
+      if (S.clues === undefined) S.clues = 0;
       // saves made before the physique tags existed get neutral defaults
       ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!RPG.bodyAllowed(k, o[k], w === 'partner')) o[k] = def[k]; }); });
+      Object.assign(S.setup.partner, D.partnerFixed); // the partner's height and build are fixed
       this.tags = buildTags(S.setup);
       this.events = [];
       this.notes = [];
@@ -43,18 +49,20 @@
     }
 
     /* ---------- creation / persistence ---------- */
-    static create(rawSetup) {
+    static create(rawSetup, storyId) {
+      const story = RPG.STORIES[storyId || 'ember'];
+      if (!story) throw new Error('Unknown story ' + storyId);
       const setup = RPG.normalizeSetup(rawSetup);
       const cls = D.classes[setup.player.cls], pcls = D.classes[setup.partner.cls];
       const hp0 = cls.hp + RPG.bodyHp(setup.player), php0 = pcls.hp + RPG.bodyHp(setup.partner);
       const S = {
-        v: SAVE_VERSION, setup, ch: 1, level: 1, scene: null, phase: 'scene',
+        v: SAVE_VERSION, story: story.id, clues: 0, setup, ch: 1, level: 1, scene: null, phase: 'scene',
         hp: hp0, hpMax: hp0, mp: cls.res.max, mpMax: cls.res.max, php: php0, phpMax: php0,
         conds: [], pconds: [], bond: RPG.startBond(setup), flags: {}, items: { potion: 1 }, journal: [], visited: {},
         checkpoints: {}, combat: null, pending: null, ending: null, steps: 0,
       };
       const game = new Game(S);
-      game.enter(RPG.START_SCENE);
+      game.enter(story.start);
       return game;
     }
     static load() {
@@ -62,7 +70,8 @@
         const ls = store(); if (!ls) return null;
         const raw = ls.getItem(SAVE_KEY); if (!raw) return null;
         const S = JSON.parse(raw);
-        if (!S || S.v !== SAVE_VERSION || !SCENES[S.scene]) return null;
+        if (S && !S.story) S.story = 'ember'; // saves from before there were several stories
+        if (!S || S.v !== SAVE_VERSION || !SCENES[S.scene] || !RPG.STORIES[S.story]) return null;
         return new Game(S);
       } catch (e) { return null; }
     }
@@ -114,10 +123,10 @@
     }
     test(atom) {
       const S = this.S;
-      let m = atom.match(/^(bond|hp|php|mp|level|ch)(>=|<=|>|<|=)(-?\d+)$/);
+      let m = atom.match(/^(bond|hp|php|mp|level|ch|clues)(>=|<=|>|<|=)(-?\d+)$/);
       if (m) {
         const pct = (a, b) => (100 * a) / b;
-        const v = { bond: S.bond, hp: pct(S.hp, S.hpMax), php: pct(S.php, S.phpMax), mp: pct(S.mp, S.mpMax), level: S.level, ch: S.ch }[m[1]];
+        const v = { bond: S.bond, hp: pct(S.hp, S.hpMax), php: pct(S.php, S.phpMax), mp: pct(S.mp, S.mpMax), level: S.level, ch: S.ch, clues: S.clues || 0 }[m[1]];
         const n = +m[3];
         switch (m[2]) { case '>=': return v >= n; case '<=': return v <= n; case '>': return v > n; case '<': return v < n; default: return v === n; }
       }
@@ -142,6 +151,8 @@
       return this.t(raw).split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
     }
     pname() { return this.S.setup.partner.name; }
+    partnerAura() { const p = this.S.setup.partner; return Object.keys(D.bodyTables).some((k) => D.bodyTables[k][p[k]].aura); }
+    chTitle(ch) { const st = RPG.STORIES[this.S.story]; return ((st && st.chapters[ch]) || {}).title || ''; }
 
     /* ---------- hidden probabilities ---------- */
     skillBonus(skill) {
@@ -158,6 +169,7 @@
       Object.keys(D.bodyTables).forEach((k) => { pa += (D.bodyTables[k][su.partner[k]].skills[skill] || 0) * 0.5; });
       if (S.combat && S.combat.partnerDown) pa = 0;
       b += pa * 0.3 * (0.6 + S.bond * 0.04);
+      if (!(S.combat && S.combat.partnerDown)) Object.keys(D.bodyTables).forEach((k) => { const a = D.bodyTables[k][su.partner[k]].aura; if (a && a[skill]) b += a[skill]; }); // the partner's presence
       return Math.min(b, 0.45);
     }
     condPen(skill) {
@@ -207,6 +219,7 @@
       if (fx.cure) { S.conds = []; S.pconds = []; this.notes.push('Your aches ease.'); }
       if (fx.rest) this.rest();
       if (fx.flag) arr(fx.flag).forEach((f) => { S.flags[f] = true; });
+      if (fx.clue) arr(fx.clue).forEach((c) => { const f = 'clue_' + c; if (S.flags[f]) return; S.flags[f] = true; S.clues = (S.clues || 0) + 1; const t = RPG.STORIES[S.story].clues[c]; this.notes.push('Clue: ' + (t || c)); this.emit('sfx', { n: 'bell' }); });
       if (fx.unflag) arr(fx.unflag).forEach((f) => { delete S.flags[f]; });
       if (fx.item) arr(fx.item).forEach((i) => {
         if (!D.items[i]) throw new Error('Unknown item ' + i);
@@ -230,7 +243,7 @@
           this.emit('level', { level: S.level });
         }
         S.ch = sc.ch;
-        this.emit('chapter', { ch: sc.ch, title: (RPG.CHAPTERS[sc.ch] || {}).title || '' });
+        this.emit('chapter', { ch: sc.ch, title: this.chTitle(sc.ch) });
       } else {
         S.conds = S.conds.filter((c) => --c.left > 0); S.pconds = S.pconds.filter((c) => --c.left > 0);
       }
@@ -239,7 +252,7 @@
       if (sc.sfx) this.emit('sfx', { n: sc.sfx });
       if (sc.ending) {
         S.phase = 'ending'; S.ending = { id: sc.ending.id || sc.id, title: sc.ending.title };
-        RPG.recordEnding(S.ending.id);
+        RPG.recordEnding(S.ending.id, S.story);
       } else if (sc.combat) { S.phase = 'combat'; this.setupCombat(sc); }
       else S.phase = 'scene';
       if (sc.start) { const copy = JSON.parse(JSON.stringify(S)); delete copy.checkpoints; S.checkpoints[sc.ch] = copy; }
@@ -353,7 +366,7 @@
     }
     view() {
       const S = this.S, sc = SCENES[S.scene];
-      const v = { phase: S.phase, scene: sc.id, ch: S.ch, chapterTitle: (RPG.CHAPTERS[S.ch] || {}).title || '', title: this.t(sc.title || ''), bg: sc.bg, mus: sc.mus, party: this.partyView(), notes: this.notes.slice(), note: this.note, battle: false, choices: [], free: null, paragraphs: [] };
+      const v = { phase: S.phase, scene: sc.id, ch: S.ch, chapterTitle: this.chTitle(S.ch), title: this.t(sc.title || ''), bg: sc.bg, mus: sc.mus, party: this.partyView(), notes: this.notes.slice(), note: this.note, battle: false, choices: [], free: null, paragraphs: [] };
       switch (S.phase) {
         case 'scene':
           v.paragraphs = this.paras(sc.text);
@@ -370,7 +383,7 @@
           break;
         }
         case 'combat_end': v.paragraphs = this.paras(S.pending.text); v.tier = S.pending.tier; v.notes = S.pending.notes.slice(); v.mus = S.pending.tier === 'win' ? 'victory' : S.pending.tier === 'lose' ? 'sad' : sc.mus; break;
-        case 'ending': v.paragraphs = this.paras(sc.text); v.ending = { id: S.ending.id, title: S.ending.title, tone: sc.ending.tone || 'victory', bond: this.bondWord(), scenes: Object.keys(S.visited).length, seen: RPG.endingsSeen() }; break;
+        case 'ending': v.paragraphs = this.paras(sc.text); v.ending = { id: S.ending.id, title: S.ending.title, tone: sc.ending.tone || 'victory', bond: this.bondWord(), scenes: Object.keys(S.visited).length, seen: RPG.endingsSeen(S.story), total: RPG.STORIES[S.story].endings }; break;
         default: break;
       }
       return v;
@@ -380,7 +393,8 @@
       const S = this.S, su = S.setup;
       const who = (o, isP) => ({ name: o.name, pro: D.pronouns[o.pro].label, cls: o.cls, clsName: D.classes[o.cls].name, bg: D.backgrounds[o.bg].name, body: `${D.heights[o.height].name} · ${D.builds[o.build].name} build · ${D.ages[o.age].name} · ${D.voices[o.voice].name} voice`, traits: o.traits.map((t) => D.traits[t].name), flaw: D.flaws[o.flaw].name, fear: D.fears[o.fear].name, mot: D.motives[o.mot].name, look: o.look, ...(isP ? { rel: D.rels[o.rel].name, met: D.mets[o.met].name, metPhrase: D.mets[o.met].phrase, memory: o.memory } : {}) });
       return {
-        player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: (RPG.CHAPTERS[S.ch] || {}).title || '',
+        player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: this.chTitle(S.ch), story: RPG.STORIES[S.story].title,
+        clueList: Object.keys(S.flags).filter((f) => f.indexOf('clue_') === 0).map((f) => RPG.STORIES[S.story].clues[f.slice(5)] || f.slice(5)),
         items: Object.keys(S.items).filter((i) => S.items[i] > 0).map((i) => ({ name: D.items[i].name + (S.items[i] > 1 ? ' ×' + S.items[i] : ''), desc: D.items[i].desc })),
         log: S.journal.slice(), checkpoints: Object.keys(S.checkpoints).map(Number).sort((a, b) => a - b),
       };
@@ -638,6 +652,7 @@
       for (const en of C.enemies) {
         if (en.hp <= 0) continue;
         if (en.stun > 0) { en.stun--; this.clog(`${en.name} reels, losing its turn.`); continue; }
+        if (!cc.duel && !C.partnerDown && S.php > 0 && D.enemies[en.type].mind && this.partnerAura() && RPG.rand() < D.TUNING.falter) { this.clog(`${en.name} looks up at ${pn}, and up, and forgets what it was about to do.`); continue; }
         const m = en.plan; if (!m) continue;
         const partnerIn = !C.partnerDown && S.php > 0 && !cc.duel;
         const T = D.TUNING, base = RPG.rrange(m.d) * T.enemyDmg * (1 + T.enemyDmgPerLevel * (S.level - 1)) * (C.debuff > 0 ? 0.7 : 1);

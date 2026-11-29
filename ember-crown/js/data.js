@@ -148,6 +148,7 @@
     tall: B('Tall', 'tall', 'You look over most heads. Guards notice you first.', { intimidate: 0.03, sneak: -0.02 }),
     towering: B('Towering', 'towering', 'Doorframes are your enemy.', { intimidate: 0.05, force: 0.02, sneak: -0.05 }),
   };
+  heights.towering.aura = { intimidate: 0.05, sneak: -0.04 }; // presence: how the partner's size shifts the PLAYER's checks (a partner this tall cannot hide)
   const builds = {
     slight: B('Slight', 'slight', 'Light on your feet, easy to knock down.', { sneak: 0.04, flee: 0.03, force: -0.04, endure: -0.04, protect: -0.02 }, -2),
     lean: B('Lean', 'lean', 'Wiry and quick.', { flee: 0.03, sneak: 0.02 }, -1),
@@ -158,7 +159,8 @@
     titanic: B('Titanic', 'titanically muscled', 'Biceps the size of heads, quads the size of torsos. Only your partner can be built like this.', { force: 0.1, intimidate: 0.06, endure: 0.06, protect: 0.05, sneak: -0.08, flee: -0.06 }, 5),
   };
   builds.titanic.only = 'partner'; // special option: selectable and storable ONLY on the partner (enforced in fillChar, the UI and the validator)
-  builds.titanic.dmg = 1.2;         // the partner also hits 20% harder in fights
+  builds.titanic.dmg = 1.2;
+  builds.titanic.aura = { intimidate: 0.05, force: 0.04, protect: 0.04, sneak: -0.04 };         // the partner also hits 20% harder in fights
   const ages = {
     young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),
     adult: B('Adult', 'adult', 'In your prime.'),
@@ -173,6 +175,8 @@
     rasping: B('Rasping', 'rasping', 'Gravel and smoke. Unsettling.', { intimidate: 0.03, persuade: -0.02 }),
   };
   const bodyTables = { height: heights, build: builds, age: ages, voice: voices };
+  /* The partner is ALWAYS this tall and strong (locked in the creation screen and enforced in fillChar / on load). Clear this object to make them freely choosable again. */
+  const partnerFixed = { height: 'towering', build: 'titanic' };
 
   const conds = {
     bruised: { name: 'Bruised ribs', desc: 'Lower odds on agile actions.', skills: ['sneak', 'flee', 'force', 'trick'], pen: 0.12, left: 4 },
@@ -193,6 +197,10 @@
     silvered: { name: 'Silvered blade', desc: 'Bites the restless dead.', bonus: { force: 0.04 } },
     mask: { name: 'Masquerade mask', desc: 'A face that is not yours.', bonus: { persuade: 0.04, sneak: 0.03 } },
     signet: { name: "Tamsin's signet", desc: 'The Warden of Highcairn vouches for you.', bonus: { persuade: 0.04 } },
+    button: { name: 'Horn button', desc: 'Found in the dead steward\u2019s fist.', key: true },
+    vial: { name: 'Tincture vial', desc: 'Foxglove, from the Lady\u2019s medicine.', key: true },
+    ledger: { name: 'Steward\u2019s ledger', desc: 'Marrick\u2019s private accounts.', key: true },
+    furs: { name: 'Fur-lined cloak', desc: 'Keeps the blizzard out.', bonus: { endure: 0.05, flee: 0.02 } },
     shard1: { name: 'Sunstone shard (I)', desc: 'Warm to the touch.', key: true },
     shard2: { name: 'Sunstone shard (II)', desc: 'Pulses faintly in the dark.', key: true },
     shard3: { name: 'Sunstone shard (III)', desc: 'The brightest of the three.', key: true },
@@ -241,6 +249,21 @@
       { v: 'brands with a white-hot palm', d: [8, 13], w: 3, tell: "Voss's hand blazes white." },
       { v: 'unleashes a ring of fire through', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'The air around Voss ripples with heat.' },
     ] }] }),
+    wolf: E({ name: 'Starving Wolf', hp: 18, def: 0.04, icon: 'wolf', mind: true, moves: [
+      { v: 'snaps at', d: [4, 7], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
+      { v: 'lunges at', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
+    ] }),
+    aldane: E({ name: 'Captain Aldane', hp: 54, def: 0.1, icon: 'knight', mind: true, moves: [
+      { v: 'swings a heavy sabre at', d: [6, 10], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
+      { v: 'drives a shield into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.35 }, tell: 'Aldane raises his shield like a hammer.' },
+    ] }),
+    brandt: E({ name: 'Doctor Brandt', hp: 62, def: 0.08, icon: 'doctor', mind: true, moves: [
+      { v: 'jabs a poisoned needle at', d: [5, 8], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
+      { v: 'hurls a flask of caustic salts at', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.3 }, tell: 'Brandt uncorks a flask with her teeth.' },
+    ], phases: [{ at: 0.5, text: "Brandt tears off her gloves. 'I did all of it for this keep,' she hisses. 'All of it.'", moves: [
+      { v: 'lashes out with a scalpel at', d: [7, 11], w: 3, tell: 'Brandt stops being careful.' },
+      { v: 'flings a spray of caustic salts over', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Brandt empties the whole bottle.' },
+    ] }] }),
     auroth: E({ name: 'Auroth, the Cinder-Mother', hp: 240, def: 0.12, icon: 'dragon', mind: false, boss: true, moves: [
       { v: 'rakes with obsidian claws at', d: [9, 14], w: 3, tell: 'Auroth rears back, claws spread wide.' },
       { v: 'sweeps her tail through', d: [6, 10], aoe: true, w: 2, tell: "Auroth's tail coils behind her like a drawn bow." },
@@ -282,13 +305,14 @@
   const TUNING = {
     bondGain: 0.45,        // multiplier on every POSITIVE bond change in story data (losses apply in full): closeness is slow to build, quick to lose
     bondStartBase: 6,      // + relationship + how-you-met bonuses
-    enemyHp: 1.15,         // multiplier on every enemy's hit points
-    enemyDmg: 1.4,         // multiplier on every enemy's damage
+    enemyHp: 1.25,         // multiplier on every enemy's hit points
+    enemyDmg: 1.55,        // multiplier on every enemy's damage
     enemyDmgPerLevel: 0.05,// extra enemy damage per chapter after the first
     enemyHit: 0.9,         // chance an enemy attack connects
+    falter: 0.12,          // per round, chance a thinking enemy freezes at the sight of a partner with presence (towering/titanic); not in duels, not vs mindless bosses
   };
 
-  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, heights, builds, ages, voices, bodyTables, conds, items, enemies, generic, skillSfx, inspire };
+  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, heights, builds, ages, voices, bodyTables, partnerFixed, conds, items, enemies, generic, skillSfx, inspire };
 
   /* ---------- setup helpers ---------- */
   const keys = (o) => Object.keys(o);
@@ -308,6 +332,7 @@
       const t = D.bodyTables[k];
       if (!RPG.bodyAllowed(k, out[k], isPartner)) out[k] = pick(keys(t).filter((v) => !t[v].only)); // special options are never random and never leak to the wrong character
     });
+    if (isPartner) Object.keys(RPG.DATA.partnerFixed || {}).forEach((k) => { out[k] = RPG.DATA.partnerFixed[k]; });
     let tr = (out.traits || []).filter((t, i, a) => D.traits[t] && a.indexOf(t) === i).slice(0, 2);
     while (tr.length < 2) { const t = pick(keys(D.traits)); if (!tr.includes(t)) tr.push(t); }
     out.traits = tr;
@@ -329,7 +354,7 @@
     return RPG.normalizeSetup({ player: one(false), partner: one(true) }, rnd);
   };
   /** may this character have this physique value? (`only: 'partner'` options are partner-only) */
-  RPG.bodyAllowed = (attr, value, isPartner) => { const o = RPG.DATA.bodyTables[attr][value]; return !!o && (!o.only || (isPartner && o.only === 'partner')); };
+  RPG.bodyAllowed = (attr, value, isPartner) => { const o = RPG.DATA.bodyTables[attr][value]; if (isPartner && RPG.DATA.partnerFixed[attr]) return value === RPG.DATA.partnerFixed[attr]; return !!o && (!o.only || (isPartner && o.only === 'partner')); };
   RPG.bodyChoices = (attr, isPartner) => Object.keys(RPG.DATA.bodyTables[attr]).filter((v) => RPG.bodyAllowed(attr, v, isPartner));
   RPG.bodyHp = (o) => RPG.DATA.builds[o.build].hp + RPG.DATA.ages[o.age].hp;
   RPG.startBond = (setup) => RPG.DATA.TUNING.bondStartBase + RPG.DATA.rels[setup.partner.rel].bond + RPG.DATA.mets[setup.partner.met].bond;
