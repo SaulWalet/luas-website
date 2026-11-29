@@ -19,8 +19,9 @@
       skills: { force: 0.18, protect: 0.12, intimidate: 0.10, endure: 0.12, ranged: 0.03 },
       atk: { label: 'Strike', sub: 'A solid blow', skill: 'force', dmg: [7, 11], lines: ['You cleave into {e}', "Your blade bites through {e}'s guard"] },
       spc: { label: 'Shield Bash', sub: 'Stagger the foe', cost: 8, kind: 'stun', skill: 'force', mult: 0.9, lines: ['You slam your shield into {e}'] },
+      spc2: { label: 'Whirlwind', sub: 'Strike every foe', cost: 12, kind: 'dmg', skill: 'force', mult: 1.35, aoeMany: true, lines: ['You spin, blade out, through {e}'] },
       palette: ['#b8453a', '#e8c36a'],
-      partner: { dmg: [6, 10], lines: ['{p} hammers {e} back with a heavy blow', '{p} cuts hard at {e}'] },
+      partner: { cmd: { label: 'Shield wall', sub: 'Cover you both this round', kind: 'wall' }, dmg: [6, 10], lines: ['{p} hammers {e} back with a heavy blow', '{p} cuts hard at {e}'] },
     },
     rogue: {
       name: 'Rogue', blurb: 'Shadows, tricks and the knife in the right place.', hp: 44,
@@ -28,8 +29,9 @@
       skills: { sneak: 0.18, trick: 0.15, flee: 0.10, ranged: 0.05, inspect: 0.05 },
       atk: { label: 'Quick stab', sub: 'Fast and sly', skill: 'sneak', dmg: [6, 10], lines: ['You slip a blade into {e}', 'You dart in and carve at {e}'] },
       spc: { label: 'Backstab', sub: 'Heavy damage', cost: 8, kind: 'dmg', skill: 'sneak', mult: 1.7, lines: ['You vanish behind {e} and strike true'] },
+      spc2: { label: 'Poisoned Edge', sub: 'Hit, then it bleeds', cost: 9, kind: 'dot', skill: 'sneak', mult: 0.9, dot: { dmg: 4, left: 3, text: 'bleeds from the poisoned cut' }, lines: ['You drag a poisoned edge across {e}'] },
       palette: ['#5b4a8a', '#c9b8ff'],
-      partner: { dmg: [5, 9], lines: ['{p} slips behind {e} and stabs', '{p} darts in, blade flashing at {e}'] },
+      partner: { cmd: { label: 'Opening strike', sub: 'A cruel hit, and a gap', kind: 'open' }, dmg: [5, 9], lines: ['{p} slips behind {e} and stabs', '{p} darts in, blade flashing at {e}'] },
     },
     ranger: {
       name: 'Ranger', blurb: 'Patient eyes, long bow, trails nobody else can read.', hp: 48,
@@ -37,8 +39,9 @@
       skills: { ranged: 0.18, inspect: 0.12, sneak: 0.10, endure: 0.08, flee: 0.06 },
       atk: { label: 'Loose an arrow', sub: 'From a distance', skill: 'ranged', dmg: [6, 10], lines: ['Your arrow sinks into {e}', 'You loose a shaft that skims past {e}\'s guard'] },
       spc: { label: 'Aimed Shot', sub: 'Pierces defences', cost: 8, kind: 'pierce', skill: 'ranged', mult: 1.6, lines: ['You breathe out and let fly — straight through {e}\'s defences'] },
+      spc2: { label: 'Pinning Shot', sub: 'Nail the foe in place', cost: 8, kind: 'stun', skill: 'ranged', mult: 0.85, stunCh: 0.9, lines: ['Your arrow pins {e} where it stands'] },
       palette: ['#3f7d4a', '#cfe8a8'],
-      partner: { dmg: [5, 9], lines: ['{p} looses an arrow into {e}', "{p}'s bowstring sings; {e} staggers"] },
+      partner: { cmd: { label: 'Pinning volley', sub: 'Hit and hold it still', kind: 'pin' }, dmg: [5, 9], lines: ['{p} looses an arrow into {e}', "{p}'s bowstring sings; {e} staggers"] },
     },
     mage: {
       name: 'Mage', blurb: 'Fragile, brilliant, and very hard to ignore.', hp: 38,
@@ -46,8 +49,9 @@
       skills: { magic: 0.20, inspect: 0.10, trick: 0.05, endure: 0.02 },
       atk: { label: 'Arcane bolt', sub: 'Reliable magic', skill: 'magic', dmg: [6, 10], lines: ['A bolt of pale light strikes {e}', 'You hurl a spark that cracks against {e}'] },
       spc: { label: 'Firebolt', sub: 'Heavy fire damage', cost: 9, kind: 'dmg', skill: 'magic', mult: 1.9, aoeMany: true, lines: ['Fire roars from your palm into {e}'] },
+      spc2: { label: 'Frost Lance', sub: 'Pierces and slows', cost: 10, kind: 'pierce', skill: 'magic', mult: 1.25, stunCh: 0.8, lines: ['A lance of frost punches through {e}'] },
       palette: ['#3a6cc4', '#a8d4ff'],
-      partner: { dmg: [6, 11], lines: ['{p} flings a crackling bolt at {e}', '{p} snaps a word of power; {e} reels'] },
+      partner: { cmd: { label: 'Chain bolt', sub: 'Lightning through every foe', kind: 'chain' }, dmg: [6, 11], lines: ['{p} flings a crackling bolt at {e}', '{p} snaps a word of power; {e} reels'] },
     },
     cleric: {
       name: 'Cleric', blurb: 'Faith made practical: light, mending and a stout mace.', hp: 52,
@@ -55,8 +59,9 @@
       skills: { heal: 0.20, protect: 0.12, magic: 0.08, endure: 0.10, persuade: 0.05 },
       atk: { label: 'Smite', sub: 'Mace and prayer', skill: 'force', dmg: [6, 10], lines: ['Your mace rings against {e}', 'Light flares along your mace as it strikes {e}'] },
       spc: { label: 'Healing Light', sub: 'Mends you both', cost: 9, kind: 'heal', skill: 'heal', lines: ['Warm light pours over the party'] },
+      spc2: { label: 'Holy Smite', sub: 'Searing light; worse for the dead', cost: 10, kind: 'dmg', skill: 'force', mult: 1.7, vsUndead: 1.5, lines: ['Radiance bursts from your mace into {e}'] },
       palette: ['#d9a93a', '#fff3c2'],
-      partner: { dmg: [5, 8], lines: ['{p} brings a mace down on {e}', '{p} calls down a flicker of light on {e}'] },
+      partner: { cmd: { label: 'Blessing', sub: 'Heal you both, strengthen blows', kind: 'bless' }, dmg: [5, 8], lines: ['{p} brings a mace down on {e}', '{p} calls down a flicker of light on {e}'] },
     },
     bard: {
       name: 'Bard', blurb: 'Words, wit and a rapier for when the words run out.', hp: 44,
@@ -64,8 +69,9 @@
       skills: { persuade: 0.18, trick: 0.12, intimidate: 0.06, inspect: 0.06, magic: 0.04 },
       atk: { label: 'Rapier thrust', sub: 'Clever steel', skill: 'trick', dmg: [5, 9], lines: ['You lunge, rapier flashing, at {e}', 'You feint high and strike low at {e}'] },
       spc: { label: 'Rallying Verse', sub: 'Strengthens allies, weakens foes', cost: 8, kind: 'buff', skill: 'persuade', lines: ['You sing a bar of defiance and the room seems to straighten'] },
+      spc2: { label: 'Cutting Words', sub: 'Rattle the foe and open it up', cost: 7, kind: 'debuff', skill: 'persuade', lines: ['You find the one insult {e} cannot ignore'] },
       palette: ['#b4468e', '#ffd0ec'],
-      partner: { dmg: [4, 7], lines: ['{p} jabs at {e} with a dagger', '{p} mocks {e} and strikes while it fumes'] },
+      partner: { cmd: { label: 'Rousing song', sub: 'Strengthen allies, weaken foes', kind: 'song' }, dmg: [4, 7], lines: ['{p} jabs at {e} with a dagger', '{p} mocks {e} and strikes while it fumes'] },
     },
   };
 
@@ -160,6 +166,7 @@
   };
   builds.titanic.only = 'partner'; // special option: selectable and storable ONLY on the partner (enforced in fillChar, the UI and the validator)
   builds.titanic.dmg = 1.2;
+  builds.titanic.smash = { label: 'Let {p} smash it', sub: 'A huge blow that staggers; splashes to a second foe' };  // a partner command only the titanic build has
   builds.titanic.aura = { intimidate: 0.05, force: 0.04, protect: 0.04, sneak: -0.04 };         // the partner also hits 20% harder in fights
   const ages = {
     young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),

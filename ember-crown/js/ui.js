@@ -68,7 +68,7 @@
         ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>
-      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
+      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, T to type your own action, Space to skip text</div>`;
     $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation('ember'); });
     $('#screen-title').querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(b.dataset.story); }));
     const c = $('#btn-continue'); if (c) c.addEventListener('click', () => { unlockAudio(); sfx('click'); const gm = RPG.Game.load(); if (gm) { game = gm; enterGame(false); } else toast('That save could not be read.'); });
@@ -218,7 +218,7 @@
         <div id="note"></div>
         <div class="clog" id="clog" hidden></div>
         <div id="choices"></div>
-        <form id="free" class="free" hidden autocomplete="off"><span class="key">D</span><input type="text" id="free-input" maxlength="120" aria-label="Describe your own action" placeholder="Or describe your own action…"><button class="btn small" type="submit">Act</button></form>
+        <form id="free" class="free" hidden autocomplete="off"><span class="key">T</span><input type="text" id="free-input" maxlength="120" aria-label="Describe your own action" placeholder="Or describe your own action…"><button class="btn small" type="submit">Act</button></form>
         <div id="hint" class="hintline"></div>
       </main>`;
     $('#btn-journal').addEventListener('click', () => { sfx('click'); openJournal(); });
@@ -328,15 +328,16 @@
     } else if (v.phase === 'ending') {
       renderEnding(v);
     } else {
+      box.classList.toggle('combat', v.phase === 'combat');
       v.choices.forEach((c, i) => {
-        const b = doc.createElement('button'); b.className = 'choice'; b.type = 'button'; b.dataset.i = i;
+        const b = doc.createElement('button'); b.className = 'choice' + (c.disabled ? ' off' : ''); b.type = 'button'; b.dataset.i = i; if (c.disabled) b.setAttribute('aria-disabled', 'true');
         b.innerHTML = `<span class="key">${c.key}</span><span>${c.badge ? `<span class="badge">${esc(c.badge)}</span>` : ''}${esc(c.label)}${c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''}</span>`;
-        b.addEventListener('click', () => { sfx('click'); act(() => game.choose(i)); });
+        b.addEventListener('click', () => { if (c.disabled) { toast('Not ready yet.'); return; } sfx('click'); act(() => game.choose(i)); });
         box.appendChild(b);
       });
       freeF.hidden = !v.free;
       hint.textContent = v.free ? 'Anything works, in your own words. Ideas: ' + v.free.hint : '';
-      const inp = $('#free-input'); if (v.free) inp.placeholder = 'Or describe your own action… (D)';
+      const inp = $('#free-input'); if (v.free) inp.placeholder = 'Or describe your own action… (T)';
     }
     const panel = $('#panel'); panel.scrollTop = panel.scrollHeight;
   }
@@ -479,13 +480,13 @@
     const k = e.key.toLowerCase();
     if (k === 'escape' || k === 'm') { openMenu(); e.preventDefault(); return; }   // the menu is always reachable, even mid-typewriter
     if (k === 'j') { openJournal(); e.preventDefault(); return; }
-    if (typing && (k === ' ' || k === 'enter' || 'abcd1234'.includes(k))) { typing.skip(); e.preventDefault(); return; }
+    if (typing && (k === ' ' || k === 'enter' || (k.length === 1 && 'abcdefgh12345678t/'.includes(k)))) { typing.skip(); e.preventDefault(); return; }
     if (busy || !choicesShown) return;
     const cont = $('#choices .cont');
     if (cont && (k === 'enter' || k === ' ' || k === 'a' || k === '1')) { cont.click(); e.preventDefault(); return; }
-    const idx = { a: 0, b: 1, c: 2, 1: 0, 2: 1, 3: 2 }[k];
+    const idx = k.length === 1 && 'abcdefgh'.includes(k) ? 'abcdefgh'.indexOf(k) : k.length === 1 && '12345678'.includes(k) ? +k - 1 : undefined;
     if (idx !== undefined) { const b = $(`#choices .choice[data-i="${idx}"]`); if (b) { b.click(); e.preventDefault(); } return; }
-    if ((k === 'd' || k === '4') && !$('#free').hidden) { $('#free-input').focus(); e.preventDefault(); }
+    if ((k === 't' || k === '/') && !$('#free').hidden) { $('#free-input').focus(); e.preventDefault(); }
   });
   g.addEventListener('error', (e) => UI.errors.push('window.onerror: ' + e.message));
   g.addEventListener('unhandledrejection', (e) => UI.errors.push('unhandledrejection: ' + (e.reason && e.reason.message || e.reason)));

@@ -157,6 +157,11 @@ button { cursor: pointer; }
 .choice .key { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: #2b1a0a; font-family: var(--font-display); display: grid; place-items: center; font-weight: 700; font-size: .85rem; margin-top: 1px; }
 .choice .badge { display: inline-block; font-size: .6rem; text-transform: uppercase; letter-spacing: .09em; background: #c9a35a33; border: 1px solid #c9a35a88; color: #ffd98f; padding: 0 6px; border-radius: 8px; margin-right: 6px; vertical-align: middle; }
 .choice .sub { display: block; font-size: .78rem; color: #d9c394; margin-top: 2px; }
+.choice.off { opacity: .55; cursor: not-allowed; filter: grayscale(.5); }
+.choice.off:hover { transform: none; box-shadow: none; }
+#choices.combat .choice { padding: 7px 10px; }
+#choices.combat .choice .sub { font-size: .72rem; }
+@media (min-width: 760px) { #choices.combat { grid-template-columns: 1fr 1fr; } #choices.combat .choice.cont { grid-column: 1 / -1; } }
 .choice.cont { justify-content: center; font-family: var(--font-display); letter-spacing: .08em; }
 .free { display: flex; gap: 8px; margin-top: 8px; }
 .free .key { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: #8e6a2c; color: #fff4d2; font-family: var(--font-display); display: grid; place-items: center; font-weight: 700; font-size: .85rem; align-self: center; }
@@ -396,8 +401,9 @@ button { cursor: pointer; }
       skills: { force: 0.18, protect: 0.12, intimidate: 0.10, endure: 0.12, ranged: 0.03 },
       atk: { label: 'Strike', sub: 'A solid blow', skill: 'force', dmg: [7, 11], lines: ['You cleave into {e}', "Your blade bites through {e}'s guard"] },
       spc: { label: 'Shield Bash', sub: 'Stagger the foe', cost: 8, kind: 'stun', skill: 'force', mult: 0.9, lines: ['You slam your shield into {e}'] },
+      spc2: { label: 'Whirlwind', sub: 'Strike every foe', cost: 12, kind: 'dmg', skill: 'force', mult: 1.35, aoeMany: true, lines: ['You spin, blade out, through {e}'] },
       palette: ['#b8453a', '#e8c36a'],
-      partner: { dmg: [6, 10], lines: ['{p} hammers {e} back with a heavy blow', '{p} cuts hard at {e}'] },
+      partner: { cmd: { label: 'Shield wall', sub: 'Cover you both this round', kind: 'wall' }, dmg: [6, 10], lines: ['{p} hammers {e} back with a heavy blow', '{p} cuts hard at {e}'] },
     },
     rogue: {
       name: 'Rogue', blurb: 'Shadows, tricks and the knife in the right place.', hp: 44,
@@ -405,8 +411,9 @@ button { cursor: pointer; }
       skills: { sneak: 0.18, trick: 0.15, flee: 0.10, ranged: 0.05, inspect: 0.05 },
       atk: { label: 'Quick stab', sub: 'Fast and sly', skill: 'sneak', dmg: [6, 10], lines: ['You slip a blade into {e}', 'You dart in and carve at {e}'] },
       spc: { label: 'Backstab', sub: 'Heavy damage', cost: 8, kind: 'dmg', skill: 'sneak', mult: 1.7, lines: ['You vanish behind {e} and strike true'] },
+      spc2: { label: 'Poisoned Edge', sub: 'Hit, then it bleeds', cost: 9, kind: 'dot', skill: 'sneak', mult: 0.9, dot: { dmg: 4, left: 3, text: 'bleeds from the poisoned cut' }, lines: ['You drag a poisoned edge across {e}'] },
       palette: ['#5b4a8a', '#c9b8ff'],
-      partner: { dmg: [5, 9], lines: ['{p} slips behind {e} and stabs', '{p} darts in, blade flashing at {e}'] },
+      partner: { cmd: { label: 'Opening strike', sub: 'A cruel hit, and a gap', kind: 'open' }, dmg: [5, 9], lines: ['{p} slips behind {e} and stabs', '{p} darts in, blade flashing at {e}'] },
     },
     ranger: {
       name: 'Ranger', blurb: 'Patient eyes, long bow, trails nobody else can read.', hp: 48,
@@ -414,8 +421,9 @@ button { cursor: pointer; }
       skills: { ranged: 0.18, inspect: 0.12, sneak: 0.10, endure: 0.08, flee: 0.06 },
       atk: { label: 'Loose an arrow', sub: 'From a distance', skill: 'ranged', dmg: [6, 10], lines: ['Your arrow sinks into {e}', 'You loose a shaft that skims past {e}\'s guard'] },
       spc: { label: 'Aimed Shot', sub: 'Pierces defences', cost: 8, kind: 'pierce', skill: 'ranged', mult: 1.6, lines: ['You breathe out and let fly — straight through {e}\'s defences'] },
+      spc2: { label: 'Pinning Shot', sub: 'Nail the foe in place', cost: 8, kind: 'stun', skill: 'ranged', mult: 0.85, stunCh: 0.9, lines: ['Your arrow pins {e} where it stands'] },
       palette: ['#3f7d4a', '#cfe8a8'],
-      partner: { dmg: [5, 9], lines: ['{p} looses an arrow into {e}', "{p}'s bowstring sings; {e} staggers"] },
+      partner: { cmd: { label: 'Pinning volley', sub: 'Hit and hold it still', kind: 'pin' }, dmg: [5, 9], lines: ['{p} looses an arrow into {e}', "{p}'s bowstring sings; {e} staggers"] },
     },
     mage: {
       name: 'Mage', blurb: 'Fragile, brilliant, and very hard to ignore.', hp: 38,
@@ -423,8 +431,9 @@ button { cursor: pointer; }
       skills: { magic: 0.20, inspect: 0.10, trick: 0.05, endure: 0.02 },
       atk: { label: 'Arcane bolt', sub: 'Reliable magic', skill: 'magic', dmg: [6, 10], lines: ['A bolt of pale light strikes {e}', 'You hurl a spark that cracks against {e}'] },
       spc: { label: 'Firebolt', sub: 'Heavy fire damage', cost: 9, kind: 'dmg', skill: 'magic', mult: 1.9, aoeMany: true, lines: ['Fire roars from your palm into {e}'] },
+      spc2: { label: 'Frost Lance', sub: 'Pierces and slows', cost: 10, kind: 'pierce', skill: 'magic', mult: 1.25, stunCh: 0.8, lines: ['A lance of frost punches through {e}'] },
       palette: ['#3a6cc4', '#a8d4ff'],
-      partner: { dmg: [6, 11], lines: ['{p} flings a crackling bolt at {e}', '{p} snaps a word of power; {e} reels'] },
+      partner: { cmd: { label: 'Chain bolt', sub: 'Lightning through every foe', kind: 'chain' }, dmg: [6, 11], lines: ['{p} flings a crackling bolt at {e}', '{p} snaps a word of power; {e} reels'] },
     },
     cleric: {
       name: 'Cleric', blurb: 'Faith made practical: light, mending and a stout mace.', hp: 52,
@@ -432,8 +441,9 @@ button { cursor: pointer; }
       skills: { heal: 0.20, protect: 0.12, magic: 0.08, endure: 0.10, persuade: 0.05 },
       atk: { label: 'Smite', sub: 'Mace and prayer', skill: 'force', dmg: [6, 10], lines: ['Your mace rings against {e}', 'Light flares along your mace as it strikes {e}'] },
       spc: { label: 'Healing Light', sub: 'Mends you both', cost: 9, kind: 'heal', skill: 'heal', lines: ['Warm light pours over the party'] },
+      spc2: { label: 'Holy Smite', sub: 'Searing light; worse for the dead', cost: 10, kind: 'dmg', skill: 'force', mult: 1.7, vsUndead: 1.5, lines: ['Radiance bursts from your mace into {e}'] },
       palette: ['#d9a93a', '#fff3c2'],
-      partner: { dmg: [5, 8], lines: ['{p} brings a mace down on {e}', '{p} calls down a flicker of light on {e}'] },
+      partner: { cmd: { label: 'Blessing', sub: 'Heal you both, strengthen blows', kind: 'bless' }, dmg: [5, 8], lines: ['{p} brings a mace down on {e}', '{p} calls down a flicker of light on {e}'] },
     },
     bard: {
       name: 'Bard', blurb: 'Words, wit and a rapier for when the words run out.', hp: 44,
@@ -441,8 +451,9 @@ button { cursor: pointer; }
       skills: { persuade: 0.18, trick: 0.12, intimidate: 0.06, inspect: 0.06, magic: 0.04 },
       atk: { label: 'Rapier thrust', sub: 'Clever steel', skill: 'trick', dmg: [5, 9], lines: ['You lunge, rapier flashing, at {e}', 'You feint high and strike low at {e}'] },
       spc: { label: 'Rallying Verse', sub: 'Strengthens allies, weakens foes', cost: 8, kind: 'buff', skill: 'persuade', lines: ['You sing a bar of defiance and the room seems to straighten'] },
+      spc2: { label: 'Cutting Words', sub: 'Rattle the foe and open it up', cost: 7, kind: 'debuff', skill: 'persuade', lines: ['You find the one insult {e} cannot ignore'] },
       palette: ['#b4468e', '#ffd0ec'],
-      partner: { dmg: [4, 7], lines: ['{p} jabs at {e} with a dagger', '{p} mocks {e} and strikes while it fumes'] },
+      partner: { cmd: { label: 'Rousing song', sub: 'Strengthen allies, weaken foes', kind: 'song' }, dmg: [4, 7], lines: ['{p} jabs at {e} with a dagger', '{p} mocks {e} and strikes while it fumes'] },
     },
   };
 
@@ -537,6 +548,7 @@ button { cursor: pointer; }
   };
   builds.titanic.only = 'partner'; // special option: selectable and storable ONLY on the partner (enforced in fillChar, the UI and the validator)
   builds.titanic.dmg = 1.2;
+  builds.titanic.smash = { label: 'Let {p} smash it', sub: 'A huge blow that staggers; splashes to a second foe' };  // a partner command only the titanic build has
   builds.titanic.aura = { intimidate: 0.05, force: 0.04, protect: 0.04, sneak: -0.04 };         // the partner also hits 20% harder in fights
   const ages = {
     young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),
@@ -1091,11 +1103,11 @@ button { cursor: pointer; }
     }
     visibleChoices(sc) {
       const out = [];
-      ['a', 'b', 'c'].forEach((k, i) => {
+      ['a', 'b', 'c', 'd', 'e'].forEach((k) => {   // a-c are always shown; d and e are optional extra options (their variants may all be conditional)
         const slot = sc[k]; if (!slot) return;
         const arr = Array.isArray(slot) ? slot : [slot];
         const v = arr.find((x) => !x.when || this.cond(x.when));
-        if (v) out.push({ key: 'ABC'[i], v, label: this.t(v.label), badge: v.badge !== undefined ? v.badge : this.badgeFor(v.when) });
+        if (v) out.push({ key: 'ABCDE'[out.length], v, label: this.t(v.label), badge: v.badge !== undefined ? v.badge : this.badgeFor(v.when) });
       });
       return out;
     }
@@ -1191,7 +1203,7 @@ button { cursor: pointer; }
           const C = S.combat, cc = sc.combat;
           v.battle = true; v.paragraphs = this.paras(sc.text); v.mus = cc.mus || 'combat';
           v.combat = { round: C.round, enemies: C.enemies.map((e) => ({ i: e.i, name: e.name, icon: e.icon, hp: e.hp, hpMax: e.hpMax, stun: e.stun > 0 })), threat: C.threat, log: C.log.slice(), partnerDown: C.partnerDown, survive: cc.survive ? Math.max(0, cc.survive - C.round + 1) : null, canFlee: !!cc.flee };
-          v.choices = this.combatOptions().map((o, i) => ({ key: 'ABC'[i], label: o.label, sub: o.sub || '', badge: o.badge || '' }));
+          v.choices = this.combatOptions().map((o, i) => ({ key: 'ABCDEFGH'[i], label: o.label, sub: o.sub || '', badge: o.badge || '', disabled: !!o.disabled }));
           v.free = { hint: 'attack · trick · protect · heal' + (cc.flee ? ' · flee' : '') };
           break;
         }
@@ -1226,7 +1238,7 @@ button { cursor: pointer; }
       // phases already crossed by a partial-health start do not replay their narration
       enemies.forEach((en) => { const def = D.enemies[en.type]; (def.phases || []).forEach((ph, i) => { if (en.hp / en.hpMax <= ph.at) en.ph = i + 1; }); });
       const pdown = !!c.partnerDown && (c.partnerDown === true || this.cond(c.partnerDown));
-      S.combat = { enemies, round: 1, buff: 0, debuff: 0, weak: false, open: false, tacticUsed: false, guard: false, cover: false, partnerDown: pdown, helped: false, over: null, log: [], threat: '' };
+      S.combat = { enemies, round: 1, buff: 0, debuff: 0, weak: false, open: false, tUsed: [], cd: { cmd: 0, smash: 0 }, pCmd: null, guard: false, cover: false, partnerDown: pdown, helped: false, over: null, log: [], threat: '' };
       this.plan();
     }
     movesFor(en) {
@@ -1260,34 +1272,49 @@ button { cursor: pointer; }
     clog(text) { this.S.combat.log.push(text); this.emit('log', { t: text }); }
     cls() { return D.classes[this.S.setup.player.cls]; }
     fmt(line, e) { return line.replace('{e}', e).replace('{p}', this.pname()); }
-    tactic() {
-      const tc = SCENES[this.S.scene].combat.tactic; if (!tc) return null;
-      const arr = Array.isArray(tc) ? tc : [tc];
-      return arr.find((x) => !x.when || this.cond(x.when)) || null;
+    /* All opportunities of this scene that apply right now and have not been used (each one can be used once per fight). */
+    tacticList() {
+      const S = this.S, C = S.combat, tc = SCENES[S.scene].combat.tactic; if (!tc) return [];
+      const used = C.tUsed || [];
+      return (Array.isArray(tc) ? tc : [tc]).map((t, i) => ({ t, i })).filter((x) => !used.includes(x.i) && (!x.t.when || this.cond(x.t.when)));
     }
 
+    /* The combat menu: up to 8 options. Built in priority order (so the important ones survive the cap), then shown in a fixed, grouped order. */
     combatOptions() {
-      const S = this.S, C = S.combat, cls = this.cls(), cc = SCENES[S.scene].combat, opts = [];
-      const has = (t) => this.tags.has(t), pn = this.pname();
-      opts.push({ id: 'attack', label: cls.atk.label, sub: cls.atk.sub });
-      if (S.mp >= cls.spc.cost) opts.push({ id: 'special', label: cls.spc.label, sub: `${cls.spc.sub} · ${cls.spc.cost} ${cls.res.name.toLowerCase()}` });
-      else opts.push({ id: 'catch', label: 'Catch your breath', sub: `Guard and regain ${cls.res.name.toLowerCase()}` });
-      const tac = this.tactic();
-      if (C.partnerDown) opts.push({ id: 'protect', label: `Pull ${pn} back to their feet`, sub: 'Revive your partner', badge: pn });
-      else if (tac && !C.tacticUsed) opts.push({ id: 'tactic', label: this.t(tac.label), sub: tac.sub || 'Once per fight', badge: tac.badge === undefined ? 'Opportunity' : tac.badge });
-      else if (S.php / S.phpMax < 0.35) opts.push({ id: 'protect', label: `Shield ${pn}`, sub: 'Take the hits meant for them', badge: pn });
-      else if (S.hp / S.hpMax < 0.4 && S.items.potion > 0) opts.push({ id: 'potion', label: 'Drink a healing draught', sub: 'Restore health' });
-      else if (cc.flee && S.hp / S.hpMax < 0.3) opts.push({ id: 'flee', label: 'Break away and run', sub: 'Escape the fight' });
-      else if (has('trait:reckless')) opts.push({ id: 'bold', label: 'Throw caution away', sub: 'Hit harder, take a knock', badge: 'Reckless' });
-      else if (has('trait:brave')) opts.push({ id: 'bold', label: 'Charge in boldly', sub: 'Hit harder, take a knock', badge: 'Brave' });
-      else if (has('trait:cunning') || has('trait:sarcastic')) opts.push({ id: 'trick', label: 'Feint and distract', sub: 'Open a gap in its guard', badge: has('trait:cunning') ? 'Cunning' : 'Sarcastic' });
-      else if (has('trait:curious') || has('trait:patient')) opts.push({ id: 'inspect', label: 'Study its weakness', sub: 'Your next blows hit harder', badge: has('trait:curious') ? 'Curious' : 'Patient' });
-      else opts.push({ id: 'guard', label: 'Guard', sub: 'Halve damage, regain a little' });
-      return opts;
+      const S = this.S, C = S.combat, cls = this.cls(), cc = SCENES[S.scene].combat, su = S.setup.partner, pc = D.classes[su.cls], pn = this.pname();
+      const has = (t) => this.tags.has(t), front = this.frontEnemy(), cd = C.cd || {}, res = cls.res.name.toLowerCase();
+      const partnerUp = !C.partnerDown && S.php > 0 && !cc.duel, list = [];
+      const add = (g, o) => list.push(Object.assign({ g }, o));
+      add(1, { id: 'attack', label: cls.atk.label, sub: cls.atk.sub });
+      const canSpecial = S.mp >= cls.spc.cost;
+      if (canSpecial) add(2, { id: 'special', label: cls.spc.label, sub: `${cls.spc.sub} · ${cls.spc.cost} ${res}` });
+      else add(11, { id: 'catch', label: 'Catch your breath', sub: `Guard and regain ${res}` });
+      if (C.partnerDown) add(9, { id: 'protect', label: `Pull ${pn} back to their feet`, sub: 'Revive your partner', badge: pn });
+      else if (S.php / S.phpMax < 0.35) add(9, { id: 'protect', label: `Shield ${pn}`, sub: 'Take the hits meant for them', badge: pn });
+      this.tacticList().slice(0, 3).forEach((x) => add(8, { id: 'tactic:' + x.i, label: this.t(x.t.label), sub: x.t.sub || 'Once per fight', badge: x.t.badge === undefined ? 'Opportunity' : x.t.badge }));
+      if (front && front.hp / front.hpMax <= 0.3) {
+        add(4, { id: 'finish', label: `Finish ${front.name}`, sub: 'A sure, crushing blow', badge: 'Finisher' });
+        if (cc.spare) add(5, { id: 'spare', label: this.t(cc.spare.label || `Spare ${front.name}`), sub: cc.spare.sub || 'Show mercy: the fight ends here', badge: 'Mercy' });
+      }
+      if (partnerUp) {
+        add(6, Object.assign({ id: 'cmd', label: `Order ${pn}: ${pc.partner.cmd.label}`, sub: cd.cmd > 0 ? `ready in ${cd.cmd} round${cd.cmd === 1 ? '' : 's'}` : pc.partner.cmd.sub, badge: pn }, cd.cmd > 0 ? { disabled: true } : {}));
+        const sm = D.builds[su.build].smash;
+        if (sm) add(7, Object.assign({ id: 'smash', label: this.fmt(sm.label, ''), sub: cd.smash > 0 ? `ready in ${cd.smash} round${cd.smash === 1 ? '' : 's'}` : sm.sub, badge: pn }, cd.smash > 0 ? { disabled: true } : {}));
+      }
+      if (cc.flee) add(13, { id: 'flee', label: 'Break away and run', sub: 'Escape the fight' });
+      if (S.items.potion > 0 && S.hp / S.hpMax < 0.7) add(10, { id: 'potion', label: 'Drink a healing draught', sub: `Restore health · ${S.items.potion} left` });
+      if (cls.spc2 && S.mp >= cls.spc2.cost) add(3, { id: 'special2', label: cls.spc2.label, sub: `${cls.spc2.sub} · ${cls.spc2.cost} ${res}` });
+      if (canSpecial) add(11, { id: 'guard', label: 'Guard', sub: 'Halve damage, regain a little' });
+      if (has('trait:reckless')) add(12, { id: 'bold', label: 'Throw caution away', sub: 'Hit harder, take a knock', badge: 'Reckless' });
+      else if (has('trait:brave')) add(12, { id: 'bold', label: 'Charge in boldly', sub: 'Hit harder, take a knock', badge: 'Brave' });
+      else if (has('trait:cunning') || has('trait:sarcastic')) add(12, { id: 'trick', label: 'Feint and distract', sub: 'Open a gap in its guard', badge: has('trait:cunning') ? 'Cunning' : 'Sarcastic' });
+      else if (has('trait:curious') || has('trait:patient')) add(12, { id: 'inspect', label: 'Study its weakness', sub: 'Your next blows hit harder', badge: has('trait:curious') ? 'Curious' : 'Patient' });
+      if (list.length < 3) add(12, { id: 'inspect', label: 'Study its weakness', sub: 'Your next blows hit harder' });
+      return list.slice(0, 8).sort((x, y) => x.g - y.g).map((o) => { const c = Object.assign({}, o); delete c.g; return c; });
     }
     combatChoose(i) {
       const o = this.combatOptions()[i];
-      if (!o || this.S.combat.over) return false;
+      if (!o || o.disabled || this.S.combat.over) return false;
       this.combatRound(o.id);
       return true;
     }
@@ -1344,30 +1371,67 @@ button { cursor: pointer; }
       return d;
     }
 
+    /* A class special (spc or spc2). */
+    castSpecial(sp, t) {
+      const S = this.S, C = S.combat, cls = this.cls(), pn = this.pname();
+      S.mp -= sp.cost;
+      const base = (extra) => Object.assign({}, cls.atk, { lines: sp.lines, skill: sp.skill }, extra);
+      if (sp.kind === 'dmg') {
+        const undead = sp.vsUndead && ['skull', 'shade'].includes(t.icon) ? sp.vsUndead : 1;
+        if (sp.aoeMany && this.alive().length > 1) { this.emit('sfx', { n: sp.skill === 'magic' ? 'spell' : 'clash' }); this.alive().forEach((e) => this.strike(e, base(), sp.mult * 0.62, { sfx: sp.skill === 'magic' ? 'spell' : 'clash' })); }
+        else this.strike(t, base(), sp.mult * undead * (C.open ? 1.15 : 1), { sfx: sp.skill === 'magic' ? 'spell' : 'crit' });
+      } else if (sp.kind === 'pierce') {
+        const d = this.strike(t, base(), sp.mult, { pierce: true, sfx: sp.skill === 'magic' ? 'spell' : 'arrow' });
+        if (sp.stunCh && d && t.hp > 0 && RPG.rand() < sp.stunCh) { t.stun = 1; this.clog(`${t.name} is slowed and loses its footing.`); }
+      } else if (sp.kind === 'stun') {
+        const d = this.strike(t, base(), sp.mult, { sfx: sp.skill === 'ranged' ? 'arrow' : 'clash' });
+        if (d && t.hp > 0 && RPG.rand() < (sp.stunCh || 0.7)) { t.stun = 1; this.clog(`${t.name} staggers, dazed.`); }
+      } else if (sp.kind === 'dot') {
+        const d = this.strike(t, base(), sp.mult, { sfx: 'hit' });
+        if (d && t.hp > 0) { t.dot = Object.assign({}, sp.dot); this.clog(`The wound will not close.`); }
+      } else if (sp.kind === 'debuff') {
+        this.clog(this.fmt(sp.lines[0], t.name) + '.');
+        const tier = this.tier(clamp(0.62 + this.skillBonus(sp.skill) - this.condPen(sp.skill), 0.2, 0.93));
+        if (tier === 'f') this.clog(`${t.name} laughs it off.`);
+        else { C.debuff = tier === 's' ? 3 : 1; C.open = true; this.clog(`${t.name} starts swinging wild, and its guard opens.`); this.emit('sfx', { n: 'crowd' }); }
+      } else if (sp.kind === 'heal') {
+        this.clog(sp.lines[0] + '.'); this.emit('sfx', { n: 'heal' });
+        this.healWho('p', Math.round(RPG.rint(12, 16) * this.lvlMult()));
+        if (C.partnerDown) { C.partnerDown = false; S.php = Math.max(1, Math.ceil(S.phpMax * 0.25)); this.emit('heal', { who: 'q', n: S.php, hp: S.php, hpMax: S.phpMax }); this.clog(`${pn} stirs and rises.`); }
+        else this.healWho('q', Math.round(RPG.rint(14, 18) * this.lvlMult()));
+      } else if (sp.kind === 'buff') {
+        C.buff = 3; C.debuff = 3; this.clog(sp.lines[0] + '. Allies strike harder; foes falter.'); this.emit('sfx', { n: 'heal' });
+      }
+    }
+
+    useTactic(idx) {
+      const S = this.S, C = S.combat, t = this.frontEnemy(), tc = SCENES[S.scene].combat.tactic, tac = (Array.isArray(tc) ? tc : [tc])[idx];
+      (C.tUsed || (C.tUsed = [])).push(idx);
+      const tier = this.tier(this.chance(tac.skill || 'force', tac.diff === undefined ? 0.12 : tac.diff, tac.mods));
+      const txt = tac[tier] !== undefined ? this.t(tac[tier]) : { s: 'It works better than you dared hope.', p: 'It works, but only in part.', f: 'It fails, and the enemy presses in.' }[tier];
+      this.clog(txt);
+      if (tier !== 'f') {
+        const dmg = RPG.rrange(tac.dmg || [10, 16]) * (tier === 'p' ? 0.5 : 1);
+        (tac.one ? [t] : this.alive()).forEach((e) => { this.hitEnemy(e, dmg, { text: `${e.name} is caught in it`, sfx: tac.sfx || 'crit' }); if (tac.stun && tier === 's' && e.hp > 0) e.stun = 1; });
+      } else this.emit('sfx', { n: 'miss' });
+    }
+
     playerAct(a) {
       const S = this.S, C = S.combat, cls = this.cls(), pn = this.pname();
       const t = this.frontEnemy();
+      if (a.indexOf('tactic:') === 0) return this.useTactic(+a.slice(7));
       switch (a) {
         case 'attack': this.strike(t, cls.atk, 1, { sfx: cls.atk.skill === 'ranged' ? 'arrow' : cls.atk.skill === 'magic' ? 'spell' : null }); break;
-        case 'special': {
-          const sp = cls.spc; S.mp -= sp.cost;
-          if (sp.kind === 'dmg') {
-            if (sp.aoeMany && this.alive().length > 1) { this.emit('sfx', { n: 'spell' }); this.alive().forEach((e) => this.strike(e, Object.assign({}, cls.atk, { lines: sp.lines }), sp.mult * 0.62, { sfx: 'spell' })); }
-            else this.strike(t, Object.assign({}, cls.atk, { lines: sp.lines, skill: sp.skill }), sp.mult * (C.open ? 1.15 : 1), { sfx: sp.skill === 'magic' ? 'spell' : 'crit' });
-          } else if (sp.kind === 'pierce') this.strike(t, Object.assign({}, cls.atk, { lines: sp.lines }), sp.mult, { pierce: true, sfx: 'arrow' });
-          else if (sp.kind === 'stun') {
-            const d = this.strike(t, Object.assign({}, cls.atk, { lines: sp.lines }), sp.mult, { sfx: 'clash' });
-            if (d && t.hp > 0 && RPG.rand() < 0.7) { t.stun = 1; this.clog(`${t.name} staggers, dazed.`); }
-          } else if (sp.kind === 'heal') {
-            this.clog(sp.lines[0] + '.'); this.emit('sfx', { n: 'heal' });
-            this.healWho('p', Math.round(RPG.rint(12, 16) * this.lvlMult()));
-            if (C.partnerDown) { C.partnerDown = false; S.php = Math.max(1, Math.ceil(S.phpMax * 0.25)); this.emit('heal', { who: 'q', n: S.php, hp: S.php, hpMax: S.phpMax }); this.clog(`${pn} stirs and rises.`); }
-            else this.healWho('q', Math.round(RPG.rint(14, 18) * this.lvlMult()));
-          } else if (sp.kind === 'buff') {
-            C.buff = 3; C.debuff = 3; this.clog(sp.lines[0] + '. Allies strike harder; foes falter.'); this.emit('sfx', { n: 'heal' });
-          }
+        case 'special': this.castSpecial(cls.spc, t); break;
+        case 'special2': this.castSpecial(cls.spc2, t); break;
+        case 'finish': {
+          const dmg = RPG.rrange(cls.atk.dmg) * 2.1 * this.lvlMult() * (C.buff > 0 ? 1.3 : 1);
+          this.hitEnemy(t, dmg, { crit: true, text: this.fmt(RPG.pick(cls.atk.lines), t.name) + ', a finishing blow', sfx: 'crit' });
           break;
         }
+        case 'spare': this.finishCombat('win', { spared: true }); return;
+        case 'cmd': C.pCmd = 'cmd'; C.cd.cmd = 3; C.guard = true; this.clog(`You call the signal to ${pn} and give ground behind a raised guard.`); break;
+        case 'smash': C.pCmd = 'smash'; C.cd.smash = 3; C.guard = true; this.clog(`You drop back and shout to ${pn}: 'Now!'`); break;
         case 'catch': S.mp = Math.min(S.mpMax, S.mp + 10); C.guard = true; this.clog('You catch your breath behind a raised guard.'); break;
         case 'guard': C.guard = true; S.mp = Math.min(S.mpMax, S.mp + 6); this.clog('You brace and guard, watching for the next blow.'); break;
         case 'bind': this.clog('You press a bandage to the worst of it.'); this.healWho('p', 8); this.emit('sfx', { n: 'heal' }); break;
@@ -1416,17 +1480,6 @@ button { cursor: pointer; }
           else this.clog('They laugh at the threat.');
           break;
         }
-        case 'tactic': {
-          const tac = this.tactic(); C.tacticUsed = true;
-          const tier = this.tier(this.chance(tac.skill || 'force', tac.diff === undefined ? 0.12 : tac.diff, tac.mods));
-          const txt = tac[tier] !== undefined ? this.t(tac[tier]) : { s: 'It works better than you dared hope.', p: 'It works, but only in part.', f: 'It fails, and the enemy presses in.' }[tier];
-          this.clog(txt);
-          if (tier !== 'f') {
-            const dmg = RPG.rrange(tac.dmg || [10, 16]) * (tier === 'p' ? 0.5 : 1);
-            (tac.one ? [t] : this.alive()).forEach((e) => { this.hitEnemy(e, dmg, { text: `${e.name} is caught in it`, sfx: tac.sfx || 'crit' }); if (tac.stun && tier === 's' && e.hp > 0) e.stun = 1; });
-          } else this.emit('sfx', { n: 'miss' });
-          break;
-        }
         case 'flee': {
           const p = clamp(0.5 + this.skillBonus('flee') - this.condPen('flee') - 0.05 * this.alive().length, 0.2, 0.9);
           if (RPG.rand() < p) { this.clog('You break away and run.'); this.finishCombat('flee'); return; }
@@ -1437,11 +1490,47 @@ button { cursor: pointer; }
       }
     }
 
+    partnerScale() {
+      const S = this.S, C = S.combat, su = S.setup.partner;
+      return (0.8 + S.bond / 40) * this.lvlMult() * (D.builds[su.build].dmg || 1) * (S.pconds.some((c) => c.id === 'bruised') ? 0.88 : 1) * (C.buff > 0 ? 1.3 : 1);
+    }
+    /* A partner command ordered by the player: the partner spends their turn on it. */
+    partnerCommand(k) {
+      const S = this.S, C = S.combat, su = S.setup.partner, pc = D.classes[su.cls], pn = su.name, their = D.pronouns[su.pro].their, t = this.frontEnemy(); if (!t) return;
+      const scale = this.partnerScale(), second = this.alive().find((e) => e !== t), line = this.fmt(RPG.pick(pc.partner.lines), t.name);
+      if (k === 'smash') {
+        if (RPG.rand() > 0.9) { this.clog(`${pn} swings with everything ${D.pronouns[su.pro].they} ${D.pronouns[su.pro].has}, and the blow lands in the dust.`); this.emit('sfx', { n: 'miss' }); return; }
+        const dmg = RPG.rrange([14, 22]) * scale;
+        this.clog(`${pn} sets both feet and brings the whole of ${their} weight down on ${t.name}.`);
+        this.hitEnemy(t, dmg, { crit: true, text: `The blow shakes the ground under ${t.name}`, sfx: 'crit' });
+        if (t.hp > 0 && RPG.rand() < 0.7) { t.stun = 1; this.clog(`${t.name} is flattened, and cannot act.`); }
+        if (second && RPG.rand() < 0.5) this.hitEnemy(second, dmg * 0.4, { text: `The shockwave throws ${second.name} off its feet`, sfx: 'clash' });
+        return;
+      }
+      switch (pc.partner.cmd.kind) {
+        case 'wall': C.cover = true; C.guard = true; this.clog(`${pn} sets ${their} feet and raises a guard over you both.`); this.emit('sfx', { n: 'clash' }); break;
+        case 'open': this.hitEnemy(t, RPG.rrange(pc.partner.dmg) * scale * 1.6, { text: line, sfx: 'crit' }); if (t.hp > 0) { C.open = true; this.clog(`${t.name}'s guard hangs open.`); } break;
+        case 'pin': this.hitEnemy(t, RPG.rrange(pc.partner.dmg) * scale, { text: line, sfx: 'arrow' }); if (t.hp > 0 && RPG.rand() < 0.8) { t.stun = 1; this.clog(`${t.name} is pinned in place.`); } break;
+        case 'chain': this.clog(`${pn} flings a crackling chain of lightning through the foes.`); this.emit('sfx', { n: 'spell' }); this.alive().forEach((e) => this.hitEnemy(e, RPG.rrange(pc.partner.dmg) * scale * 0.75, { text: `The lightning arcs through ${e.name}`, sfx: 'spell' })); break;
+        case 'bless': this.clog(`${pn} calls a warm blessing down on you both.`); this.emit('sfx', { n: 'heal' }); this.healWho('p', Math.round(RPG.rint(10, 14) * scale)); this.healWho('q', Math.round(RPG.rint(10, 14) * scale)); C.buff = Math.max(C.buff, 2); break;
+        case 'song': this.clog(`${pn} sings a battle-song that cracks the air.`); this.emit('sfx', { n: 'heal' }); C.buff = Math.max(C.buff, 3); C.debuff = Math.max(C.debuff, 2); break;
+        default: break;
+      }
+    }
+    tickDots() {
+      this.alive().forEach((en) => {
+        if (!en.dot) return;
+        this.hitEnemy(en, en.dot.dmg, { text: `${en.name} ${en.dot.text}`, sfx: 'hit' });
+        en.dot.left--; if (en.dot.left <= 0) delete en.dot;
+      });
+    }
+
     partnerAct() {
       const S = this.S, C = S.combat, cc = SCENES[S.scene].combat, su = S.setup.partner, pc = D.classes[su.cls];
       if (cc.duel || C.partnerDown || S.php <= 0) return;
+      if (C.pCmd) { const k = C.pCmd; C.pCmd = null; this.partnerCommand(k); return; }
       const pn = su.name, t = this.frontEnemy(); if (!t) return;
-      const scale = (0.8 + S.bond / 40) * this.lvlMult() * (D.builds[su.build].dmg || 1) * (S.pconds.some((c) => c.id === 'bruised') ? 0.88 : 1) * (C.buff > 0 ? 1.3 : 1);
+      const scale = this.partnerScale();
       if (RPG.rand() > 0.86) { this.clog(`${pn} swings at ${t.name} and misses.`); return; }
       const line = (k) => this.fmt(RPG.pick(pc.partner.lines), t.name);
       const low = (S.hp / S.hpMax < 0.5 || S.php / S.phpMax < 0.5);
@@ -1493,6 +1582,7 @@ button { cursor: pointer; }
       const S = this.S, C = S.combat, cc = SCENES[S.scene].combat, cls = this.cls();
       if (!C || C.over) return;
       C.log = []; C.guard = false; C.cover = false; this.notes = []; this.note = null;
+      if (!C.cd) C.cd = { cmd: 0, smash: 0 }; if (!C.tUsed) C.tUsed = [];
       this.playerAct(action);
       if (C.over) return;
       if (this.foesBeaten()) return this.finishCombat('win');
@@ -1501,26 +1591,30 @@ button { cursor: pointer; }
       this.enemyAct();
       if (S.hp <= 0) return this.finishCombat('lose');
       if (S.php <= 0 && !C.partnerDown) { C.partnerDown = true; this.clog(`${this.pname()} goes down!`); this.emit('down', { who: 'q' }); }
+      this.tickDots();
+      if (this.foesBeaten()) return this.finishCombat('win');
       C.round++;
       if (cc.survive && C.round > cc.survive) return this.finishCombat('win');
       S.mp = Math.min(S.mpMax, S.mp + cls.res.regen);
       if (C.buff > 0) C.buff--; if (C.debuff > 0) C.debuff--;
+      ['cmd', 'smash'].forEach((k) => { if (C.cd[k] > 0) C.cd[k]--; });
       this.plan();
       this.save();
     }
 
-    finishCombat(kind) {
+    finishCombat(kind, opts) {
       const S = this.S, C = S.combat, cc = SCENES[S.scene].combat;
       C.over = kind; this.notes = [];
       let to, text;
       if (kind === 'win') {
-        to = this.route(cc.win);
-        text = cc.winText || 'The last foe falls. Silence settles, and ragged breathing is the only sound.';
+        const sp = opts && opts.spared && cc.spare;
+        to = this.route(sp && sp.to ? sp.to : cc.win);
+        text = sp ? (sp.text || 'You lower your weapon, and the fight goes out of it. It is enough.') : (cc.winText || 'The last foe falls. Silence settles, and ragged breathing is the only sound.');
         S.hp = Math.min(S.hpMax, S.hp + Math.ceil(S.hpMax * 0.15));
         S.php = Math.min(S.phpMax, Math.max(S.php, C.partnerDown ? Math.ceil(S.phpMax * 0.3) : 1) + Math.ceil(S.phpMax * 0.15));
         S.mp = Math.min(S.mpMax, S.mp + Math.ceil(S.mpMax * 0.5));
         this.emit('sfx', { n: 'victory' });
-        if (cc.winFx) this.applyFx(cc.winFx);
+        if (sp) { if (sp.fx) this.applyFx(sp.fx); } else if (cc.winFx) this.applyFx(cc.winFx);
       } else if (kind === 'lose') {
         to = this.route(cc.lose);
         text = cc.loseText || 'Darkness takes you before the last blow lands.';
@@ -5040,7 +5134,7 @@ Nobody in Gallowmere is told. Doctor Brandt remains, the physician and the almon
         ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>
-      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, D to type your own action, Space to skip text</div>`;
+      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, T to type your own action, Space to skip text</div>`;
     $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation('ember'); });
     $('#screen-title').querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(b.dataset.story); }));
     const c = $('#btn-continue'); if (c) c.addEventListener('click', () => { unlockAudio(); sfx('click'); const gm = RPG.Game.load(); if (gm) { game = gm; enterGame(false); } else toast('That save could not be read.'); });
@@ -5190,7 +5284,7 @@ Nobody in Gallowmere is told. Doctor Brandt remains, the physician and the almon
         <div id="note"></div>
         <div class="clog" id="clog" hidden></div>
         <div id="choices"></div>
-        <form id="free" class="free" hidden autocomplete="off"><span class="key">D</span><input type="text" id="free-input" maxlength="120" aria-label="Describe your own action" placeholder="Or describe your own action…"><button class="btn small" type="submit">Act</button></form>
+        <form id="free" class="free" hidden autocomplete="off"><span class="key">T</span><input type="text" id="free-input" maxlength="120" aria-label="Describe your own action" placeholder="Or describe your own action…"><button class="btn small" type="submit">Act</button></form>
         <div id="hint" class="hintline"></div>
       </main>`;
     $('#btn-journal').addEventListener('click', () => { sfx('click'); openJournal(); });
@@ -5300,15 +5394,16 @@ Nobody in Gallowmere is told. Doctor Brandt remains, the physician and the almon
     } else if (v.phase === 'ending') {
       renderEnding(v);
     } else {
+      box.classList.toggle('combat', v.phase === 'combat');
       v.choices.forEach((c, i) => {
-        const b = doc.createElement('button'); b.className = 'choice'; b.type = 'button'; b.dataset.i = i;
+        const b = doc.createElement('button'); b.className = 'choice' + (c.disabled ? ' off' : ''); b.type = 'button'; b.dataset.i = i; if (c.disabled) b.setAttribute('aria-disabled', 'true');
         b.innerHTML = `<span class="key">${c.key}</span><span>${c.badge ? `<span class="badge">${esc(c.badge)}</span>` : ''}${esc(c.label)}${c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''}</span>`;
-        b.addEventListener('click', () => { sfx('click'); act(() => game.choose(i)); });
+        b.addEventListener('click', () => { if (c.disabled) { toast('Not ready yet.'); return; } sfx('click'); act(() => game.choose(i)); });
         box.appendChild(b);
       });
       freeF.hidden = !v.free;
       hint.textContent = v.free ? 'Anything works, in your own words. Ideas: ' + v.free.hint : '';
-      const inp = $('#free-input'); if (v.free) inp.placeholder = 'Or describe your own action… (D)';
+      const inp = $('#free-input'); if (v.free) inp.placeholder = 'Or describe your own action… (T)';
     }
     const panel = $('#panel'); panel.scrollTop = panel.scrollHeight;
   }
@@ -5451,13 +5546,13 @@ Nobody in Gallowmere is told. Doctor Brandt remains, the physician and the almon
     const k = e.key.toLowerCase();
     if (k === 'escape' || k === 'm') { openMenu(); e.preventDefault(); return; }   // the menu is always reachable, even mid-typewriter
     if (k === 'j') { openJournal(); e.preventDefault(); return; }
-    if (typing && (k === ' ' || k === 'enter' || 'abcd1234'.includes(k))) { typing.skip(); e.preventDefault(); return; }
+    if (typing && (k === ' ' || k === 'enter' || (k.length === 1 && 'abcdefgh12345678t/'.includes(k)))) { typing.skip(); e.preventDefault(); return; }
     if (busy || !choicesShown) return;
     const cont = $('#choices .cont');
     if (cont && (k === 'enter' || k === ' ' || k === 'a' || k === '1')) { cont.click(); e.preventDefault(); return; }
-    const idx = { a: 0, b: 1, c: 2, 1: 0, 2: 1, 3: 2 }[k];
+    const idx = k.length === 1 && 'abcdefgh'.includes(k) ? 'abcdefgh'.indexOf(k) : k.length === 1 && '12345678'.includes(k) ? +k - 1 : undefined;
     if (idx !== undefined) { const b = $(`#choices .choice[data-i="${idx}"]`); if (b) { b.click(); e.preventDefault(); } return; }
-    if ((k === 'd' || k === '4') && !$('#free').hidden) { $('#free-input').focus(); e.preventDefault(); }
+    if ((k === 't' || k === '/') && !$('#free').hidden) { $('#free-input').focus(); e.preventDefault(); }
   });
   g.addEventListener('error', (e) => UI.errors.push('window.onerror: ' + e.message));
   g.addEventListener('unhandledrejection', (e) => UI.errors.push('unhandledrejection: ' + (e.reason && e.reason.message || e.reason)));

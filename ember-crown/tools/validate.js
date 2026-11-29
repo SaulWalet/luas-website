@@ -64,7 +64,7 @@ Object.keys(D.mets).forEach((k) => tagSet.add('met:' + k));
 /* ---------- collect every variant, string and route in a scene ---------- */
 function variantsOf(sc) {
   const out = [];
-  ['a', 'b', 'c'].forEach((k) => arr(sc[k]).forEach((v, i, a) => out.push({ v, where: `${sc.id}.${k}[${i}]`, slot: k, last: i === a.length - 1, free: false })));
+  ['a', 'b', 'c', 'd', 'e'].forEach((k) => arr(sc[k]).forEach((v, i, a) => out.push({ v, where: `${sc.id}.${k}[${i}]`, slot: k, last: i === a.length - 1, free: false })));
   Object.keys(sc.free || {}).filter((k) => k !== 'hint').forEach((k) => out.push({ v: sc.free[k], where: `${sc.id}.free.${k}`, free: true, intent: k }));
   return out;
 }
@@ -182,17 +182,21 @@ for (const id of ids) {
     ['win', 'lose'].forEach((k) => { if (!c[k]) err(`${w}: combat missing "${k}"`); });
     ['win', 'lose', 'flee'].forEach((k) => { if (c[k]) targetsOf(c[k]).forEach((t) => edges[id].push(t)); });
     if (c.partnerDown && c.partnerDown !== true) checkCond(c.partnerDown, w + '.combat.partnerDown');
-    arr(c.tactic).forEach((t, i, all) => { if (t.when && alwaysTrue(t.when) && i < all.length - 1) err(`${w}.combat.tactic[${i}]: condition "${t.when}" is always true, so it hides the ${all.length - 1 - i} later tactic(s)`); if (t.when) checkCond(t.when, `${w}.combat.tactic[${i}]`); if (t.skill && !D.SKILLS.includes(t.skill)) err(`${w}: tactic skill "${t.skill}"`); (t.mods || []).forEach(([c2]) => checkCond(c2, w + '.tactic.mods')); });
+    if (c.spare) { if (!c.spare.text) warn(`${w}: combat.spare has no text`); if (c.spare.to) targetsOf(c.spare.to).forEach((t) => edges[id].push(t)); if (c.spare.fx) checkFx(c.spare.fx, w + '.combat.spare.fx'); }
+    arr(c.tactic).forEach((t, i, all) => { if (t.when) checkCond(t.when, `${w}.combat.tactic[${i}]`); if (t.skill && !D.SKILLS.includes(t.skill)) err(`${w}: tactic skill "${t.skill}"`); (t.mods || []).forEach(([c2]) => checkCond(c2, w + '.tactic.mods')); });
     ['winFx', 'loseFx', 'fleeFx'].forEach((k) => c[k] && checkFx(c[k], `${w}.combat.${k}`));
     if (c.stopAt && c.survive) warn(`${w}: both stopAt and survive set`);
     if (['a', 'b', 'c'].some((k) => sc[k])) err(`${w}: combat scene should not also define a/b/c`);
   } else {
     ['a', 'b', 'c'].forEach((k) => { if (!sc[k]) err(`${w}: missing slot "${k}" (every scene needs A, B and C)`); });
+    if (sc.e && !sc.d) err(`${w}: slot "e" without slot "d"`);
+    const nSlots = ['a', 'b', 'c', 'd', 'e'].filter((k) => sc[k]).length;
+    if (STORYDEF.minChoices && nSlots < STORYDEF.minChoices) err(`${w}: only ${nSlots} choice slots (this story wants at least ${STORYDEF.minChoices})`);
   }
 
   for (const { v, where, slot, last, free, intent } of variantsOf(sc)) {
     if (!free && !v.label) err(`${where}: missing label`);
-    if (!free && last && v.when) err(`${where}: last variant of a slot must have no "when" (needs a default)`);
+    if (!free && last && v.when && 'abc'.includes(slot)) err(`${where}: last variant of a slot must have no "when" (needs a default)`); // d and e are optional extras: all of their variants may be conditional
     if (v.when) checkCond(v.when, where + '.when');
     if (!free && !last && v.when && alwaysTrue(v.when)) err(`${where}: condition "${v.when}" is always true (the partner is fixed), so it hides every later variant of this slot`);
     if (free && !RPG.Intent.LABELS[intent]) err(`${where}: "${intent}" is not a known intent`);

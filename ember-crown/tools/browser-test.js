@@ -88,9 +88,9 @@ async function autoplay(page, label, opts) {
     const hasFree = await page.evaluate(() => !document.getElementById('free').hidden);
     if (hasFree && !freeTried && opts.typeAction) {
       freeTried = true;
-      await page.keyboard.press('d');
+      await page.keyboard.press('t');
       const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
-      check(focused === 'free-input', `${label}: pressing D did not focus the free-text input (focus on "${focused}")`);
+      check(focused === 'free-input', `${label}: pressing T did not focus the free-text input (focus on "${focused}")`);
       await page.fill('#free-input', 'qwerty blorp nonsense');
       await page.keyboard.press('Enter');
       await page.waitForTimeout(150);
@@ -102,7 +102,7 @@ async function autoplay(page, label, opts) {
       await page.waitForTimeout(200);
       continue;
     }
-    const key = ['a', 'b', 'c', '1', '2', '3'][Math.floor(Math.random() * 6)];
+    const key = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', '1', '2', '3', '4'][Math.floor(Math.random() * 12)]; // keys beyond the visible options are simply ignored
     await page.keyboard.press(key);
   }
   return steps;

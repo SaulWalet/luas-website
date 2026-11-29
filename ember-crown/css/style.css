@@ -145,6 +145,11 @@ button { cursor: pointer; }
 .choice .key { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: #2b1a0a; font-family: var(--font-display); display: grid; place-items: center; font-weight: 700; font-size: .85rem; margin-top: 1px; }
 .choice .badge { display: inline-block; font-size: .6rem; text-transform: uppercase; letter-spacing: .09em; background: #c9a35a33; border: 1px solid #c9a35a88; color: #ffd98f; padding: 0 6px; border-radius: 8px; margin-right: 6px; vertical-align: middle; }
 .choice .sub { display: block; font-size: .78rem; color: #d9c394; margin-top: 2px; }
+.choice.off { opacity: .55; cursor: not-allowed; filter: grayscale(.5); }
+.choice.off:hover { transform: none; box-shadow: none; }
+#choices.combat .choice { padding: 7px 10px; }
+#choices.combat .choice .sub { font-size: .72rem; }
+@media (min-width: 760px) { #choices.combat { grid-template-columns: 1fr 1fr; } #choices.combat .choice.cont { grid-column: 1 / -1; } }
 .choice.cont { justify-content: center; font-family: var(--font-display); letter-spacing: .08em; }
 .free { display: flex; gap: 8px; margin-top: 8px; }
 .free .key { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: #8e6a2c; color: #fff4d2; font-family: var(--font-display); display: grid; place-items: center; font-weight: 700; font-size: .85rem; align-self: center; }

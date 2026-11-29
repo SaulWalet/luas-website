@@ -58,8 +58,10 @@ function checkView(ctx, g, v) {
   v.choices.forEach((c) => checkText(ctx, `${v.scene}.choice`, c.label));
   v.notes.forEach((n) => checkText(ctx, `${v.scene}.note`, n));
   if (v.phase === 'scene' || v.phase === 'combat') {
-    if (v.choices.length !== 3) fail(ctx, `${v.scene}: ${v.choices.length} choices shown (must be 3)`);
-    if (v.choices.map((c) => c.key).join('') !== 'ABC') fail(ctx, `${v.scene}: keys ${v.choices.map((c) => c.key)}`);
+    const n = v.choices.length, max = v.phase === 'combat' ? 8 : 5;
+    if (n < 3 || n > max) fail(ctx, `${v.scene}: ${n} choices shown (must be 3 to ${max})`);
+    if (v.choices.map((c) => c.key).join('') !== 'ABCDEFGH'.slice(0, n)) fail(ctx, `${v.scene}: keys ${v.choices.map((c) => c.key)}`);
+    if (v.phase === 'combat' && v.choices.every((c) => c.disabled)) fail(ctx, `${v.scene}: every combat option is disabled`);
     if (!v.paragraphs.length) fail(ctx, `${v.scene}: empty text`);
     if (v.free && !v.free.hint) fail(ctx, `${v.scene}: free-text without hint`);
   }
@@ -67,21 +69,28 @@ function checkView(ctx, g, v) {
   if (v.phase === 'combat') { if (!v.combat.enemies.length) fail(ctx, `${v.scene}: combat without enemies`); v.combat.enemies.forEach((e) => { if (e.hp < 0 || e.hp > e.hpMax) fail(ctx, `enemy hp out of range ${e.name}`); }); }
 }
 
-/* policies: how to choose A/B/C. 'smart' plays combat sensibly; the others are deliberately dumb. */
+/* policies: how to choose in a fight. 'smart' plays combat sensibly; the others are deliberately dumb (random among the options that are ready). */
 function pickCombat(g, v, policy) {
-  if (policy === 'random' || policy === 'caring' || policy === 'selfish') return Math.floor(RPG.rand() * 3);
+  const opts = g.combatOptions(), ready = opts.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
+  if (policy === 'random' || policy === 'caring' || policy === 'selfish') return ready[Math.floor(RPG.rand() * ready.length)];
   const S = g.S, C = S.combat, cls = D.classes[S.setup.player.cls];
-  const ids = g.combatOptions().map((o) => o.id);
-  const at = (id) => ids.indexOf(id);
+  const ids = opts.map((o) => o.id);
+  const at = (id) => (opts[ids.indexOf(id)] && !opts[ids.indexOf(id)].disabled ? ids.indexOf(id) : -1);
+  const tac = ids.findIndex((id) => id.indexOf('tactic:') === 0);
   if (at('protect') >= 0) return at('protect');                       // partner down or nearly so
-  if (at('potion') >= 0) return at('potion');
-  if (at('tactic') >= 0) return at('tactic');                         // one-shot scene opportunity
+  if (at('potion') >= 0 && S.hp / S.hpMax < 0.4) return at('potion');
+  if (at('finish') >= 0) return at('finish');
+  if (tac >= 0) return tac;                                           // scene opportunities
   if (at('flee') >= 0 && S.hp / S.hpMax < 0.3) return at('flee');
-  if (at('special') >= 0) {
-    const k = cls.spc.kind, hurt = S.hp / S.hpMax < 0.6 || S.php / S.phpMax < 0.6;
-    if (k === 'dmg' || k === 'pierce' || k === 'stun') return at('special');
-    if (k === 'heal' && hurt) return at('special');
-    if (k === 'buff' && C.buff <= 0) return at('special');
+  if (at('smash') >= 0) return at('smash');                           // partner commands whenever they are ready
+  if (at('cmd') >= 0) return at('cmd');
+  for (const id of ['special', 'special2']) {
+    const sp = id === 'special' ? cls.spc : cls.spc2;
+    if (at(id) < 0) continue;
+    const hurt = S.hp / S.hpMax < 0.6 || S.php / S.phpMax < 0.6;
+    if (sp.kind === 'heal' && !hurt) continue;
+    if (sp.kind === 'buff' && C.buff > 0) continue;
+    return at(id);
   }
   if (S.hp / S.hpMax < 0.3 && at('catch') >= 0) return at('catch');
   return 0;                                                            // basic attack
@@ -136,7 +145,7 @@ function play(run, setup, policy, opts) {
             if (snap !== after) fail(ctx, `rejected free-text changed state in ${v.scene}`);
             if (!r.note) fail(ctx, `rejected free-text gave no in-world response in ${v.scene}`); else checkText(ctx, 'deflection', r.note);
           }
-        } else g.choose(Math.floor(RPG.rand() * 3));
+        } else g.choose(Math.floor(RPG.rand() * v.choices.length));
         g.drain();
       }
     } catch (e) { fail(ctx, `threw in ${v.scene} (${v.phase}): ${e.stack.split('\n').slice(0, 3).join(' | ')}`); break; }
