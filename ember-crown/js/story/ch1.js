@@ -105,6 +105,7 @@ Hobb shrinks behind the bar, and the crowd shrinks with him. Masked figures in a
       id: 'c1_inn_fight', ch: 1, bg: 'tavern', mus: 'combat', title: 'Steel in the Stag', sfx: 'clash',
       text: `The front door explodes inward. Steel rings, benches skid, a tray of tankards goes up like startled birds, and the Sleeping Stag becomes a battlefield.`,
       combat: {
+        dmgMult: 1.25,
         enemies: [{ type: 'cutthroat' }, { type: 'cutthroat' }, { type: 'cutthroat', when: '!flag:stunned_riders&!flag:barred' }],
         win: 'c1_forest', lose: 'c1_inn_lost',
         tactic: { label: `Kick the hearth-log into their feet.`, skill: 'force', diff: 0.1, dmg: [8, 12], stun: true, s: `A spray of embers and burning wood scatters across the floorboards. The cutthroats howl and stagger.`, p: `The log rolls. One cutthroat hops clear; the others are not so quick.`, f: `The log rolls to a halt against a table leg, hissing.` },

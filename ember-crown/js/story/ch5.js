@@ -49,6 +49,7 @@
       id: 'c5_fight', ch: 5, bg: 'siege', mus: 'combat', title: 'Hold Until Moonrise', sfx: 'clash',
       text: `The Ashen Hand come over the wall like water over a weir. Ladders thump down, grapnels bite, and the dark between the walls is full of spear-points and screaming. {if:flag:role_sortie}Behind them, a tower burns like a torch.{/if} {partner.name} stands at your shoulder, bloody-handed and grim. 'Moonrise,' {partner.they} grit{partner.s}. 'Just till moonrise.'`,
       combat: {
+        dmgMult: 1.15,
         enemies: [{ type: 'ash_soldier' }, { type: 'ash_soldier' }, { type: 'brute', when: '!flag:role_sortie' }],
         survive: 7,
         tactic: [

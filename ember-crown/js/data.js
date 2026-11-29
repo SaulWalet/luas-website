@@ -204,10 +204,6 @@
     silvered: { name: 'Silvered blade', desc: 'Bites the restless dead.', bonus: { force: 0.04 } },
     mask: { name: 'Masquerade mask', desc: 'A face that is not yours.', bonus: { persuade: 0.04, sneak: 0.03 } },
     signet: { name: "Tamsin's signet", desc: 'The Warden of Highcairn vouches for you.', bonus: { persuade: 0.04 } },
-    button: { name: 'Horn button', desc: 'Found in the dead steward\u2019s fist.', key: true },
-    vial: { name: 'Tincture vial', desc: 'Foxglove, from the Lady\u2019s medicine.', key: true },
-    ledger: { name: 'Steward\u2019s ledger', desc: 'Marrick\u2019s private accounts.', key: true },
-    furs: { name: 'Fur-lined cloak', desc: 'Keeps the blizzard out.', bonus: { endure: 0.05, flee: 0.02 } },
     shard1: { name: 'Sunstone shard (I)', desc: 'Warm to the touch.', key: true },
     shard2: { name: 'Sunstone shard (II)', desc: 'Pulses faintly in the dark.', key: true },
     shard3: { name: 'Sunstone shard (III)', desc: 'The brightest of the three.', key: true },
@@ -256,21 +252,99 @@
       { v: 'brands with a white-hot palm', d: [8, 13], w: 3, tell: "Voss's hand blazes white." },
       { v: 'unleashes a ring of fire through', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'The air around Voss ripples with heat.' },
     ] }] }),
-    wolf: E({ name: 'Starving Wolf', hp: 21, def: 0.04, icon: 'wolf', mind: true, moves: [
-      { v: 'snaps at', d: [5, 8], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
-      { v: 'lunges at', d: [6, 9], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
+    // ---- second story: the Crimson Sands (arena) ----
+    slaver: E({ name: 'Slaver', hp: 24, def: 0.05, icon: 'bandit', mind: true, moves: [
+      { v: 'cracks a weighted club across', d: [4, 7], w: 3, tell: 'A slaver swings a weighted club.' },
+      { v: 'whirls a weighted net at', d: [3, 6], w: 2, cond: { id: 'dazed', ch: 0.35 }, tell: 'A slaver whirls a weighted net.' },
     ] }),
-    aldane: E({ name: 'Captain Aldane', hp: 70, def: 0.1, icon: 'knight', mind: true, moves: [
-      { v: 'swings a heavy sabre at', d: [7, 11], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
-      { v: 'drives a shield into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.35 }, tell: 'Aldane raises his shield like a hammer.' },
+    slaver_captain: E({ name: 'Slaver Captain Rusk', hp: 52, def: 0.1, icon: 'knight', mind: true, moves: [
+      { v: 'hammers a notched blade into', d: [6, 10], w: 3, tell: 'Rusk sets his stance and grins.' },
+      { v: 'slams a gauntlet into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.4 }, tell: 'Rusk winds up a gauntleted fist.' },
     ] }),
-    brandt: E({ name: 'Doctor Brandt', hp: 115, def: 0.08, icon: 'doctor', mind: true, moves: [
-      { v: 'jabs a poisoned needle at', d: [6, 10], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
-      { v: 'hurls a flask of caustic salts at', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.3 }, tell: 'Brandt uncorks a flask with her teeth.' },
-    ], phases: [{ at: 0.5, text: "Brandt tears off her gloves. 'I did all of it for this keep,' she hisses. 'All of it.'", moves: [
-      { v: 'lashes out with a scalpel at', d: [8, 13], w: 3, tell: 'Brandt stops being careful.' },
-      { v: 'flings a spray of caustic salts over', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Brandt empties the whole bottle.' },
+    pit_dog: E({ name: 'Pit Dog', hp: 20, def: 0.03, icon: 'wolf', moves: [
+      { v: 'tears at', d: [4, 7], w: 3, tell: 'A pit dog crouches, scarred jaws open.' },
+      { v: 'hurls itself at', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A pit dog coils to leap.' },
+    ] }),
+    ironblood: E({ name: 'Ironblood Veteran', hp: 42, def: 0.1, icon: 'duelist', mind: true, moves: [
+      { v: 'cuts a heavy short-sword at', d: [5, 9], w: 3, tell: 'The veteran rolls a shoulder, unhurried.' },
+      { v: 'rams a shield into', d: [4, 7], w: 2, cond: { id: 'dazed', ch: 0.4 }, tell: 'The veteran braces his shield.' },
+    ] }),
+    tazim: E({ name: 'Tazim the Retiarius', hp: 54, def: 0.1, icon: 'duelist', mind: true, moves: [
+      { v: 'whips a weighted net over', d: [3, 6], w: 3, cond: { id: 'dazed', ch: 0.5 }, tell: 'Tazim shakes out his net with a flourish.' },
+      { v: 'jabs a trident at', d: [6, 10], w: 3, tell: 'Tazim lowers the trident, smiling.' },
+    ], phases: [{ at: 0.5, text: "Tazim flings his net aside. 'Enough games!' he laughs, and takes the trident in both hands.", moves: [
+      { v: 'drives the trident at', d: [8, 12], w: 3, tell: 'Tazim stops playing.' },
+      { v: 'sweeps the trident-haft across', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.4 }, tell: 'Tazim spins the trident low.' },
     ] }] }),
+    sand_lion: E({ name: 'Sand Lion', hp: 44, def: 0.06, icon: 'wolf', moves: [
+      { v: 'rakes claws across', d: [6, 10], w: 3, tell: 'The lion drops its shoulders, tail lashing.' },
+      { v: 'pounces on', d: [7, 11], w: 2, cond: { id: 'bruised', ch: 0.5 }, tell: 'The lion gathers itself to spring.' },
+    ] }),
+    war_bear: E({ name: 'War-Bear', hp: 70, def: 0.08, icon: 'brute', moves: [
+      { v: 'mauls', d: [8, 12], w: 3, cond: { id: 'bruised', ch: 0.4 }, tell: 'The bear rears onto its hind legs.' },
+      { v: 'charges into', d: [6, 10], w: 2, tell: 'The bear lowers its head and scrapes the sand.' },
+    ] }),
+    scorpion: E({ name: 'Giant Scorpion', hp: 58, def: 0.14, icon: 'scorpion', moves: [
+      { v: 'snaps a great claw at', d: [6, 9], w: 3, tell: 'The scorpion raises both claws.' },
+      { v: 'drives its stinger into', d: [5, 8], w: 2, cond: { id: 'dazed', ch: 0.5 }, tell: "The tail arches high over the scorpion's back." },
+    ] }),
+    minotaur: E({ name: 'The Minotaur', hp: 105, def: 0.08, icon: 'brute', moves: [
+      { v: 'gores', d: [9, 14], w: 3, cond: { id: 'bruised', ch: 0.5 }, tell: 'The Minotaur paws the sand and lowers its horns.' },
+      { v: 'stamps the whole arena under', d: [6, 10], aoe: true, w: 2, tell: 'The Minotaur rears and the sand shivers.' },
+    ], phases: [{ at: 0.4, text: 'The Minotaur bellows, one horn cracked, and stops being a performance.', moves: [
+      { v: 'tramples', d: [11, 16], w: 3, cond: { id: 'bruised', ch: 0.6 }, tell: 'The Minotaur charges blindly.' },
+      { v: 'stamps in a frenzy over', d: [7, 11], aoe: true, w: 2, tell: 'The Minotaur stamps in a frenzy.' },
+    ] }] }),
+    tamer: E({ name: 'Sheva the Beast-Tamer', hp: 46, def: 0.08, icon: 'duelist', mind: true, moves: [
+      { v: 'cracks a barbed whip across', d: [5, 8], w: 3, cond: { id: 'bruised', ch: 0.3 }, tell: 'Sheva coils her whip, eyes on you.' },
+      { v: 'flings a vial of stinging musk at', d: [4, 7], aoe: true, w: 1, cond: { id: 'dazed', ch: 0.5 }, tell: 'Sheva uncorks a vial and grins.' },
+    ] }),
+    drake: E({ name: 'Ash Drake', hp: 115, def: 0.1, icon: 'dragon', moves: [
+      { v: 'breathes a sheet of fire over', d: [6, 10], aoe: true, w: 2, cond: { id: 'burned', ch: 0.5 }, tell: 'The drake swells its throat, glowing.' },
+      { v: 'whips its tail into', d: [8, 12], w: 3, tell: "The drake's tail coils." },
+      { v: 'bites down on', d: [9, 13], w: 2, tell: 'The drake snaps its jaws.' },
+    ], phases: [{ at: 0.4, text: 'The drake beats its wings, its chain snapped, and every spectator in the lowest tier remembers an urgent errand.', moves: [
+      { v: 'engulfs in a roaring cone of fire', d: [8, 12], aoe: true, w: 2, cond: { id: 'burned', ch: 0.6 }, tell: 'The drake rears, throat blazing white.' },
+      { v: 'rakes with both forelegs', d: [10, 14], w: 3, tell: 'The drake rears up.' },
+    ] }] }),
+    arena_guard: E({ name: "Archon's Guard", hp: 30, def: 0.08, icon: 'knight', mind: true, moves: [
+      { v: 'thrusts a gilded spear at', d: [5, 8], w: 3, tell: 'A guard levels a gilded spear.' },
+      { v: 'bashes with a gilded shield', d: [4, 7], w: 2, cond: { id: 'dazed', ch: 0.35 }, tell: 'A guard raises a gilded shield.' },
+    ] }),
+    elite_guard: E({ name: 'Sun-Guard Elite', hp: 50, def: 0.12, icon: 'knight', mind: true, moves: [
+      { v: 'cuts a curved sun-blade at', d: [7, 11], w: 3, tell: 'The elite guard turns her blade to catch the light.' },
+      { v: 'slams a tower shield into', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.4 }, tell: 'The elite guard sets her shield.' },
+    ] }),
+    kor: E({ name: 'Kor the Undefeated', hp: 78, def: 0.12, icon: 'knight', mind: true, moves: [
+      { v: 'swings a two-handed blade through', d: [8, 13], w: 3, tell: 'Kor settles his weight, patient as a wall.' },
+      { v: 'shoulders into', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.5 }, tell: 'Kor drops his shoulder.' },
+    ], phases: [{ at: 0.5, text: "Kor spits blood and laughs. 'Finally!' he roars, and throws away his shield.", moves: [
+      { v: 'hacks wildly at', d: [10, 15], w: 3, tell: 'Kor stops guarding and starts swinging.' },
+      { v: 'roars and charges into', d: [7, 11], w: 2, cond: { id: 'dazed', ch: 0.4 }, tell: 'Kor lowers his head and runs.' },
+    ] }] }),
+    keth: E({ name: 'Dominus Keth', hp: 66, def: 0.1, icon: 'duelist', mind: true, moves: [
+      { v: 'cracks a jewelled whip across', d: [6, 10], w: 3, cond: { id: 'bruised', ch: 0.4 }, tell: 'Keth flicks his wrist, whip hissing.' },
+      { v: 'slashes with a hidden dagger at', d: [7, 11], w: 2, tell: "Keth's other hand drifts toward his belt." },
+    ] }),
+    sunpriest: E({ name: 'Sun-Priest', hp: 38, def: 0.05, icon: 'doctor', mind: true, moves: [
+      { v: 'hurls a bolt of sun-fire at', d: [5, 8], w: 3, cond: { id: 'burned', ch: 0.4 }, tell: 'A priest raises a glowing sun-disc.' },
+      { v: 'calls a blinding flare over', d: [4, 7], aoe: true, w: 2, cond: { id: 'dazed', ch: 0.4 }, tell: 'A priest chants; the light brightens painfully.' },
+    ] }),
+    colossus: E({ name: 'Sun-Glass Colossus', hp: 84, def: 0.1, icon: 'golem', moves: [
+      { v: 'brings a faceted fist down on', d: [9, 13], w: 3, tell: 'The Colossus raises a glittering fist.' },
+      { v: 'focuses a beam of light across', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.5 }, tell: 'The Colossus tilts, catching the sun.' },
+    ] }),
+    archon: E({ name: 'Archon Vessarin', hp: 165, def: 0.1, icon: 'voss', mind: true, moves: [
+      { v: 'strikes with a lance of sunlight at', d: [8, 12], w: 3, tell: 'The Archon lifts one hand and the sky answers.' },
+      { v: 'calls a radiant nova over', d: [6, 10], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Light gathers around the Archon like a held breath.' },
+    ], phases: [
+      { at: 0.66, text: "'You are very strong,' says the Archon, and for the first time the voice is not amused. The dome overhead begins to blaze.", moves: [
+        { v: 'hurls a spear of white fire at', d: [9, 13], w: 3, tell: 'The Archon draws the dome-light into a spear.' },
+        { v: 'sweeps a wall of radiance over', d: [7, 11], aoe: true, w: 2, cond: { id: 'burned', ch: 0.5 }, tell: 'The whole dome turns white.' } ] },
+      { at: 0.33, text: "The Archon's skin cracks like glaze. Beneath it, something that was never human burns without a flame. 'ENOUGH,' says the sun.", moves: [
+        { v: 'rains burning light on', d: [10, 15], w: 3, tell: 'The Archon stops being careful.' },
+        { v: 'detonates the dome around', d: [8, 12], aoe: true, w: 2, cond: { id: 'burned', ch: 0.6 }, tell: 'The air hums with unbearable light.' } ] },
+    ] }),
     auroth: E({ name: 'Auroth, the Cinder-Mother', hp: 240, def: 0.12, icon: 'dragon', mind: false, boss: true, moves: [
       { v: 'rakes with obsidian claws at', d: [9, 14], w: 3, tell: 'Auroth rears back, claws spread wide.' },
       { v: 'sweeps her tail through', d: [6, 10], aoe: true, w: 2, tell: "Auroth's tail coils behind her like a drawn bow." },

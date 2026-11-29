@@ -32,6 +32,7 @@ Behind the altar, exactly as the old maps promise, a stair descends into black. 
 
 {partner.name} draws a breath and sets {partner.their} feet. 'Here we go,' {partner.they} say{partner.s}.`,
       combat: {
+        dmgMult: 1.3,
         enemies: [{ type: 'skeleton' }, { type: 'skeleton' }, { type: 'skeleton', when: '!flag:lit' }],
         tactic: { label: `Topple the old bell-chain onto the stair.`, skill: 'force', diff: 0.15, dmg: [9, 13], stun: true, s: `The chain screams out of its mountings and thunders down the stair, scattering bones like skittles.`, p: `The chain drops. Half of them are caught; the rest are only shaken.`, f: `The chain jams. A skeleton takes advantage of your distraction.` },
         win: 'c3_traps', lose: 'c3_ambush_lost', loseCond: 'dazed',
@@ -173,6 +174,7 @@ At the far end stands a wide stone basin, its rim carved with Lamplighter script
       id: 'c3_shade', ch: 3, bg: 'dungeon', mus: 'combat', title: 'The Gloom Shade', sfx: 'roar',
       text: `{if:flag:rescued_before}{partner.name} is free, shaking and furious, but the shade is between you and the vault, a thing like the memory of a drowned man, long fingers trailing frost.{else}{partner.name} has torn the coils apart with both hands, and stands in the wreckage of them, furious. The shade, a thing like the memory of a drowned man, hangs between you and the vault with its long fingers trailing frost.{/if}`,
       combat: {
+        dmgMult: 1.2,
         enemies: [{ type: 'shade' }, { type: 'skeleton', when: '!flag:quill_blessing' }],
         tactic: { label: `Smash the nearest lamp. Fire is light, and light hurts it.`, skill: 'force', diff: 0.1, one: true, dmg: [10, 15], stun: true, s: `The lamp shatters. Burning oil splashes the shade, which shrieks and recoils.`, p: `The oil splashes only half of it. The shade hisses.`, f: `The lamp bounces, and rolls away unbroken.` },
         win: 'c3_vault', lose: 'c3_shade_lost', loseCond: 'gloom',

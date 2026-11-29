@@ -246,7 +246,7 @@
   A.stopMusic = () => { if (curMusic) fadeOutAndKill(curMusic, 1); curMusic = null; curMusicName = null; };
 
   /* ---------------------------------------------------------------- ambience (noise beds + random events) */
-  const AMB_FOR_BG = { forest: 'forest', tavern: 'hearth', village: 'night', dungeon: 'cave', mountains: 'wind', castle: 'wind', city: 'night', lair: 'inferno', siege: 'inferno', blizzard: 'wind', manor: 'hearth' };
+  const AMB_FOR_BG = { forest: 'forest', tavern: 'hearth', village: 'night', dungeon: 'cave', mountains: 'wind', castle: 'wind', city: 'night', lair: 'inferno', siege: 'inferno', arena: 'wind', manor: 'hearth' };
   function makeAmb(kind) {
     const out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ambBus);
     const bed = (type, f, q, vol) => { const n = noiseSrc(ctx.currentTime, 3600), fl = ctx.createBiquadFilter(), gn = ctx.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; gn.gain.value = vol; n.connect(fl); fl.connect(gn); gn.connect(out); return { fl, gn }; };

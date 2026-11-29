@@ -188,8 +188,8 @@ for (const t of targets) {
   forced[t.name] = {};
   for (let i = 0; i < 40; i++) {
     const r = play(10000 + i, setupFor(i * 7 + 1), 'smart', {
-      onScene: (g, v) => { if (v.scene === TESTS.bondScene && g.__setFor !== g.S.visited[TESTS.bondScene]) { g.S.bond = t.bond; if (t.clues !== undefined) g.S.clues = t.clues; (t.flags || []).forEach((f) => { g.S.flags[f] = true; }); g.__setFor = g.S.visited[TESTS.bondScene]; } },
-      force: (g, v) => (v.scene === TESTS.bondScene ? t.pick : undefined),
+      onScene: (g, v) => { if (v.scene === TESTS.bondScene && g.__setFor !== g.S.visited[TESTS.bondScene]) { g.S.bond = t.bond; if (t.clues !== undefined) g.S.clues = t.clues; if (t.ctr) g.S.ctr = Object.assign({}, t.ctr); (t.flags || []).forEach((f) => { g.S.flags[f] = true; }); g.__setFor = g.S.visited[TESTS.bondScene]; } },
+      force: (g, v) => (v.scene === TESTS.bondScene ? t.pick : TESTS.steer && TESTS.steer[v.scene]),
     });
     if (r.ending) forced[t.name][r.ending] = (forced[t.name][r.ending] || 0) + 1;
     else fail(r.ctx, `targeted run "${t.name}" produced no ending`);

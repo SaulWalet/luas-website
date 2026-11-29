@@ -5,7 +5,7 @@
   const SCENES = (RPG.SCENES = RPG.SCENES || {});
   /* A story is a set of scenes tagged with a story id plus metadata. Define it first, then register its scenes: RPG.addScenes(list, 'storyId'). */
   RPG.STORIES = RPG.STORIES || {};
-  RPG.defineStory = (def) => { RPG.STORIES[def.id] = Object.assign({ chapters: {}, clues: {}, endings: 0, blurb: '', tests: {} }, def); };
+  RPG.defineStory = (def) => { RPG.STORIES[def.id] = Object.assign({ chapters: {}, clues: {}, counters: {}, endings: 0, blurb: '', tests: {} }, def); }; // counters: { name: 'label shown in the journal' }, changed by fx.ctr and tested as name>=N
   RPG.addScenes = (list, story) => list.forEach((s) => { if (SCENES[s.id]) throw new Error('Duplicate scene id: ' + s.id); s.story = story || 'ember'; SCENES[s.id] = s; });
 
   const SAVE_KEY = 'emberCrown.save.v1', ENDINGS_KEY = 'emberCrown.endings.v1', SAVE_VERSION = 1;
@@ -38,6 +38,7 @@
       this.S = S;
       if (!S.story) S.story = 'ember';
       if (S.clues === undefined) S.clues = 0;
+      if (!S.ctr) S.ctr = {};
       // saves made before the physique tags existed get neutral defaults
       ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!RPG.bodyAllowed(k, o[k], w === 'partner')) o[k] = def[k]; }); });
       Object.assign(S.setup.partner, D.partnerFixed); // the partner's height and build are fixed
@@ -56,7 +57,7 @@
       const cls = D.classes[setup.player.cls], pcls = D.classes[setup.partner.cls];
       const hp0 = cls.hp + RPG.bodyHp(setup.player), php0 = pcls.hp + RPG.bodyHp(setup.partner);
       const S = {
-        v: SAVE_VERSION, story: story.id, clues: 0, setup, ch: 1, level: 1, scene: null, phase: 'scene',
+        v: SAVE_VERSION, story: story.id, clues: 0, ctr: {}, setup, ch: 1, level: 1, scene: null, phase: 'scene',
         hp: hp0, hpMax: hp0, mp: cls.res.max, mpMax: cls.res.max, php: php0, phpMax: php0,
         conds: [], pconds: [], bond: RPG.startBond(setup), flags: {}, items: { potion: 1 }, journal: [], visited: {},
         checkpoints: {}, combat: null, pending: null, ending: null, steps: 0,
@@ -128,6 +129,11 @@
         const pct = (a, b) => (100 * a) / b;
         const v = { bond: S.bond, hp: pct(S.hp, S.hpMax), php: pct(S.php, S.phpMax), mp: pct(S.mp, S.mpMax), level: S.level, ch: S.ch, clues: S.clues || 0 }[m[1]];
         const n = +m[3];
+        switch (m[2]) { case '>=': return v >= n; case '<=': return v <= n; case '>': return v > n; case '<': return v < n; default: return v === n; }
+      }
+      m = atom.match(/^([a-z_]+)(>=|<=|>|<|=)(-?\d+)$/);   // a story counter, e.g. renown>=3
+      if (m && RPG.STORIES[S.story].counters[m[1]]) {
+        const v = (S.ctr || {})[m[1]] || 0, n = +m[3];
         switch (m[2]) { case '>=': return v >= n; case '<=': return v <= n; case '>': return v > n; case '<': return v < n; default: return v === n; }
       }
       const i = atom.indexOf(':');
@@ -219,6 +225,7 @@
       if (fx.cure) { S.conds = []; S.pconds = []; this.notes.push('Your aches ease.'); }
       if (fx.rest) this.rest();
       if (fx.flag) arr(fx.flag).forEach((f) => { S.flags[f] = true; });
+      if (fx.ctr) Object.keys(fx.ctr).forEach((k) => { S.ctr = S.ctr || {}; const before = S.ctr[k] || 0; S.ctr[k] = Math.max(0, Math.min(20, before + fx.ctr[k])); const lab = RPG.STORIES[S.story].counters[k]; if (lab && S.ctr[k] !== before) this.notes.push(`${lab} ${S.ctr[k] > before ? '+' : ''}${S.ctr[k] - before}`); });
       if (fx.clue) arr(fx.clue).forEach((c) => { const f = 'clue_' + c; if (S.flags[f]) return; S.flags[f] = true; S.clues = (S.clues || 0) + 1; const t = RPG.STORIES[S.story].clues[c]; this.notes.push('Clue: ' + (t || c)); this.emit('sfx', { n: 'bell' }); });
       if (fx.unflag) arr(fx.unflag).forEach((f) => { delete S.flags[f]; });
       if (fx.item) arr(fx.item).forEach((i) => {
@@ -394,6 +401,7 @@
       const who = (o, isP) => ({ name: o.name, pro: D.pronouns[o.pro].label, cls: o.cls, clsName: D.classes[o.cls].name, bg: D.backgrounds[o.bg].name, body: `${D.heights[o.height].name} · ${D.builds[o.build].name} build · ${D.ages[o.age].name} · ${D.voices[o.voice].name} voice`, traits: o.traits.map((t) => D.traits[t].name), flaw: D.flaws[o.flaw].name, fear: D.fears[o.fear].name, mot: D.motives[o.mot].name, look: o.look, ...(isP ? { rel: D.rels[o.rel].name, met: D.mets[o.met].name, metPhrase: D.mets[o.met].phrase, memory: o.memory } : {}) });
       return {
         player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: this.chTitle(S.ch), story: RPG.STORIES[S.story].title,
+        counters: Object.keys(RPG.STORIES[S.story].counters).map((k) => ({ name: RPG.STORIES[S.story].counters[k], n: (S.ctr || {})[k] || 0 })),
         clueList: Object.keys(S.flags).filter((f) => f.indexOf('clue_') === 0).map((f) => RPG.STORIES[S.story].clues[f.slice(5)] || f.slice(5)),
         items: Object.keys(S.items).filter((i) => S.items[i] > 0).map((i) => ({ name: D.items[i].name + (S.items[i] > 1 ? ' ×' + S.items[i] : ''), desc: D.items[i].desc })),
         log: S.journal.slice(), checkpoints: Object.keys(S.checkpoints).map(Number).sort((a, b) => a - b),
@@ -732,7 +740,7 @@
         if (!cc.duel && !C.partnerDown && S.php > 0 && D.enemies[en.type].mind && this.partnerAura() && RPG.rand() < D.TUNING.falter) { this.clog(`${en.name} looks up at ${pn}, and up, and forgets what it was about to do.`); continue; }
         const m = en.plan; if (!m) continue;
         const partnerIn = !C.partnerDown && S.php > 0 && !cc.duel;
-        const T = D.TUNING, base = RPG.rrange(m.d) * T.enemyDmg * (1 + T.enemyDmgPerLevel * (S.level - 1)) * (C.debuff > 0 ? 0.7 : 1);
+        const T = D.TUNING, base = RPG.rrange(m.d) * T.enemyDmg * (cc.dmgMult || 1) * (1 + T.enemyDmgPerLevel * (S.level - 1)) * (C.debuff > 0 ? 0.7 : 1);
         let targets = m.aoe ? (partnerIn ? ['p', 'q'] : ['p']) : [partnerIn && RPG.rand() < 0.38 ? 'q' : 'p'];
         const label = m.aoe ? (partnerIn ? 'you both' : 'you') : targets[0] === 'p' ? 'you' : pn;
         if (!m.aoe && targets[0] === 'q' && C.cover) { targets = ['p']; this.clog(`${en.name} ${m.v} ${pn}, but you take the blow instead.`); }

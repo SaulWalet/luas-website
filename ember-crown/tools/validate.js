@@ -39,9 +39,9 @@ const ids = Object.keys(SC).filter((id) => SC[id].story === STORY); // this stor
 if (!ids.length) err(`story "${STORY}" has no scenes`);
 if (!STORYDEF.title || !STORYDEF.start) err('defineStory needs a title and a start scene');
 
-const BG = ['forest', 'tavern', 'village', 'dungeon', 'mountains', 'castle', 'city', 'lair', 'siege', 'blizzard', 'manor'];
+const BG = ['forest', 'tavern', 'village', 'dungeon', 'mountains', 'castle', 'city', 'lair', 'siege', 'arena', 'manor'];
 const MUS = ['explore', 'tavern', 'tension', 'combat', 'boss', 'sad', 'victory'];
-const FX_KEYS = ['bond', 'hp', 'php', 'mp', 'cond', 'pcond', 'cure', 'rest', 'flag', 'unflag', 'item', 'lose', 'log', 'clue'];
+const FX_KEYS = ['bond', 'hp', 'php', 'mp', 'cond', 'pcond', 'cure', 'rest', 'flag', 'unflag', 'item', 'lose', 'log', 'clue', 'ctr'];
 const scan = (str) => { try { return TPL.scan(str); } catch (e) { return { vars: [], conds: [] }; } }; // never crash the report on a broken template
 const arr = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 
@@ -84,7 +84,7 @@ ids.map((id) => SC[id]).forEach((sc) => {
   const grab = (fx) => { if (fx) { arr(fx.flag).forEach((f) => flagsSet.add(f)); arr(fx.clue).forEach((c) => flagsSet.add('clue_' + c)); } };
   grab(sc.onEnter);
   variantsOf(sc).forEach(({ v }) => fxList(v).forEach(grab));
-  if (sc.combat) { grab(sc.combat.winFx); grab(sc.combat.loseFx); grab(sc.combat.fleeFx); }
+  if (sc.combat) { grab(sc.combat.winFx); grab(sc.combat.loseFx); grab(sc.combat.fleeFx); grab(sc.combat.spare && sc.combat.spare.fx); }
 });
 
 /* The partner's height and build are fixed (D.partnerFixed), so a condition on them is a constant. A branch whose condition is ALWAYS true
@@ -116,6 +116,7 @@ function maskedBranches(str) { // {if:A}..{elif:B}..{else}..{/if}: anything afte
 
 function checkAtom(a, where) {
   if (/^(bond|hp|php|mp|level|ch|clues)(>=|<=|>|<|=)-?\d+$/.test(a)) return;
+  { const m = a.match(/^([a-z_]+)(>=|<=|>|<|=)-?\d+$/); if (m && STORYDEF.counters[m[1]]) return; }
   const i = a.indexOf(':');
   if (i > 0) {
     const k = a.slice(0, i), val = a.slice(i + 1);
@@ -133,6 +134,7 @@ function checkFx(fx, where) {
   arr(fx.item).concat(arr(fx.lose)).forEach((i) => { if (!D.items[i]) err(`${where}: unknown item "${i}"`); });
   arr(fx.cond).concat(arr(fx.pcond)).forEach((c) => { if (!D.conds[c]) err(`${where}: unknown condition "${c}"`); });
   arr(fx.unflag).forEach((f) => { if (!flagsSet.has(f)) warn(`${where}: unflag of never-set flag "${f}"`); });
+  Object.keys(fx.ctr || {}).forEach((k) => { if (!STORYDEF.counters[k]) err(`${where}: counter "${k}" is not defined in this story's counters`); if (typeof fx.ctr[k] !== 'number') err(`${where}: counter "${k}" needs a number`); });
   arr(fx.clue).forEach((c) => { if (!STORYDEF.clues[c]) err(`${where}: clue "${c}" is not defined in this story's clues`); });
 }
 
@@ -196,7 +198,7 @@ for (const id of ids) {
 
   for (const { v, where, slot, last, free, intent } of variantsOf(sc)) {
     if (!free && !v.label) err(`${where}: missing label`);
-    if (!free && last && v.when && 'abc'.includes(slot)) err(`${where}: last variant of a slot must have no "when" (needs a default)`); // d and e are optional extras: all of their variants may be conditional
+    if (!free && last && v.when && 'abcde'.slice(0, Math.max(3, STORYDEF.minChoices || 3)).includes(slot)) err(`${where}: last variant of a slot must have no "when" (needs a default)`); // d and e are optional extras: all of their variants may be conditional
     if (v.when) checkCond(v.when, where + '.when');
     if (!free && !last && v.when && alwaysTrue(v.when)) err(`${where}: condition "${v.when}" is always true (the partner is fixed), so it hides every later variant of this slot`);
     if (free && !RPG.Intent.LABELS[intent]) err(`${where}: "${intent}" is not a known intent`);
@@ -281,7 +283,7 @@ ids.forEach((id) => {
   const note = (fx) => fx && arr(fx.flag).forEach((f) => { if (!(f in flagFirstCh) || sc.ch < flagFirstCh[f]) flagFirstCh[f] = sc.ch; });
   note(sc.onEnter);
   variantsOf(sc).forEach(({ v }) => fxList(v).forEach(note));
-  if (sc.combat) { note(sc.combat.winFx); note(sc.combat.loseFx); note(sc.combat.fleeFx); }
+  if (sc.combat) { note(sc.combat.winFx); note(sc.combat.loseFx); note(sc.combat.fleeFx); note(sc.combat.spare && sc.combat.spare.fx); }
 });
 const stats = {};
 for (const c of CHAPS) stats[c] = { scenes: 0, cls: 0, ident: 0, hist: 0, local: 0, withDeep: 0, dims: new Set() };

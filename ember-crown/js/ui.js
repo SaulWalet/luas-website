@@ -68,7 +68,7 @@
         ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>
-      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A B C and 1–4 to choose, T to type your own action, Space to skip text</div>`;
+      <div class="title-foot">Endings discovered — ${esc(foot)} &nbsp;·&nbsp; Keys: A–E or 1–5 to choose (A–H in fights), T to type your own action, Space to skip text</div>`;
     $('#btn-begin').addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation('ember'); });
     $('#screen-title').querySelectorAll('[data-story]').forEach((b) => b.addEventListener('click', () => { unlockAudio(); sfx('click'); startCreation(b.dataset.story); }));
     const c = $('#btn-continue'); if (c) c.addEventListener('click', () => { unlockAudio(); sfx('click'); const gm = RPG.Game.load(); if (gm) { game = gm; enterGame(false); } else toast('That save could not be read.'); });
@@ -431,7 +431,7 @@
     const person = (p, isP) => `<div class="pcard">${RPG.Portraits.emblem(p.cls, 54, p.name)}<div><b>${esc(p.name)}</b> (${esc(p.pro)}), ${esc(p.clsName)}, ${esc(p.bg)}<br>${esc(p.body)}<br>${esc(p.traits.join(' & '))}. Flaw: ${esc(p.flaw)}. Fear: ${esc(p.fear)}. Drive: ${esc(p.mot)}.${isP ? `<br>${esc(p.rel)}; you ${esc(p.metPhrase)}.<br><em>“Remember ${esc(p.memory)}.”</em>` : ''}<br><em>${esc(p.look)}</em></div></div>`;
     const pv = j.party, cond = (c) => c.length ? c.map((x) => `<li><b>${esc(x.name)}</b>: ${esc(x.desc)} Fades in a few scenes, or after a rest.</li>`).join('') : '';
     const condHtml = cond(pv.p.conds) + cond(pv.q.conds.map((x) => ({ ...x, name: j.partner.name + ': ' + x.name })));
-    openModal('Journal', `<div><b>${esc(j.story)}</b><br>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)} · Level ${pv.level}</div>${j.clueList.length ? `<h3>Clues</h3><ul class="loglist">${j.clueList.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+    openModal('Journal', `<div><b>${esc(j.story)}</b><br>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)} · Level ${pv.level}</div>${j.counters.length ? `<h3>Standing</h3><ul class="loglist">${j.counters.map((c) => `<li><b>${esc(c.name)}</b>: ${c.n}</li>`).join('')}</ul>` : ''}${j.clueList.length ? `<h3>Clues</h3><ul class="loglist">${j.clueList.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       <h3>The party</h3>${person(j.player, false)}${person(j.partner, true)}
       <h3>Conditions</h3>${condHtml ? `<ul class="loglist">${condHtml}</ul>` : '<div>None. You feel well enough.</div>'}
       <h3>Pack</h3>${j.items.length ? `<ul class="loglist">${j.items.map((i) => `<li><b>${esc(i.name)}</b>: ${esc(i.desc)}</li>`).join('')}</ul>` : '<div>Nothing of note.</div>'}

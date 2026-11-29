@@ -1,5 +1,5 @@
 /* meta.js — story definitions for the first tale (chapter titles, start scene, test targets).
-   Add a chapter title here when you add a chapter. A new story gets its own defineStory call in its own meta file (see story/gallowmere/meta.js). */
+   Add a chapter title here when you add a chapter. A new story gets its own defineStory call in its own meta file (see story/sands/meta.js). */
 (function (g) {
   'use strict';
   const RPG = g.RPG;

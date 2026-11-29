@@ -60,6 +60,7 @@ Voss stands beside it, veil thrown back, the Hollow Crown in his hands. {if:flag
 
 {partner.name} sets {partner.their} feet beside yours. {if:flag:ready_together}You do not need to look at each other to know what the other will do.{else}'Together,' {partner.they} breathe{partner.s}, and you both move.{/if}`,
       combat: {
+        dmgMult: 1.15,
         enemies: [{ type: 'auroth', frac: 0.9, when: 'flag:first_strike' }, { type: 'auroth', when: '!flag:first_strike' }],
         stopAt: 0.5, mus: 'boss',
         tactic: [
@@ -122,6 +123,7 @@ Voss staggers; the Crown on his brow blazes. 'Be *still*!' and the dragon trembl
 
 Behind him, Auroth strains against the Crown's tether, and does not move.`,
       combat: {
+        dmgMult: 1.15,
         enemies: [{ type: 'voss' }],
         tactic: { label: `Strike the Crown from his brow.`, skill: 'ranged', diff: 0.2, mods: [['flag:crown_seams', 0.1], ['class:ranger', 0.04], ['class:rogue', 0.04]], one: true, dmg: [22, 30], stun: true, sfx: 'crit', s: `Your blow lands squarely on the Crown, and it shrieks like glass. Voss reels, clutching at his brow. His guard is wide open.`, p: `You clip the Crown, and a hairline crack races along the iron.`, f: `Voss's ash-cloak turns the blow.` },
         win: 'c6_fear', lose: 'c6_voss_lost', loseCond: 'burned',
@@ -204,6 +206,7 @@ She does it slowly, as if through deep water, shaking, every muscle fighting the
 
 {partner.name} draws a long, uneven breath. {if:flag:left_partner}{partner.They} {partner.has} not forgiven you yet. {partner.They} {partner.is} here anyway.{else}'Whatever you choose,' {partner.they} say{partner.s}, 'I'm with you.'{/if}`,
       combat: {
+        dmgMult: 1.1,
         enemies: [{ type: 'auroth', frac: 0.4 }],
         tactic: { when: 'item:silvered|flag:scale_weak', label: `Drive your blade through the cracked scale at her throat.`, skill: 'force', diff: 0.15, one: true, dmg: [32, 44], stun: true, sfx: 'crit', s: `The blade bites to the hilt. Auroth's roar goes on and on, and the mountain shakes.`, p: `The blade finds the seam, and bites.`, f: `She shifts, and the seam is gone.` },
         win: 'end_slayer', lose: 'c6_slay_lost', loseCond: 'burned',

@@ -125,6 +125,7 @@ One lock is a ring of keys, one is a riddle-dial, and one is a weighted plate. '
 
 Corvin takes a long step back. 'That,' he says, 'was not in the plan.'`,
       combat: {
+        dmgMult: 1.15,
         enemies: [{ type: 'golem' }, { type: 'guard', when: 'flag:watched' }],
         tactic: [{ when: 'class:rogue|class:ranger|class:bard', label: `Lure the Warden into the weighted plate.`, skill: 'trick', diff: 0.15, one: true, dmg: [14, 20], stun: true, s: `The Warden's foot comes down on the plate, and a hidden portcullis drops onto its shoulders with a boom that rattles your teeth.`, p: `The Warden stumbles on the plate, and the portcullis clips it.`, f: `The Warden steps over the plate with horrible grace.` },
           { label: `{partner.name} lifts a whole slab of the vault wall and brings it down on the Warden.`, skill: 'force', diff: 0.08, one: true, dmg: [24, 34], stun: true, sfx: 'crit', s: `{partner.name} bellows, hauls a slab the size of a door out of the wall, and brings it down on the Stone Warden's head. The vault rings like a bell. Corvin, very quietly, says a prayer.`, p: `The slab lands on the Warden's shoulder, and it staggers.`, f: `The slab slips, and {partner.name} has to hop aside, swearing.` }],

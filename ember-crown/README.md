@@ -9,8 +9,8 @@ Open **`ember-crown/index.html`** in a browser (double-click is fine; it works f
 
 | Input | Action |
 |---|---|
-| **A / B / C** or **1 / 2 / 3** | choose |
-| **D** or **4** | focus the "describe your own action" box (only on scenes that offer it; the hint lists what works) |
+| **A–E** or **1–5** | choose (**A–H** / **1–8** in a fight) |
+| **T** or **/** | focus the "describe your own action" box (only on scenes that offer it; the hint lists what works) |
 | **Space / Enter** | skip the typewriter · continue after an outcome |
 | **J** · **Esc** or **M** | journal · menu (settings, chapter checkpoints, save & quit) |
 
@@ -20,7 +20,7 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
 
 * **Two complete stories** (each saves and counts its endings separately; pick one on the title screen):
   * **Embers of the Hollow Crown**: high fantasy, 66 scenes, 6 chapters, 5 endings, 9 fights, 14 typed-action moments.
-  * **The Winter Guests of Gallowmere**: a snowbound murder mystery, 53 scenes, 5 chapters, 5 endings, 4 fights, 21 typed-action moments. You collect *clues* (journal tab, `clues>=N` conditions) by questioning, searching and fighting; how many you have, and who you accuse, decides the ending. Fair-play by design: the validator checks every clue can be earned, and the playthrough bots reach all five endings.
+  * **The Crimson Sands**: an arena adventure in a glass-domed city, 63 scenes, 5 chapters, 5 endings, 18 fights, 17 typed-action moments, and **at least four options in every scene** (five when your class, traits or past choices open another). Story *counters* (Renown, Mercy, Allies; see the journal's *Standing*) are earned by fights, mercy and the friends you make, and decide how it ends.
 * **Character creation** for you and your partner: name, pronouns, class (Fighter, Rogue, Ranger, Mage, Cleric, Bard), background, **height, build (musculature), age (adults only), voice**, two traits, flaw, fear, motivation, free-text appearance;
   partner adds relationship, how you met and a shared memory. Everything is stored as tags (`class:rogue trait:reckless fear:fire height:tall build:muscular age:elder voice:warm rel:romantic`, partner tags prefixed `p.`).
   **The partner is always Towering and Titanic** (biceps the size of heads, quads the size of torsos), locked in the creation form (`DATA.partnerFixed`); the hero can never have `titanic`. `normalizeSetup`, loading a save and random generation all enforce it, and the validator rejects any story condition that tests the hero for it or tests the partner for any other height/build (dead code). It is a real advantage (bigger bonuses, +HP, +20% damage, an *aura* that adds to your intimidate/force/protect checks, and thinking enemies sometimes freeze in front of the partner in a fight; weaker at sneaking and fleeing) and it is part of the plot. Because those conditions are now constants, the validator also reports any always-true branch that would hide later options (`first match wins`).
@@ -29,6 +29,7 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
   `node tools/validate.js` prints the measured ramp.
 * **Hidden odds**: no dice are shown. Every risky choice has a success chance from class, background, traits, items, your partner's help (scaled by Bond), current conditions and scene modifiers.
   Outcomes are success / partial / failure and **failure always moves the story forward**. Defeat is a setback scene, never game over.
+* **Combat** shows up to eight options: your attack and class special, a **second class special**, a **partner command** with a cooldown (class-specific, plus the titan's own *smash* that staggers and splashes), every matching **Opportunity**, a **Finisher** and (when the fight allows it) **Mercy** once a foe is nearly beaten, Guard, a healing draught when hurt, and one option from your traits. Some effects last (bleeding and the like). Enemies telegraph their next move.
 * **Hidden Bond** (0–20) between you and your partner: raised or lowered by choices, scales how well your partner fights and helps, gates options and decides the ending.
 * **Short-lived consequences** (bruised ribs, dazed, shaken, singed, gloom-touched, frostbitten) fade after ~4 scenes or any rest.
 * **Audio**: layered synth music (explore, tavern, tension, combat, boss, sad, victory) cross-fading with the scene, ambience beds per location, 20 synthesised SFX.
@@ -62,12 +63,13 @@ A brand-new story *file* only has to be listed in the `FILES` array in `index.ht
 }
 ```
 
-* **Slots** `a`, `b`, `c` are mandatory (every scene shows exactly A, B and C). **Endings**: `ending: { id, title, tone }` and no choices. **Combat**: replace `a/b/c` with
-  `combat: { enemies: [{ type: 'cutthroat' }], win: 'id', lose: 'id', tactic: {...}, winText, loseText, ... }` (see `ch1.js` `c1_inn_fight`, and options `duel`, `survive`, `stopAt`, `partnerDown`, `flee`).
+* **Slots** `a`, `b`, `c` are mandatory; `d` and `e` are optional extra options (A to E). A slot is a list of variants and the first whose `when` is true is shown, so `d` and `e` may be *entirely* conditional (an option that only appears for some characters). A story can demand `minChoices: 4` in `defineStory`, which makes the validator require a default in a-d. **Endings**: `ending: { id, title, tone }` and no choices.
+  **Combat**: replace the slots with `combat: { enemies: [{ type: 'cutthroat', hp: 1.2 }], win: 'id', lose: 'id', tactic: [...], spare: {...}, winText, loseText, ... }` (see `ch1.js` `c1_inn_fight`; also `duel`, `survive`, `stopAt`, `partnerDown`, `flee`, `dmgMult` for a per-fight damage factor, and `frac` on an enemy to start it wounded).
+  Every entry of `tactic` whose `when` holds is offered as its own once-per-fight *Opportunity*. `spare: { label, text, fx, to }` adds a *Mercy* option that appears when the front enemy is nearly beaten and ends the fight on your terms (the arena story counts these in its *Mercy* counter).
 * **Text templates**: `{player.name} {partner.name} {player.they/them/their/theirs/themself/is/has/was/s/es}` (capitalise the last word for sentence starts, e.g. `{partner.They}`),
   `{player.class} {player.bg} {player.height} {player.build} {player.age} {player.voice} {player.fear} {player.motivation} {player.flaw} {player.look} {partner.rel} {partner.met} {partner.sharedMemory}`, and
   `{if:cond}…{elif:cond}…{else}…{/if}`. Quote the free-text fields (`*{partner.sharedMemory}*`); they are flavour, never logic.
-* **Conditions**: `class:rogue`, `trait:brave`, `bg:noble`, `height:short|average|tall|towering`, `build:slight|lean|medium|athletic|muscular|broad`, `age:young|adult|seasoned|elder`, `voice:soft|plain|warm|commanding|rasping`, `p.build:titanic` (special, see below), `fear:fire`, `mot:protect`, `flaw:greedy`, `rel:romantic`, `p.class:mage` (partner), `flag:x`, `item:rope`, `cond:bruised`, `did:scene_id`,
+* **Conditions**: `class:rogue`, `trait:brave`, `bg:noble`, `height:short|average|tall|towering`, `build:slight|lean|medium|athletic|muscular|broad`, `age:young|adult|seasoned|elder`, `voice:soft|plain|warm|commanding|rasping`, `p.build:titanic` (special, see below), `fear:fire`, `mot:protect`, `flaw:greedy`, `rel:romantic`, `p.class:mage` (partner), `flag:x`, `item:rope`, `cond:bruised`, story counters like `renown>=3` (declared in `defineStory({ counters })`, changed with `fx: { ctr: { renown: 1 } }`), `did:scene_id`,
   `bond>=10`, `hp<40`, `clues>=3`; combine with `&` (and), `|` (or), `!` (not).
 * **Effects** (`fx`, `fx_s`, `fx_p`, `fx_f`, `onEnter`, `winFx`…): `bond hp php mp cond pcond cure rest flag unflag item lose log clue` (`log` writes to the journal; `clue: 'key'` grants a clue defined in the story's `clues`, once, with a toast and a journal entry; it also sets the flag `clue_key`).
 * **Routing** can depend on state: `to: [['bond>=10', 'end_dawn'], ['', 'end_embers']]` (last entry is the default).
