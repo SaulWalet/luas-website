@@ -26,7 +26,7 @@ const check = (c, m) => { if (!c) problems.push(m); return c; };
     await page.goto('file://' + file);
     const booted = await page.waitForSelector('#btn-begin', { timeout: 8000 }).then(() => true, () => false);
     if (!check(booted, `${sc.name}: title screen never appeared`)) { problems.push(...errs.slice(0, 3)); await ctx.close(); continue; }
-    const info = await page.evaluate(() => { let storage = 'available'; try { localStorage.getItem('x'); } catch (e) { storage = 'blocked'; } return { storage, styled: getComputedStyle(document.getElementById('stage')).position === 'absolute', rpg: !!(window.RPG && RPG.SCENES.c1_tavern), loadError: !!document.getElementById('load-error') }; });
+    const info = await page.evaluate(() => { let storage = 'available'; try { localStorage.getItem('x'); } catch (e) { storage = 'blocked'; } return { storage, styled: getComputedStyle(document.getElementById('stage')).position === 'absolute', rpg: !!(window.RPG && RPG.SCENES.c1_tavern && RPG.SCENES.g1_road && Object.keys(RPG.STORIES).length === 2 && document.getElementById('btn-begin-gallowmere')), loadError: !!document.getElementById('load-error') }; });
     check(info.styled && info.rpg && !info.loadError, `${sc.name}: not fully loaded ${JSON.stringify(info)}`);
     check(sc.init ? info.storage === 'blocked' : info.storage === 'available', `${sc.name}: storage state is ${info.storage}`);
     await page.tap('#btn-begin'); await page.waitForSelector('#screen-create.active');

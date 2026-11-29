@@ -39,7 +39,7 @@ const ids = Object.keys(SC).filter((id) => SC[id].story === STORY); // this stor
 if (!ids.length) err(`story "${STORY}" has no scenes`);
 if (!STORYDEF.title || !STORYDEF.start) err('defineStory needs a title and a start scene');
 
-const BG = ['forest', 'tavern', 'village', 'dungeon', 'mountains', 'castle', 'city', 'lair', 'siege'];
+const BG = ['forest', 'tavern', 'village', 'dungeon', 'mountains', 'castle', 'city', 'lair', 'siege', 'blizzard', 'manor'];
 const MUS = ['explore', 'tavern', 'tension', 'combat', 'boss', 'sad', 'victory'];
 const FX_KEYS = ['bond', 'hp', 'php', 'mp', 'cond', 'pcond', 'cure', 'rest', 'flag', 'unflag', 'item', 'lose', 'log', 'clue'];
 const scan = (str) => { try { return TPL.scan(str); } catch (e) { return { vars: [], conds: [] }; } }; // never crash the report on a broken template

@@ -13,7 +13,7 @@
        Why a loader instead of plain <script src="js/..."> tags: some hosts (e.g. Vercel with cleanUrls + trailingSlash:false) serve this page at
        ".../ember-crown" WITHOUT a trailing slash. The browser then resolves "js/core.js" against the parent folder and the game fails to load.
        So when the URL looks like a folder without a slash, pin <base> to that folder first. Everywhere else (file://, ".../", ".../index.html") nothing changes.
-       To add a story file, add it to FILES below AND to tools/load.js, then rebuild ember-crown-single.html (node tools/build-single.js). */
+       To add a story file, add it to FILES below (tools/load.js, build-single.js and hosting-test.js read this list), then rebuild ember-crown-single.html (node tools/build-single.js). */
     (function () {
       var path = location.pathname, last = path.split('/').pop(), base = '';
       if (location.protocol !== 'file:' && path.charAt(path.length - 1) !== '/' && !/\.html?$/i.test(last)) base = path + '/';
@@ -21,6 +21,7 @@
 
       var FILES = ['js/core.js', 'js/data.js', 'js/intent.js', 'js/engine.js',
         'js/story/meta.js', 'js/story/ch1.js', 'js/story/ch2.js', 'js/story/ch3.js', 'js/story/ch4.js', 'js/story/ch5.js', 'js/story/ch6.js',
+        'js/story/gallowmere/meta.js', 'js/story/gallowmere/g1.js', 'js/story/gallowmere/g2.js', 'js/story/gallowmere/g3.js', 'js/story/gallowmere/g4.js', 'js/story/gallowmere/g5.js',
         'js/audio-files.js', 'js/audio.js', 'js/visuals.js', 'js/portraits.js', 'js/ui.js', 'js/main.js'];
 
       function fail(msg) { /* a visible message instead of a blank page, so hosting problems are easy to diagnose */

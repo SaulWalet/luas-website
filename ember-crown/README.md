@@ -5,7 +5,7 @@ animated backgrounds, procedural music and sound effects. **Everything is genera
 
 ## Play
 
-Open **`ember-crown/index.html`** in a browser (double-click is fine; it works from `file://`). Click *Begin your adventure* (that click also starts the audio, as browsers require).
+Open **`ember-crown/index.html`** in a browser (double-click is fine; it works from `file://`). Click *Begin your adventure*, or *New tale: ...* for the second story (that click also starts the audio, as browsers require). From a phone's file manager use `ember-crown-single.html` (see below).
 
 | Input | Action |
 |---|---|
@@ -18,10 +18,12 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
 
 ## What's in it
 
-* **66 scenes, 6 chapters, 5 endings** (*The Lamp Relit*, *Embers Remain*, *Two Roads*, *The Dragonslayer*, *The Hollow Crown*), 9 fights, 14 typed-action moments.
+* **Two complete stories** (each saves and counts its endings separately; pick one on the title screen):
+  * **Embers of the Hollow Crown**: high fantasy, 66 scenes, 6 chapters, 5 endings, 9 fights, 14 typed-action moments.
+  * **The Winter Guests of Gallowmere**: a snowbound murder mystery, 53 scenes, 5 chapters, 5 endings, 4 fights, 21 typed-action moments. You collect *clues* (journal tab, `clues>=N` conditions) by questioning, searching and fighting; how many you have, and who you accuse, decides the ending. Fair-play by design: the validator checks every clue can be earned, and the playthrough bots reach all five endings.
 * **Character creation** for you and your partner: name, pronouns, class (Fighter, Rogue, Ranger, Mage, Cleric, Bard), background, **height, build (musculature), age (adults only), voice**, two traits, flaw, fear, motivation, free-text appearance;
   partner adds relationship, how you met and a shared memory. Everything is stored as tags (`class:rogue trait:reckless fear:fire height:tall build:muscular age:elder voice:warm rel:romantic`, partner tags prefixed `p.`).
-  **Special partner-only build `titanic`** (biceps the size of heads, quads the size of torsos): only the partner can select or hold it; the hero's form does not offer it, `normalizeSetup` and loading a save strip it from the hero, random generation never picks it, and the validator rejects any story condition that tests it on the hero. It is a real advantage (bigger bonuses, +HP, partner deals +20% damage; weaker at sneaking and fleeing) and unlocks partner-only moments in chapters 2-6. To add another restricted option, give a physique entry `only: 'partner'` in `js/data.js`.
+  **The partner is always Towering and Titanic** (biceps the size of heads, quads the size of torsos), locked in the creation form (`DATA.partnerFixed`); the hero can never have `titanic`. `normalizeSetup`, loading a save and random generation all enforce it, and the validator rejects any story condition that tests the hero for it or tests the partner for any other height/build (dead code). It is a real advantage (bigger bonuses, +HP, +20% damage, an *aura* that adds to your intimidate/force/protect checks, and thinking enemies sometimes freeze in front of the partner in a fight; weaker at sneaking and fleeing) and it is part of the plot. Because those conditions are now constants, the validator also reports any always-true branch that would hide later options (`first match wins`).
   Physique gives small hidden nudges to the odds (e.g. broad/muscular: stronger and tougher but worse at hiding; short/slight: better at slipping through gaps) and unlocks extra options from chapter 2 on. `node tools/validate.js` checks every tag used in the story exists.
 * **Personalisation ramps up**: chapter 1 uses class options and names; each chapter adds dimensions (traits → fears & the shared memory → flaws & motivations → past choices → everything).
   `node tools/validate.js` prints the measured ramp.
@@ -34,8 +36,8 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
 
 ## How to add scenes
 
-Scenes are plain objects in `js/story/chN.js`, registered with `RPG.addScenes([...])`. Add a chapter title in `js/story/meta.js`. Then run `node tools/validate.js`.
-A brand-new story *file* must also be listed in the `FILES` array in `index.html` and in `tools/load.js` (editing an existing chapter file needs neither).
+Scenes are plain objects registered with `RPG.addScenes([...], 'storyId')`. A story is declared once with `RPG.defineStory({ id, title, short, blurb, start, endings, chapters, clues, tests })` (see `js/story/meta.js` and `js/story/gallowmere/meta.js`); `tests` tells the playthrough tool where the ending is decided and which forced states must reach which endings. Then run `node tools/validate.js`.
+A brand-new story *file* only has to be listed in the `FILES` array in `index.html` (the loader, `tools/load.js`, `build-single.js` and `hosting-test.js` all read that one list). Editing an existing file needs nothing. Rebuild the single file afterwards (`node tools/build-single.js`).
 
 ```js
 {
@@ -66,8 +68,8 @@ A brand-new story *file* must also be listed in the `FILES` array in `index.html
   `{player.class} {player.bg} {player.height} {player.build} {player.age} {player.voice} {player.fear} {player.motivation} {player.flaw} {player.look} {partner.rel} {partner.met} {partner.sharedMemory}`, and
   `{if:cond}…{elif:cond}…{else}…{/if}`. Quote the free-text fields (`*{partner.sharedMemory}*`); they are flavour, never logic.
 * **Conditions**: `class:rogue`, `trait:brave`, `bg:noble`, `height:short|average|tall|towering`, `build:slight|lean|medium|athletic|muscular|broad`, `age:young|adult|seasoned|elder`, `voice:soft|plain|warm|commanding|rasping`, `p.build:titanic` (special, see below), `fear:fire`, `mot:protect`, `flaw:greedy`, `rel:romantic`, `p.class:mage` (partner), `flag:x`, `item:rope`, `cond:bruised`, `did:scene_id`,
-  `bond>=10`, `hp<40`; combine with `&` (and), `|` (or), `!` (not).
-* **Effects** (`fx`, `fx_s`, `fx_p`, `fx_f`, `onEnter`, `winFx`…): `bond hp php mp cond pcond cure rest flag unflag item lose log` (`log` writes to the journal).
+  `bond>=10`, `hp<40`, `clues>=3`; combine with `&` (and), `|` (or), `!` (not).
+* **Effects** (`fx`, `fx_s`, `fx_p`, `fx_f`, `onEnter`, `winFx`…): `bond hp php mp cond pcond cure rest flag unflag item lose log clue` (`log` writes to the journal; `clue: 'key'` grants a clue defined in the story's `clues`, once, with a toast and a journal entry; it also sets the flag `clue_key`).
 * **Routing** can depend on state: `to: [['bond>=10', 'end_dawn'], ['', 'end_embers']]` (last entry is the default).
 * New classes, traits, items, conditions and enemies live in `js/data.js`. All balance numbers (enemy HP/damage, Bond gain) are in `DATA.TUNING`.
 
@@ -84,9 +86,9 @@ It is just static files; any static host works. Easiest: drag the `ember-crown` 
 ## Tests
 
 ```
-node tools/validate.js                 # story graph: targets, dead ends, endings, defaults, tags/flags, templates for 36 setups, personalisation ramp
+node tools/validate.js                 # every story: targets, dead ends, endings, defaults, tags/flags/clues, always-true branches, templates for 48 setups, personalisation ramp (--story <id> for one)
 node tools/validate.js --selftest      # injects broken scenes; must FAIL and list each defect (proves the validator works)
-node tools/playthrough.js --runs 800   # random + "smart" + caring + selfish bots through the real engine; invariants, ending coverage, combat win-rates
+node tools/playthrough.js --runs 800   # random + "smart" + caring + selfish bots through the real engine; invariants, ending coverage, combat win-rates (--story <id>|all)
 node tools/hosting-test.js             # boots under /ember-crown, /ember-crown/, /index.html and nested paths (emulated cleanUrls host) + a control that must fail
 node tools/single-file-test.js         # the one-file build, alone in an empty folder, with and without storage, phone viewport (emulates a file-manager open)
 node tools/browser-test.js --shots dir # real Chromium over file://: creation UI, keyboard, typewriter, music switching, mobile layout, audio levels, 0 console errors
@@ -97,6 +99,6 @@ node tools/browser-test.js --shots dir # real Chromium over file://: creation UI
 
 * **I could not listen to the audio.** Levels were verified numerically (offline render: finite, no clipping, audible), and music cues were verified to switch with the scene, but whether the music is *pleasant* needs your ears.
 * Free-text input is a **keyword/synonym matcher** (with simple negation), not language understanding. Unrecognised input gets an in-world reply and the options again.
-* Balance was tuned against scripted bots, not people. Tweak `DATA.TUNING` if fights feel too hard or easy.
+* Balance was tuned against scripted bots, not people (random play wins roughly 60-95% of fights, depending on the fight). Tweak `DATA.TUNING` (and per-enemy `hp`/damage in `js/data.js`) if fights feel too hard or easy.
 * Tested in Chromium only (desktop and a phone-sized viewport); Firefox/Safari are untested. Without `localStorage` (some private modes) the game plays but cannot save.
 * Classic `<script>` tags are used on purpose: Chromium blocks ES modules on `file://`, which would break "open index.html".

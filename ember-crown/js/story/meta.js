@@ -6,6 +6,7 @@
   RPG.defineStory({
     id: 'ember',
     title: 'Embers of the Hollow Crown',
+    short: 'Hollow Crown',
     blurb: 'High fantasy for two: carry three shards of sunstone to a dying Lamp before the dragon beneath the mountain wakes.',
     start: 'c1_tavern',
     endings: 5,

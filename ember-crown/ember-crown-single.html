@@ -83,6 +83,7 @@ button { cursor: pointer; }
 .chip.special { border-color: #b8742a; background: linear-gradient(#ffeab8, #f4c874); font-weight: 700; }
 .chip.special::before { content: "\2605 "; }
 .chip.locked { cursor: default; display: inline-block; }
+.title-btns .tale-blurb { font-size: .82rem; line-height: 1.35; opacity: .8; max-width: 26rem; text-align: center; margin: -.35rem auto .5rem; }
 .chip.special[aria-pressed=true] { background: #8a3f08; color: #fff3d4; border-color: #3d1c04; }
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cls { display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid #a98a52; background: #fff4d2; color: #3a2610; border-radius: 10px; padding: 6px 8px; }
@@ -625,19 +626,19 @@ button { cursor: pointer; }
       { v: 'brands with a white-hot palm', d: [8, 13], w: 3, tell: "Voss's hand blazes white." },
       { v: 'unleashes a ring of fire through', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'The air around Voss ripples with heat.' },
     ] }] }),
-    wolf: E({ name: 'Starving Wolf', hp: 18, def: 0.04, icon: 'wolf', mind: true, moves: [
-      { v: 'snaps at', d: [4, 7], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
-      { v: 'lunges at', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
+    wolf: E({ name: 'Starving Wolf', hp: 21, def: 0.04, icon: 'wolf', mind: true, moves: [
+      { v: 'snaps at', d: [5, 8], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
+      { v: 'lunges at', d: [6, 9], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
     ] }),
-    aldane: E({ name: 'Captain Aldane', hp: 54, def: 0.1, icon: 'knight', mind: true, moves: [
-      { v: 'swings a heavy sabre at', d: [6, 10], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
+    aldane: E({ name: 'Captain Aldane', hp: 70, def: 0.1, icon: 'knight', mind: true, moves: [
+      { v: 'swings a heavy sabre at', d: [7, 11], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
       { v: 'drives a shield into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.35 }, tell: 'Aldane raises his shield like a hammer.' },
     ] }),
-    brandt: E({ name: 'Doctor Brandt', hp: 62, def: 0.08, icon: 'doctor', mind: true, moves: [
-      { v: 'jabs a poisoned needle at', d: [5, 8], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
+    brandt: E({ name: 'Doctor Brandt', hp: 115, def: 0.08, icon: 'doctor', mind: true, moves: [
+      { v: 'jabs a poisoned needle at', d: [6, 10], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
       { v: 'hurls a flask of caustic salts at', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.3 }, tell: 'Brandt uncorks a flask with her teeth.' },
     ], phases: [{ at: 0.5, text: "Brandt tears off her gloves. 'I did all of it for this keep,' she hisses. 'All of it.'", moves: [
-      { v: 'lashes out with a scalpel at', d: [7, 11], w: 3, tell: 'Brandt stops being careful.' },
+      { v: 'lashes out with a scalpel at', d: [8, 13], w: 3, tell: 'Brandt stops being careful.' },
       { v: 'flings a spray of caustic salts over', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Brandt empties the whole bottle.' },
     ] }] }),
     auroth: E({ name: 'Auroth, the Cinder-Mother', hp: 240, def: 0.12, icon: 'dragon', mind: false, boss: true, moves: [
@@ -1555,6 +1556,7 @@ button { cursor: pointer; }
   RPG.defineStory({
     id: 'ember',
     title: 'Embers of the Hollow Crown',
+    short: 'Hollow Crown',
     blurb: 'High fantasy for two: carry three shards of sunstone to a dying Lamp before the dragon beneath the mountain wakes.',
     start: 'c1_tavern',
     endings: 5,
@@ -3067,6 +3069,1170 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
 
 </script>
 <script>
+/* js/story/gallowmere/meta.js */
+/* gallowmere/meta.js: second story (a snowbound murder mystery). Chapter titles, the clue list (journal text) and test targets.
+   The solution is deliberately not written down here, so reading the code does not spoil the game. */
+(function (g) {
+  'use strict';
+  const RPG = g.RPG;
+  RPG.defineStory({
+    id: 'gallowmere',
+    title: 'The Winter Guests of Gallowmere',
+    short: 'Gallowmere',
+    blurb: 'A snowbound murder mystery: a closed road, a keep full of strangers, and someone in it who is not what they seem.',
+    start: 'g1_road',
+    endings: 5,
+    chapters: {
+      1: { title: 'The Closed Road' },
+      2: { title: 'The Cold Larder' },
+      3: { title: 'Cold Hands' },
+      4: { title: 'The Frozen Tarn' },
+      5: { title: 'The Reckoning at Dawn' },
+    },
+    clues: {
+      foxglove: `Marrick died of foxglove, the bitter-sweet smell of the Lady's heart tincture, but in a dose no physician would ever give.`,
+      button: `A dark horn button with a pewter ring, torn from a coat and clenched in Marrick's fist.`,
+      ice: `The larder door was not barred by strength. Someone poured water into the jamb and let the cold weld it shut. The killer needed no muscle at all.`,
+      ledger: `Marrick's private ledger: the winter stores sold off all autumn to the Salt Guild factor, on receipts signed "for the Lady". His last line: "Tell her before the thaw."`,
+      stores: `The granary is half empty. The keep will not feed its villagers to spring, whatever the books claim.`,
+      vial: `An empty tincture vial from the ice-house, sealed in blue wax. The Lady's own bottles are sealed in green; blue is the surgery's.`,
+      witness: `Wenna saw the Doctor in the surgery passage near midnight, carrying a lantern and a kettle.`,
+      coat: `The Doctor's grey greatcoat has a button freshly sewn on, in thread that does not match the rest.`,
+    },
+    // data for tools/playthrough.js: the accusation scene decides the ending; each target forces a state there and must land in one of the listed endings
+    tests: {
+      bondScene: 'g5_accuse',
+      targets: [
+        { name: 'accuse Brandt, 6 clues, bond high', bond: 15, clues: 6, flags: ['clue_ice', 'clue_foxglove', 'clue_button', 'clue_vial', 'clue_witness', 'clue_coat'], pick: 0, expect: ['thaw'] },
+        { name: 'accuse Brandt, 6 clues, bond low', bond: 3, clues: 6, flags: ['clue_ice', 'clue_foxglove', 'clue_button', 'clue_vial', 'clue_witness', 'clue_coat'], pick: 0, expect: ['verdict'] },
+        { name: 'accuse Brandt, 4 clues', bond: 12, clues: 4, flags: ['clue_ice', 'clue_foxglove', 'clue_button', 'clue_ledger'], pick: 0, expect: ['thaw', 'verdict', 'unproven'] },
+        { name: 'accuse Brandt, no clues', bond: 12, clues: 0, flags: [], pick: 0, expect: ['unproven'] },
+        { name: 'accuse someone else', bond: 10, clues: 3, flags: ['clue_ice', 'clue_foxglove', 'clue_ledger'], pick: 1, expect: ['wrongrope'] },
+        { name: 'stay silent, not bribed', bond: 10, clues: 3, flags: ['clue_ice', 'clue_foxglove', 'clue_ledger'], pick: 2, expect: ['unproven', 'silence'] },
+        { name: 'stay silent, bribed', bond: 10, clues: 3, flags: ['clue_ice', 'clue_foxglove', 'clue_ledger', 'bribed'], pick: 2, expect: ['silence'] },
+      ],
+    },
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/story/gallowmere/g1.js */
+/* The Winter Guests of Gallowmere, chapter 1: The Closed Road.
+   Mostly generic on purpose: class-flavoured options, names, and the partner's presence. Personalisation ramps up from chapter 2. */
+(function (g) {
+  'use strict';
+  g.RPG.addScenes([
+    {
+      id: 'g1_road', ch: 1, start: true, bg: 'blizzard', mus: 'explore', title: 'The Greywether Road',
+      text: `The blizzard has walked beside you since noon. You stopped trying to feel your face an hour ago. {partner.name} breaks the trail ahead, a dark shape wider than the doorway of any inn you have ever argued your way into, and the snow simply gives way in front of {partner.them}.
+
+In your coat is the letter that brought you up into the Greywether peaks. *Come before the solstice. Someone in my house means to kill me, and the road closes behind every guest. Bring the one who frightens people by standing still. Ysolde, Lady of Gallowmere.* You have read it so often that the fold has gone soft.
+
+Far ahead, through the white, a single window glows.`,
+      a: [
+        { when: 'class:ranger', label: `Read the snow. Wolves do not follow a blizzard for fun.`, skill: 'inspect', diff: 0.1, to: 'g1_drift',
+          s: `Tracks, old and many, circling the road a long stone's throw out. Not following. *Herding.* You keep it to yourself for now.`, p: `Tracks, somewhere out in the white. You are almost sure.`, f: `The snow has buried every mark. You see only snow.`, fx_s: { flag: 'wolves_warned' } },
+        { label: `Reread the letter and the hand it is written in.`, skill: 'inspect', diff: 0.1, to: 'g1_drift',
+          s: `Under the signature, pressed so lightly it is almost not there: *Marrick the steward will meet you. Trust him with your coats and nothing else. I am an old woman, forgive my fears.* A joke, surely.`, p: `You find a second line, too faint to read, and one name in it: Marrick.`, f: `The ink has bled in the damp. It says what it said before.`, fx_s: { flag: 'letter_read' } },
+      ],
+      b: [
+        { when: 'class:mage|class:cleric', label: `Reach out with your senses. Something is humming ahead.`, skill: 'magic', diff: 0.12, to: 'g1_drift',
+          s: `Wards, old and strong, woven round the keep like a net of cold light. You file the feeling away.`, p: `A hum, like a held note, somewhere ahead.`, f: `The cold has got into your senses along with everything else.`, fx_s: { flag: 'wards_felt' } },
+        { label: `Pull your collar up and keep your eyes on the window.`, to: 'g1_drift', s: `One foot, then the other. The window does not seem to get any closer, and then, all at once, it does.` },
+      ],
+      c: { label: `Close the gap to {partner.name} and walk in {partner.their} lee.`, to: 'g1_drift',
+        s: `{partner.They} glance{partner.s} back, say{partner.s} nothing, and shift{partner.s} half a pace to the left. The wind drops by half. {if:rel:romantic}It is the most romantic thing anyone has done for you this winter.{else}It is the best idea anyone has had all day.{/if}`, fx: { bond: 1 } },
+    },
+
+    {
+      id: 'g1_drift', ch: 1, bg: 'blizzard', mus: 'tension', title: 'The Drift',
+      text: `Where the road should bend toward the keep, the mountain has simply come down across it: a bank of packed snow and splintered pine twice your height. Behind you, thin and patient, a wolf howls. Then another answers from the other side.
+
+{partner.name} studies the bank, then you, with the look of someone who has already decided.`,
+      a: { label: `Let {partner.name} do it. Stand back.`, skill: 'force', diff: 0.06, to: 'g1_gate',
+        s: `{partner.name} sets both shoulders to the bank and walks forward. The drift does not so much break as retire. A path opens, wide enough for a cart, and somewhere behind you the wolf stops howling as if it has been told something.`,
+        p: `It takes {partner.name} three tries and a shout. The path is narrow, but it is a path.`, f: `The bank shifts and buries {partner.name} to the waist. You dig {partner.them} out with your hands. {partner.They} {partner.is} furious, and not with you.`,
+        fx_s: { bond: 1, flag: 'cleared_drift' }, fx_f: { php: -3 } },
+      b: [
+        { when: 'class:ranger|class:rogue', label: `Find the firm line: dig where the pines held the snow.`, skill: 'inspect', diff: 0.14, to: 'g1_gate',
+          s: `The pines held a shelf under the snow. You tunnel through it in twenty minutes and lead {partner.name} after you, and for once the big one has to stoop.`, p: `You find a way through, a long, wet, cold one.`, f: `The shelf gives. You come out of the drift soaked and shaking.`, fx_p: { hp: -2 }, fx_f: { hp: -3, cond: 'frostbitten' } },
+        { label: `Dig a tunnel, the slow way.`, skill: 'endure', diff: 0.2, to: 'g1_gate',
+          s: `An hour of it, and your arms burn, but the tunnel holds.`, p: `You break through exhausted and half-frozen.`, f: `The tunnel caves twice. You get through the third time, blue-lipped.`, fx_p: { hp: -3 }, fx_f: { hp: -4, cond: 'frostbitten' } },
+      ],
+      c: { label: `Climb the cornice above the drift and drop down the far side.`, skill: 'flee', diff: 0.26, mods: [['class:rogue', 0.06], ['class:ranger', 0.04]], to: 'g1_gate',
+        s: `Hands, knees, nerve. You drop into the road ahead of the drift and wave. {partner.name} has already gone through it and is waiting, looking mildly insulted.`, p: `You make it over with a few bruises and your pride in the snow behind you.`, f: `The cornice breaks. You fall a long way into something soft and cold.`, fx_p: { hp: -2 }, fx_f: { hp: -5, cond: 'frostbitten' } },
+    },
+
+    {
+      id: 'g1_gate', ch: 1, bg: 'castle', mus: 'tension', title: 'The Postern', sfx: 'door',
+      text: `Gallowmere Keep squats on a spur above a frozen tarn: grey towers with white shoulders, every window shuttered but one. The postern opens before you knock. Six crossbows come up with it.
+
+'Hold,' says the man behind them. Captain Aldane has the face of a gate that has never once been opened for convenience. His eyes go to your papers, then to {partner.name}, then up. And up. 'The Lady wrote of a guest,' he says. 'She did not write of... that.'
+
+Behind him, nine ward-lamps burn along the curtain wall, steady and green, humming like a held note.`,
+      a: { label: `Show the Lady's letter and wait.`, skill: 'persuade', diff: 0.1, to: 'g1_hall',
+        s: `He reads it twice, jaw working. 'Her hand,' he admits. The crossbows lower, one at a time. 'The road is shut behind you. Remember that you came in. Not that you were let.'`,
+        p: `He reads it three times and lowers the crossbows grudgingly. 'You will be watched.'`, f: `'Letters can be forged,' he says, but the Lady's maid arrives, breathless, and vouches for you. The Captain does not forgive being overruled.`,
+        fx_s: { flag: 'aldane_respects' }, fx_f: { flag: 'aldane_cold' } },
+      b: [
+        { when: 'class:fighter|class:bard', label: `Meet him as a professional. Ask about his watch rotation.`, skill: 'persuade', diff: 0.1, to: 'g1_hall',
+          s: `Nothing opens a gate like being asked how it is guarded. He talks for a full minute, then catches himself and glares. 'Inside,' he says, and almost smiles.`, p: `He answers, gruffly, and lets you in.`, f: `'Do not mistake courtesy for weakness,' he says, and lets you in anyway, annoyed.`, fx_s: { flag: 'aldane_respects' }, fx_f: { flag: 'aldane_cold' } },
+        { label: `Say nothing, and let {partner.name} step forward into the lamplight.`, skill: 'intimidate', diff: 0.04, to: 'g1_hall',
+          s: `{partner.name} stops one pace from the Captain, close enough to read the stitching on his collar, and says nothing at all. The crossbowmen find urgent reasons to look at their boots. 'The Lady,' says Aldane, in a different voice, 'is expecting you.'`,
+          p: `Aldane holds his ground, barely. A crossbow rattles somewhere behind him. 'Inside,' he says, tightly.`, f: `Aldane does not move. Aldane, you realise, has been looking at things that frighten him for forty years, and has made a habit of not stepping back. 'Inside,' he says. 'Slowly.'`,
+          fx_s: { flag: 'aldane_wary', bond: 1 }, fx_f: { flag: 'aldane_cold' } },
+      ],
+      c: { label: `Ask about the ward-lamps. Green is a strange colour for a flame.`, skill: 'inspect', diff: 0.12, to: 'g1_hall',
+        s: `'Ward-lamps,' says Aldane, surprised into answering. 'Wolves hate the light. Nine of them on the curtain wall, a working older than the keep. While they burn, nothing with teeth comes through.' He looks as if he regrets saying so.`,
+        p: `'They keep the wolves off,' he says shortly, and stops.`, f: `'Mind your own business,' says Aldane, 'and your wide friend's.'`, fx_s: { flag: 'knows_wards' } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.12, to: 'g1_hall', s: `Your words land. The crossbows lower, one at a time.`, p: `It is enough, just.`, f: `It is not enough, but the Lady's maid arrives, and it no longer matters.`, fx_s: { flag: 'aldane_respects' }, fx_f: { flag: 'aldane_cold' } },
+        intimidate: { skill: 'intimidate', diff: 0.1, to: 'g1_hall', s: `{partner.name} shifts {partner.their} weight, and so does everyone else.`, p: `Aldane stays where he is. Barely.`, f: `Aldane has seen worse than you, and says so.`, fx_s: { flag: 'aldane_wary' }, fx_f: { flag: 'aldane_cold' } },
+        inspect: { skill: 'inspect', diff: 0.12, to: 'g1_hall', s: `You count nine lamps, six men, one captain who is more afraid than he looks.`, p: `You count the lamps and little else.`, f: `The snow makes it impossible to see anything.`, fx_s: { flag: 'knows_wards' } },
+      },
+    },
+
+    {
+      id: 'g1_hall', ch: 1, bg: 'manor', mus: 'tavern', title: 'The Great Hall',
+      text: `The great hall of Gallowmere is warm in the way of rooms that have been warm for six hundred years: smoke-dark beams, a hearth you could stable a horse in, the smell of onions and old wax. Five people turn to look at you, and it is remarkable how many of them find something else to look at the moment they see {partner.name}.
+
+Marrick the steward, dry and neat, with a ring of keys at his belt, takes your coats himself. Doctor Brandt, small and sharp, grey-gloved, shakes your hand and holds it a beat too long, taking your pulse without asking. By the door, her grey greatcoat hangs on a peg, black horn buttons with pewter rings. A lean young man in a hunting coat, Perrin, the Lady's nephew, lifts a glass to you without getting up. Wenna the cook leans out of the kitchen door with a ladle and an open face.
+
+And on the stairs, one hand on the banister and one on a cane: the Lady Ysolde. Seventy, slight as a bird, with eyes that have never been surprised.
+
+'You came,' she says. 'Good. And you brought {partner.them}. *Better.*'`,
+      a: { label: `Let Marrick take your coats, and ask what a steward fears most in winter.`, skill: 'persuade', diff: 0.1, to: 'g1_lady',
+        s: `Marrick's dry mouth twitches. 'Empty larders,' he says. 'Arithmetic that does not come out.' He glances up the stairs. 'Tomorrow, perhaps, I shall be able to say more.'`, p: `'Wood and flour,' says Marrick. 'In that order.' He is thinking of something else.`, f: `'Cold feet,' says Marrick, and turns away with your coats.`,
+        fx_s: { flag: 'marrick_trusts' } },
+      b: { label: `Take the Doctor's hand, and her measure.`, skill: 'inspect', diff: 0.1, to: 'g1_lady',
+        s: `Quick eyes, careful hands, a physician's economy in everything. She is polite, and a little too interested in what you eat and how you sleep. She also wears a surgery key on a blue ribbon, and the buttons on her greatcoat match, all six of them.`,
+        p: `Brisk, precise, a little too interested in your health. You cannot tell why that bothers you.`, f: `She is charming and tells you nothing. You came away with the sense of having been checked for flaws.` },
+      c: { label: `Drift to the kitchen door. The cook looks like she tells the truth.`, skill: 'persuade', diff: 0.08, to: 'g1_lady',
+        s: `Wenna presses a hot pasty into each of your hands before you have said a word. 'Two days of snow and no one's happy,' she says, 'but I'll feed anyone who's civil.' She looks {partner.name} up and down. 'Twice, in your case.'`,
+        p: `Wenna talks about the weather and the state of her oven, which is a start.`, f: `'Mind the flour,' says Wenna, brisk and busy.`, fx_s: { flag: 'wenna_friend', bond: 1 } },
+    },
+
+    {
+      id: 'g1_lady', ch: 1, bg: 'manor', mus: 'tension', title: 'The Lady Speaks',
+      text: `The Lady Ysolde receives you in her sitting-room, a small, hot, over-furnished place that smells of camphor. 'Sit,' she tells you. 'Not you,' she tells {partner.name}. 'You would break the chair. Stand by the fire. It needs the company.'
+
+She folds her hands on her cane. 'I am old and my heart is bad and I am not stupid. The winter stores are wrong. Marrick found it, and he will lay the books before me at dawn, and I would like him alive to do it. Someone in this house wants me quiet, and the nearest door to quiet is the tincture I take at night. I have stopped taking it. I have not said why. Not to anyone.'
+
+'I cannot tell you who,' she says. 'I can tell you the road is shut, the wards are old, and I have nine days.'`,
+      a: { label: `Swear to keep Marrick alive tonight.`, to: 'g1_dinner',
+        s: `The Lady's eyes soften by a fraction of a degree. 'Good. Then take this.' She presses a fur-lined cloak into your arms. 'It was my husband's. It will keep the winter out.'`, fx: { bond: 1, flag: 'sworn_guard', item: 'furs' } },
+      b: { label: `Ask her what exactly is in the tincture, and who handles it.`, skill: 'inspect', diff: 0.1, to: 'g1_dinner',
+        s: `'Foxglove,' she says. 'Brandt makes it, and seals every bottle of mine in green wax, the house colour. Her own surgery stock is sealed in blue. Wenna carries the bottle, Marrick holds the cabinet key. In nine years nobody has ever misused it. Nobody has ever needed to.'`,
+        p: `'Foxglove,' she says. 'Made by Brandt. Carried by Wenna. That is all there is to it.'`, f: `'A heart tincture,' she says. 'You are tiring me.'`, fx_s: { flag: 'knows_wax' } },
+      c: { label: `Tell her plainly that a name would help.`, skill: 'persuade', diff: 0.22, to: 'g1_dinner',
+        s: `The Lady looks at you for a long time. 'If I had a name,' she says, 'I would not have needed a stranger. Watch their hands. People lie with faces. They are worse with hands.'`, p: `'I have suspicions, not names,' she says. 'And I will not hang anyone on suspicion.'`, f: `'No,' says the Lady. That is the whole of the answer.`, fx_s: { bond: 1 } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.16, to: 'g1_dinner', s: `The Lady listens, and relaxes by the width of a sigh.`, p: `The Lady listens, noncommittal.`, f: `The Lady listens without hearing.`, fx_s: { bond: 1 } },
+        inspect: { skill: 'inspect', diff: 0.14, to: 'g1_dinner', s: `Her hands shake, her eyes do not. She is more afraid of the people she loves than the ones she does not.`, p: `She is very tired, and very frightened.`, f: `She is a very good liar, you decide, or an honest one.` },
+      },
+    },
+
+    {
+      id: 'g1_dinner', ch: 1, bg: 'manor', mus: 'tavern', title: 'A Quiet Dinner',
+      text: `Dinner at Gallowmere is served at a table built for twenty and set for six. The soup is excellent. The conversation is not.
+
+Perrin has been drinking since the hall, and Marrick has been counting every glass. 'You might,' Perrin says to the steward, quite pleasantly, 'try not to look like a bailiff.' 'I shall look like what I am,' says Marrick, 'at dawn, when I lay the winter books before the Lady. Then we shall all know the arithmetic.' Nobody speaks. Doctor Brandt reaches across and tops up the Lady's cup, murmuring about her heart. The Lady puts her hand over the rim without looking. Captain Aldane eats like a man defusing something.
+
+{partner.name} has not touched the soup. {partner.They} {partner.is} watching the room.`,
+      a: { label: `Watch hands, not faces. The Lady's advice.`, skill: 'inspect', diff: 0.12, to: 'g1_night',
+        s: `Perrin's hands shake with drink and worse. Aldane's are steady and clenched. The Doctor's are very still, and very clean, and when Marrick says the word *arithmetic* the left one tightens on the jug.`, p: `Perrin's hands shake. Aldane's clench. Someone else's goes tight, but you look away a moment too soon.`, f: `Hands, hands. A wine glass. A spoon. Nothing.`, fx_s: { flag: 'saw_brandt_flinch' } },
+      b: [
+        { when: 'class:bard|class:rogue', label: `Draw Perrin out. A drunk young man is a library with the doors open.`, skill: 'persuade', diff: 0.1, to: 'g1_night',
+          s: `Three stories and a toast later, Perrin is telling you about the money he owes, the people he owes it to, and how Marrick said no to the next loan. 'Not that I would ever,' he adds, laughing too loudly. 'Not *ever.*'`, p: `Perrin tells you he is in debt, and that Marrick has been strict. The rest is wine.`, f: `Perrin tells a joke you have heard before, and slides, laughing, under the table.`, fx_s: { flag: 'perrin_debt' } },
+        { label: `Strike up conversation with the Captain, who is too quiet.`, skill: 'persuade', diff: 0.16, to: 'g1_night',
+          s: `Aldane thaws by one degree. 'Marrick doesn't like me,' he says. 'He wants my wages cut. I don't like him. I would still not put a knife in a man at dinner.' It is the longest thing he has said.`, p: `Aldane grunts about wages and about the steward's cleverness.`, f: `Aldane eats in silence, and stays silent after.`, fx_s: { flag: 'aldane_wage' } },
+      ],
+      c: { label: `Stay close to Marrick. You have given your word, or you mean to.`, skill: 'protect', diff: 0.1, to: 'g1_night',
+        s: `You sit next to him, and {partner.name} takes the chair behind. Marrick glances from one of you to the other, and for the first time all evening his dry face relaxes. 'You are very reassuring,' he says to {partner.name}. 'It must be exhausting.'`, p: `Marrick tolerates your presence, politely, and flinches once when a door slams.`, f: `Marrick moves seats twice to get away from your hovering.`, fx_s: { bond: 1, flag: 'marrick_trusts' } },
+      free: {
+        trick: { skill: 'trick', diff: 0.16, to: 'g1_night', s: `You knock a glass; every eye goes to the spill, and yours go to every face.`, p: `A fine distraction, a poor harvest.`, f: `You knock the glass over and look like a fool.`, fx_s: { flag: 'saw_brandt_flinch' } },
+        intimidate: { skill: 'intimidate', diff: 0.18, to: 'g1_night', s: `You stare around the table until someone looks away. Several people do.`, p: `Most of the table finds its soup interesting.`, f: `Nobody is impressed.` },
+        inspect: { skill: 'inspect', diff: 0.12, to: 'g1_night', s: `Hands, faces, who looks at whom. You collect a great deal, none of it proof.`, p: `You collect a few looks, no more.`, f: `The soup is very hot, and it distracts you.` },
+      },
+    },
+
+    {
+      id: 'g1_night', ch: 1, bg: 'manor', mus: 'tension', title: 'The Long Night',
+      text: `By ten the keep has gone to bed, or pretends to. The wind has found the shutters. The Lady's door has a bolt on the inside, and you heard it slide home. Marrick's counting-house, at the end of a long cold gallery, still has a line of lamplight under its door.
+
+You promised to keep watch. The question is where.`,
+      a: { label: `Sit in the gallery outside the counting-house, where the steward works.`, to: 'g1_wolves',
+        s: `Marrick's lamp burns until almost midnight. At ten, Wenna passes with a tray, a nightcap for the steward, steaming. 'He won't sleep otherwise,' she says. At eleven, you hear him humming. At midnight, the wards go out.`, fx: { flag: 'watch_marrick' } },
+      b: { label: `Walk the curtain wall with Captain Aldane's sentries.`, to: 'g1_wolves',
+        s: `The wall is cold enough to hurt. The ward-lamps hum below you, nine green stars. The sentries tell you, unprompted, that the Captain has been jumpy all week. At midnight, the first lamp gutters, then the second.`, fx: { flag: 'watch_wall' } },
+      c: { label: `Rest with {partner.name} in the hall, by the last of the fire. You will hear anything that matters.`, to: 'g1_wolves',
+        s: `You sit with your back against {partner.name}'s side and the fire on your face, and talk about nothing for an hour, and it is the first time the keep has felt like anything but a trap. At midnight, every lamp in the courtyard goes dark at once.`, fx: { bond: 1, hp: 3, flag: 'rested_together' } },
+    },
+
+    {
+      id: 'g1_wolves', ch: 1, bg: 'blizzard', mus: 'combat', title: 'Teeth in the Dark', sfx: 'roar',
+      text: `The ward-lamps die one by one, as if a hand were running along the wall pinching out wicks. The humming stops. In the silence there is only the blizzard and, much closer than it ought to be, the scrape of claws on the courtyard stones.
+
+They come in through the broken postern: grey, lean, silent, and not afraid. The pack that has followed you all day has been waiting for exactly this. Across the courtyard, doors bang open and half the keep stumbles out into the snow in nightclothes. {partner.name} is already moving.`,
+      combat: {
+        enemies: [{ type: 'wolf' }, { type: 'wolf' }, { type: 'wolf' }],
+        tactic: [
+          { when: 'class:ranger', label: `Put an arrow through the lead wolf before it reaches the steps.`, skill: 'ranged', diff: 0.08, one: true, dmg: [10, 16], stun: true, sfx: 'arrow', s: `The lead wolf drops mid-stride, and the pack falters.`, p: `The arrow grazes it; it yelps and swerves.`, f: `The arrow skims off the ice.` },
+          { label: `{partner.name} drags the broken postern across the gap and sits against it.`, skill: 'force', diff: 0.05, one: true, dmg: [10, 16], stun: true, sfx: 'crit', s: `A door that took four men to hang goes across the gap like a bedsheet. {partner.name} sits against it. Two wolves hit it, bounce, and discover a sudden interest in the far side of the mountain.`, p: `{partner.name} gets the door most of the way across, and takes a bite on the arm for the privilege.`, f: `The hinge gives. The door falls. {partner.name} falls with it, swearing.` },
+        ],
+        win: 'g1_aftermath', lose: 'g1_wolves_lost', loseCond: 'bruised',
+        winText: `The last wolf slinks away into the white. The courtyard is full of breath and ragged cursing. Aldane's sentries are bleeding, but alive. {partner.name} stands in the gap with a wolf's jaw hanging from {partner.their} sleeve, and no one, you notice, says a word.`,
+        loseText: `A weight hits your back. The stars go out, and the last thing you hear is {partner.name}'s voice, very loud, and very far away.`,
+      },
+    },
+
+    {
+      id: 'g1_wolves_lost', ch: 1, bg: 'manor', mus: 'sad', title: 'Dragged Inside', rest: true,
+      text: `You wake by the hearth in the great hall with your boots off and your ribs bound. The fire is high. Somebody has put a cup of something hot in your hands. Across the room, {partner.name} sits against the wall with a mauled sleeve and the expression of someone who would very much like to be asked how long ago it was.
+
+'Hours,' says Wenna, from the kitchen door. '{partner.They} dragged you in by the collar and held the door till the Captain's men drove them off.' She pauses. 'Don't tell {partner.them} I said so.' {partner.name} does not look up. {partner.They} {partner.is} listening anyway.`,
+      a: { label: `Thank {partner.name}. Properly, this time.`, to: 'g1_aftermath', s: `{partner.They} wave{partner.s} it off, and then, when you do not stop, put{partner.s} a hand on your shoulder, briefly, with great care.`, fx: { bond: 2 } },
+      b: { label: `Ask Wenna what happened to the ward-lamps.`, to: 'g1_aftermath', s: `'Doused,' she says. 'Every one. Water, not wind. The wicks were wet. Don't ask me who.'`, fx: { flag: 'lamps_doused' } },
+      c: { label: `Stand up, wince, and go find out what you missed.`, to: 'g1_aftermath', s: `You do not do it gracefully. But you do it.` },
+    },
+
+    {
+      id: 'g1_aftermath', ch: 1, bg: 'blizzard', mus: 'tension', title: 'Roll Call',
+      text: `Dawn comes up grey and violent over the tarn. The courtyard is littered with trampled snow, broken lamps and a single dead wolf. Captain Aldane walks the line of the household with a lantern, counting. Perrin, wrapped in a blanket and shaking. Doctor Brandt, hair undone, with a bag at her feet and blood on her gloves from tending a sentry. Wenna with a poker. The Lady at an upper window, grey-faced.
+
+'Nine lamps,' Aldane says, very quietly. 'Every one doused by hand. Someone in this keep wanted the wolves in.' His eyes go round the courtyard and stop. 'Where,' he says, 'is the steward?'
+
+Before anyone can answer, a scream comes from inside the keep: thin, high, and terribly short.`,
+      a: { label: `Run for the scream.`, to: 'g2_scream', s: `You and {partner.name} hit the doors at the same moment, and for once {partner.they} {partner.is} slower.`, fx: { flag: 'ran_first' } },
+      b: { label: `Look at the nearest ward-lamp first. Water, or wind?`, skill: 'inspect', diff: 0.1, to: 'g2_scream',
+        s: `The wick is wet to the root, and there is a faint rime of frost on the glass where something cold was poured in. You put it in your pocket. You hear the second scream as you start to run.`, p: `The wick is wet. That is all you take with you.`, f: `A lamp is a lamp. You run.`, fx_s: { flag: 'lamp_wet' } },
+      c: { label: `Put {partner.name} between the Lady's window and the courtyard, and then run.`, to: 'g2_scream', s: `{partner.name} plants {partner.themself} in the doorway beneath the Lady's window and nods you on. 'Go,' {partner.they} say{partner.s}. 'I have the stairs.'`, fx: { bond: 1 } },
+    },
+  ], 'gallowmere');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/story/gallowmere/g2.js */
+/* The Winter Guests of Gallowmere, chapter 2: The Cold Larder.
+   Personalisation starts here: traits, backgrounds and physique colour the options; the partner's presence changes how people talk. */
+(function (g) {
+  'use strict';
+  // after each interview: back to the hub, unless all three have been held
+  const AFTER_Q = [['did:g2_q_perrin&did:g2_q_staff&did:g2_q_brandt', 'g2_night'], ['', 'g2_hub']];
+
+  g.RPG.addScenes([
+    {
+      id: 'g2_scream', ch: 2, start: true, bg: 'dungeon', mus: 'tension', title: 'The Frozen Door', sfx: 'door',
+      text: `The scream came from the north passage, past the surgery, where the keep's cold larder cuts into the rock. Hesper, the scullery girl, is on her knees on the flagstones with both hands over her mouth. Through the little iron grate at the foot of the larder door, in the blue dark, you can see a hand lying palm-up, with frost on its fingers.
+
+The door is shut. Not locked: *shut*, as if it had grown into the frame. Its iron bar sits in the brackets, and white ice has crept out of the jamb like candle-wax. Behind you, boots on stone: Aldane, Doctor Brandt, Perrin, and Wenna, breathless, all stopping at once at the sight.
+
+'Open it,' says Aldane, and, because nobody moves, he looks at {partner.name}.`,
+      a: { label: `Let {partner.name} take the door.`, skill: 'force', diff: 0.1, to: 'g2_body',
+        s: `{partner.name} gets two fingers behind the bar and *pulls*. The ice shrieks, the frame groans, and the door comes away in a shower of white. Nobody says anything. Nobody has to.`,
+        p: `It takes everything {partner.they} {partner.has}. The door tears open, frame cracked, bar ruined, and {partner.name} is breathing hard.`, f: `The ice wins the first time, and the second. On the third, something in the frame gives with a crack like a gunshot, and the door falls inward.`,
+        fx_s: { flag: 'partner_forced_door' }, fx_p: { flag: 'partner_forced_door' }, fx_f: { flag: 'partner_forced_door', php: -2 } },
+      b: { label: `Stop. Look at the jamb before anyone touches it.`, skill: 'inspect', diff: 0.12, mods: [['class:rogue', 0.05], ['class:ranger', 0.03]], to: 'g2_body',
+        s: `Ice, laid thick *into* the jamb from the inner edge outward, in the long scalloped pattern water makes when it is poured slowly from a spout. The door was not barred by a strong arm. It was barred by patience and something with a spout. A moment later {partner.name} opens it anyway, and the splintering frame is the only sound.`,
+        p: `The ice in the jamb looks wrong, though you cannot say why. Then {partner.name} breaks it.`, f: `Ice is ice. {partner.name} opens the door while you are still squinting.`,
+        fx_s: { clue: 'ice', flag: 'partner_forced_door' }, fx_p: { flag: 'partner_forced_door' }, fx_f: { flag: 'partner_forced_door' } },
+      c: [
+        { when: 'class:mage', label: `Warm the jamb with a spell until the ice lets go.`, skill: 'magic', diff: 0.16, to: 'g2_body',
+          s: `Steam pours from the crack and the ice runs in sheets. The door sighs open on its own, bar unbent, frame whole. Beneath your spell you notice the shape the ice took when it formed: poured, not frozen by chance.`,
+          p: `The ice yields, slowly. The door opens, with one hinge ruined.`, f: `Your spell fizzles against ice that wants to stay. {partner.name} has to finish the job.`,
+          fx_s: { clue: 'ice', flag: 'door_gentle' }, fx_p: { flag: 'door_gentle' }, fx_f: { flag: 'partner_forced_door' } },
+        { when: 'class:rogue|class:ranger', label: `Chip the ice from the bolt-seat with a knife and work the bar loose.`, skill: 'trick', diff: 0.18, to: 'g2_body',
+          s: `Twenty minutes of careful work in a cold passage, with Aldane breathing down your neck. The bar comes free, the door opens unbent, and you saw how thickly the ice was laid on the inside of the jamb: poured, not frozen by chance.`,
+          p: `The bar comes loose, and the door opens, scarred but whole.`, f: `The knife snaps. {partner.name} loses patience, politely.`,
+          fx_s: { clue: 'ice', flag: 'door_gentle' }, fx_p: { flag: 'door_gentle' }, fx_f: { flag: 'partner_forced_door' } },
+        { label: `Send Hesper for a kettle of hot water. Patience beats a crowbar.`, to: 'g2_body',
+          s: `Hesper runs. The kettle comes, steaming. A slow, careful pour along the jamb and the door gives up its grip, whole and unbent, to the sound of Aldane clearing his throat in a way that says he would have preferred violence.`, fx: { flag: 'door_gentle' } },
+      ],
+      free: {
+        attack: { skill: 'force', diff: 0.14, to: 'g2_body', s: `You heave. The door heaves back, and then gives.`, p: `The door comes open, a little at a time.`, f: `You put your shoulder out. {partner.name} finishes it.`, fx_s: { flag: 'partner_forced_door' }, fx_p: { flag: 'partner_forced_door' }, fx_f: { flag: 'partner_forced_door', hp: -2 } },
+        inspect: { skill: 'inspect', diff: 0.12, to: 'g2_body', s: `You find the pour-marks in the ice. Then the door opens.`, p: `Something about the ice is wrong. Then the door opens.`, f: `Ice. White. Cold. Open.`, fx_s: { clue: 'ice', flag: 'partner_forced_door' }, fx_p: { flag: 'partner_forced_door' }, fx_f: { flag: 'partner_forced_door' } },
+        magic: { skill: 'magic', diff: 0.16, to: 'g2_body', s: `Heat, and the ice runs. The door opens unbent.`, p: `The ice softens. The door opens.`, f: `The ice does not care.`, fx_s: { flag: 'door_gentle', clue: 'ice' }, fx_p: { flag: 'door_gentle' }, fx_f: { flag: 'partner_forced_door' } },
+      },
+    },
+
+    {
+      id: 'g2_body', ch: 2, bg: 'dungeon', mus: 'sad', title: 'What the Cold Kept',
+      text: `The larder is a long vault of shelves and hanging game, glazed with rime. Marrick sits against the far wall as if he had stopped there to rest: in his shirtsleeves, his good coat folded neatly on a shelf beside him, his lips the colour of a slate. His right hand is clenched into a fist on his knee. His eyes are open.
+
+{if:flag:partner_forced_door}Behind you {partner.name} stands very still in the ruined doorway, and you can feel the whole passage looking at {partner.them}, and then at the door.{else}Behind you, nobody speaks. The passage is very quiet.{/if} Aldane is the first to find his voice. 'Nobody touches anything,' he says. Nobody moves. You are the only ones he has said it to.`,
+      a: [
+        { when: 'class:cleric|class:mage', label: `Kneel and examine the body. The dead have manners, if you ask them properly.`, skill: 'heal', diff: 0.08, to: 'g2_counting',
+          s: `Blue lips, pinprick-then-wide pupils, a faint bitter-sweet breath on cold lips. Not violence. A slow poison, taken in a draught. Foxglove, you are nearly certain, in a dose that was not meant to heal.`, p: `He died of something taken, not something done. You cannot be sure what.`, f: `There is a sweetness on his breath. You cannot name it.`, fx_s: { clue: 'foxglove' } },
+        { label: `Kneel and examine the body. Lips, eyes, breath.`, skill: 'inspect', diff: 0.14, to: 'g2_counting',
+          s: `Blue lips, wide pupils, a faint bitter-sweet breath on cold lips. No wounds. No bruises. A poison, then, and you have smelled that sweetness before: the Lady's tincture. Foxglove, taken in a dose that was not meant to heal.`, p: `There is no wound on him. Something sweet lingers on his breath. You cannot place it.`, f: `He is cold, and dead, and silent about the cause.`, fx_s: { clue: 'foxglove' } },
+      ],
+      b: { label: `Pry open the dead man's fist, one finger at a time.`, skill: 'trick', diff: 0.1, to: 'g2_counting',
+        s: `Something small and hard, clamped so tight it has left a print in his palm: a dark horn button with a pewter ring. Torn from a coat, and by someone who did not notice. You tuck it into your pocket, where it feels heavier than it should.`, p: `The fingers give at last. A button, dark horn, with a metal ring; you almost drop it in the cold.`, f: `The cold has set him like iron. You cannot open the hand without breaking it, and you will not.`,
+        fx_s: { item: 'button', clue: 'button' }, fx_p: { item: 'button', clue: 'button' } },
+      c: { label: `Study the larder itself: the floor, the walls, and where the passage leads.`, skill: 'inspect', diff: 0.12, to: 'g2_counting',
+        s: `Marrick walked here, or was dragged on his own coat: two long scuffs in the rime, from the doorway to the wall. A damp ring on the flags beside the door, long since frozen, the size of a kettle's base. And the passage behind you runs from the surgery door to here, and nowhere else.`, p: `Scuff marks on the floor, a frozen puddle by the door. It tells you something, though not enough.`, f: `The cold has erased everything but the dead.`,
+        fx_s: { flag: 'surgery_passage', clue: 'ice' } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.12, to: 'g2_counting', s: `You find the scuff marks, the damp ring by the door, the passage that ends here.`, p: `A frozen puddle. A scuffed floor.`, f: `The cold has erased everything but the dead.`, fx_s: { flag: 'surgery_passage', clue: 'ice' } },
+        heal: { skill: 'heal', diff: 0.08, to: 'g2_counting', s: `Blue lips, wide pupils, a bitter-sweet breath. Foxglove.`, p: `A poison, you think.`, f: `You cannot tell what killed him.`, fx_s: { clue: 'foxglove' } },
+      },
+    },
+
+    {
+      id: 'g2_counting', ch: 2, bg: 'manor', mus: 'tension', title: "Marrick's Counting-House",
+      text: `The steward's counting-house is a narrow, tidy room that smells of ink and tallow. Columns of figures in a precise hand. A shelf of ledgers. An empty cup, rimmed with milk-skin, on the corner of the desk. The bolt on the door is drawn back, and the lamp is cold.
+
+You have, Aldane has told you in a voice like grinding stone, one hour before he seals the room. If Marrick had a secret, it will be in this room, and well hidden.`,
+      a: { label: `Search the desk methodically: drawers, undersides, the backs of the shelves.`, skill: 'inspect', diff: 0.16, mods: [['trait:curious', 0.06], ['trait:patient', 0.06], ['bg:scholar', 0.05]], to: 'g2_hall',
+        s: `The bottom drawer is shallower than the top. A false base, and under it a small, battered ledger that does not match the rest. Page after page of the winter stores, *sold*, all autumn, to the Salt Guild factor, on receipts signed *for the Lady*, in a hand that is not hers, and not Marrick's. The last line: *Tell her before the thaw.*`,
+        p: `You find the false drawer, but the ledger inside has been half-torn. What is left shows stores sold, and no more.`, f: `Drawers, shelves, dust. If there is a secret here, it is better hidden than you are searching.`,
+        fx_s: { item: 'ledger', clue: 'ledger' }, fx_p: { clue: 'ledger' } },
+      b: { label: `Look at the empty cup on the desk.`, skill: 'inspect', diff: 0.1, to: 'g2_hall',
+        s: `Milk, honey, brandy, and under them a bitter sweetness that clings to the china. Foxglove, in the cup, after the cup was poured. Whoever did it stood in this room, or sent the poison here.`, p: `The cup smells of honey and something else. The something else lingers in your nose.`, f: `A cup. A milk-skin. That is all.`,
+        fx_s: { clue: 'foxglove' }, fx_p: { clue: 'foxglove' } },
+      c: { label: `Let {partner.name} lift the desk. Marrick had a lock for everything.`, skill: 'force', diff: 0.06, to: 'g2_hall',
+        s: `{partner.name} takes the desk in both hands and sets it aside as if moving a chair. Under it, the floor boards are loose. Under *them*, a small, battered ledger: the winter stores, sold all autumn to the Salt Guild factor, on receipts signed *for the Lady* in a hand that is not hers. The last line: *Tell her before the thaw.* Aldane will be furious about the desk.`,
+        p: `The desk goes over with a crash that will be heard in every room of the keep. Under it, something half-wrapped in oilcloth: part of a ledger, most of it torn.`, f: `The desk splinters. The floor beneath is solid. Aldane, in the doorway, says nothing in a very loud voice.`,
+        fx_s: { item: 'ledger', clue: 'ledger', flag: 'smashed_desk' }, fx_p: { clue: 'ledger', flag: 'smashed_desk' }, fx_f: { flag: 'smashed_desk' } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.14, to: 'g2_hall', s: `You find the false-bottomed drawer and the ledger under it.`, p: `A hidden compartment, half-emptied.`, f: `Dust, ink and cold.`, fx_s: { item: 'ledger', clue: 'ledger' }, fx_p: { clue: 'ledger' } },
+        trick: { skill: 'trick', diff: 0.18, to: 'g2_hall', s: `You work the old trick of tapping for hollow wood. The false base rings, and gives up its ledger.`, p: `A hollow sound, a half-torn page.`, f: `Solid wood.`, fx_s: { item: 'ledger', clue: 'ledger' }, fx_p: { clue: 'ledger' } },
+      },
+    },
+
+    {
+      id: 'g2_hall', ch: 2, bg: 'manor', mus: 'tension', title: 'The Household Gathers',
+      text: `By noon the whole household has been brought to the great hall, and nobody has been offered anything to eat. Aldane stands before the fire with his hands behind his back. 'Marrick is dead,' he says. 'The larder door was sealed so hard it took one person in this keep to open it. Whoever sealed it, or *knew* it was sealed, knew exactly where the body would be found.'
+
+He does not look at {partner.name}. It is the loudest thing he has ever done. 'I am not accusing anyone,' he says. Perrin, very quickly, says: 'Of course not. But who else could have *carried* him?' Wenna crosses herself. The Lady, from her chair, says nothing at all.
+
+{partner.name} stays absolutely still, and in the silence you can hear the fire.`,
+      a: [
+        { when: 'flag:clue_ice', label: `Lay out what the ice shows: nobody barred that door by strength.`, skill: 'persuade', diff: 0.08, to: 'g2_hub',
+          s: `You describe the long pour-marks, the damp ring, the scalloped glaze. Aldane listens, scowling harder, and the scowl is slowly replaced by something worse: doubt. 'A kettle,' he says. 'You are telling me a *kettle*.' Perrin laughs, thinly, and stops.`, p: `Aldane listens, unconvinced, but the others are listening too, and some of them look at the door instead of at {partner.name}.`, f: `'Pretty,' says Aldane, 'and no proof.'`,
+          fx_s: { flag: 'partner_defended', bond: 1 }, fx_p: { flag: 'partner_defended' }, fx_f: { flag: 'partner_suspected' } },
+        { when: 'trait:honorable|trait:brave|mot:justice|mot:protect', label: `Stand up and answer for {partner.name}: whoever did this, it was not them.`, skill: 'persuade', diff: 0.2, to: 'g2_hub',
+          s: `You say it plainly, with your whole chest, and it lands. Aldane's jaw works. 'A strong word,' he says. 'I will hold you to it.'`, p: `The room hears you, and does not agree.`, f: `Your voice cracks across a silence that does not care.`,
+          fx_s: { flag: 'partner_defended', bond: 2 }, fx_p: { flag: 'partner_suspected', bond: 1 }, fx_f: { flag: 'partner_suspected' } },
+        { label: `Argue that whoever found a body is the least likely to have made it.`, skill: 'persuade', diff: 0.24, to: 'g2_hub',
+          s: `A good argument, well made. Aldane does not agree with it, but he cannot refute it, and that is enough for now.`, p: `A good argument. A cold room.`, f: `'Very neat,' says Perrin. 'Very convenient.'`,
+          fx_s: { flag: 'partner_defended' }, fx_f: { flag: 'partner_suspected' } },
+      ],
+      b: { label: `Let {partner.name} answer for {partner.themself}. Say nothing.`, skill: 'intimidate', diff: 0.1, to: 'g2_hub',
+        s: `{partner.name} turns {partner.their} head by exactly the width of a thought and looks at Aldane. The Captain was a soldier for thirty years, and he does not step back. He does not speak either. After a very long time, he looks at the fire instead, and the room lets out its breath. 'No accusations,' he mutters. 'For now.'`,
+        p: `{partner.name} says one calm sentence. It is the right one. Aldane does not argue, and does not forgive.`, f: `{partner.name} opens {partner.their} mouth, and Perrin flinches so hard he knocks over a chair. Everyone looks at the chair, then at {partner.name}. It does not help.`,
+        fx_s: { flag: 'aldane_wary', bond: 1 }, fx_p: { flag: 'partner_suspected' }, fx_f: { flag: 'partner_suspected' } },
+      c: { label: `Turn to the Lady. It is her keep, and her word.`, skill: 'persuade', diff: 0.1, to: 'g2_hub',
+        s: `The Lady lifts her cane and sets its tip on the flagstone, once. 'Captain,' she says, 'the person who traversed a blizzard at my invitation will be afforded the courtesy of my house. You will find me another suspect or another word for it. These two will look into Marrick's death, with my authority, until the road reopens.' Nobody argues with a cane that has the whole keep behind it.`,
+        p: `'Enough,' says the Lady. 'They will look. And they will be left alone while they do it.' It is something.`, f: `'Captain,' says the Lady, tiredly, 'do as you think best.' It is not the answer you hoped for.`,
+        fx_s: { flag: 'lady_backing', bond: 1 }, fx_f: { flag: 'partner_suspected' } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.18, to: 'g2_hub', s: `Your words land, and the hall exhales.`, p: `Your words land halfway.`, f: `Your words land on stone.`, fx_s: { flag: 'partner_defended' }, fx_f: { flag: 'partner_suspected' } },
+        intimidate: { skill: 'intimidate', diff: 0.14, to: 'g2_hub', s: `{partner.name} unfolds a little, and so does the argument.`, p: `The room goes quiet, and stays suspicious.`, f: `It is not a good moment to look threatening.`, fx_s: { flag: 'aldane_wary' }, fx_f: { flag: 'partner_suspected' } },
+        protect: { skill: 'protect', diff: 0.16, to: 'g2_hub', s: `You step in front of {partner.name}. It does not make you taller, but it makes you matter.`, p: `You stand your ground. The room notes it.`, f: `Nobody takes you seriously.`, fx_s: { flag: 'partner_defended', bond: 2 }, fx_f: { flag: 'partner_suspected' } },
+      },
+    },
+
+    {
+      id: 'g2_hub', ch: 2, bg: 'manor', mus: 'tension', title: 'Questions',
+      text: `Aldane gives you until dusk. The Lady gives you the run of the keep. Between them, the household has retreated to its corners like a tide going out: Perrin to the library with a bottle, Wenna to her kitchen, Doctor Brandt to the surgery. The snow is still coming down, thick as a curtain, and the road is shut for days yet.
+
+{if:clues>=3}You are beginning to see the outline of something, though it will not hold together yet.{else}You have a corpse, a button, a closed door and nine days. It is not nothing, but it is close.{/if}
+
+Who first?`,
+      a: [
+        { when: 'did:g2_q_perrin', label: `Go over what you have with {partner.name}, quietly, in the corner by the fire.`, to: 'g2_hub',
+          s: `{partner.name} lays it out in six blunt words. You find yourself agreeing. The fire pops. The snow goes on falling.` },
+        { label: `Find Perrin in the library. He is the one who was shouting at Marrick.`, to: 'g2_q_perrin' },
+      ],
+      b: [
+        { when: 'did:g2_q_staff', label: `Sit by the hearth and think. Something is out of place and you cannot tell what.`, to: 'g2_hub',
+          s: `The hearth warms your hands, and the same sentence keeps returning to you: *someone in my house.* Not *someone in my keep.* Someone close.` },
+        { label: `Visit the kitchen. Cooks hear everything.`, to: 'g2_q_staff' },
+      ],
+      c: [
+        { when: 'did:g2_q_brandt', label: `Stay out of the doctor's way for now, and take a turn through the gallery.`, to: 'g2_hub',
+          s: `The gallery is a long, cold avenue of portraits, every Gallowmere for six hundred years, all looking down their noses. None of them has anything useful to say.` },
+        { label: `Call on Doctor Brandt. A physician's opinion is evidence, of a sort.`, to: 'g2_q_brandt' },
+      ],
+    },
+
+    {
+      id: 'g2_q_perrin', ch: 2, bg: 'manor', mus: 'tension', title: 'The Heir',
+      text: `Perrin Gallowmere is sprawled in a window seat with a bottle at his elbow and a hunting coat thrown over his knees. He is twenty-seven, handsome in a ruined way, and visibly working out whether to be charming or frightened. When {partner.name} comes in behind you, he picks frightened. He is almost relieved to.
+
+'It was a stupid argument,' he says, before you have asked. 'About money. Marrick said no. He always said no.'`,
+      a: [
+        { when: 'trait:kind|trait:charming|trait:cheerful', label: `Sit beside him. Let him talk, and do not hurry him.`, skill: 'persuade', diff: 0.08, to: AFTER_Q,
+          s: `It comes out in a rush: the cards, the factor from the Salt Guild who will not wait, the loan Marrick refused on the stairs. 'I was in the stables at midnight,' he finishes, miserable. 'Asleep in the hay. Ask the groom. I didn't touch him. I couldn't.' He is, you think, telling the truth. {if:flag:perrin_debt}You had it from him last night, half in jest. It is no joke now.{/if}`,
+          p: `He tells you he is in debt and that Marrick would not help. The rest is bottle.`, f: `'Why are you being kind to me?' he says suspiciously, and closes up.`,
+          fx_s: { flag: 'perrin_alibi', bond: 1 }, fx_p: { flag: 'perrin_debt' } },
+        { label: `Pull up a chair and ask him, plainly, where he was at midnight.`, skill: 'persuade', diff: 0.16, to: AFTER_Q,
+          s: `'In the stables,' he says, pale. 'Drunk. The groom put a blanket over me.' It is a bad alibi, and probably a true one.`, p: `'Out. Somewhere. I don't remember.' He looks worse than he sounds.`, f: `'I will not be interrogated,' he says, 'in my own house, by a pair of hired boots,' and the interview is over.`,
+          fx_s: { flag: 'perrin_alibi' }, fx_p: { flag: 'perrin_debt' } },
+      ],
+      b: { label: `Let {partner.name} sit down opposite him, and say nothing.`, skill: 'intimidate', diff: 0.06, to: AFTER_Q,
+        s: `The silence lasts nine seconds. 'Fine,' Perrin says, in a voice an octave too high. 'Fine! I was drunk, I was running, I had a horse saddled in the stable at midnight and then I saw a lantern, a lantern, in the north passage, someone going toward the surgery, I didn't see who, and I was *very drunk,* and I came back to bed and I did NOT touch Marrick!' He is sobbing. {partner.name} has not moved.`,
+        p: `He talks, quickly, and not very coherently. He saw a light in the north passage at midnight. He cannot say whose.`, f: `Perrin faints. Or something very close to it. Wenna has to be called to bring him round, and glares at you both.`,
+        fx_s: { flag: 'perrin_saw_lantern', bond: 0 }, fx_p: { flag: 'perrin_saw_lantern' }, fx_f: { flag: 'perrin_scared' } },
+      c: [
+        { when: 'item:button', label: `Ask to look at his hunting coat, and compare it with the button in your pocket.`, skill: 'inspect', diff: 0.1, to: AFTER_Q,
+          s: `Antler buttons, brown, pitted, six of them, none missing. The one in your pocket is black horn with a pewter ring: nothing like. Perrin's coat did not lose a button last night. 'Is that what he was holding?' Perrin asks, staring. 'Good God. It isn't mine.'`, p: `Brown antler buttons, six of them. Not quite like the dark one in your pocket.`, f: `Buttons, buttons. They all look alike to you in the dim light.`,
+          fx_s: { flag: 'perrin_cleared' }, fx_p: { flag: 'perrin_cleared' } },
+        { label: `Look around the library for anything he has been hiding.`, skill: 'inspect', diff: 0.14, to: AFTER_Q,
+          s: `Under the window seat, a leather folder of IOUs, all to the Salt Guild factor, all unpaid. Every one of them is dated *before* the winter stores began to disappear. He has been broke for years. He did not need the winter stores. He needed a miracle.`, p: `A folder of IOUs. Perrin is deep in debt, and not at all subtle about it.`, f: `A library is a bad place to look for secrets: there are so many books.`,
+          fx_s: { flag: 'perrin_debt' }, fx_p: { flag: 'perrin_debt' } },
+      ],
+      free: {
+        persuade: { skill: 'persuade', diff: 0.14, to: AFTER_Q, s: `Perrin deflates, bottle-first, and tells you the story.`, p: `Perrin tells half a story.`, f: `Perrin tells you to go to hell.`, fx_s: { flag: 'perrin_alibi' }, fx_p: { flag: 'perrin_debt' } },
+        intimidate: { skill: 'intimidate', diff: 0.1, to: AFTER_Q, s: `Perrin folds like a deck of cards.`, p: `Perrin tells you a few things, very fast.`, f: `Perrin passes out.`, fx_s: { flag: 'perrin_saw_lantern' }, fx_f: { flag: 'perrin_scared' } },
+        inspect: { skill: 'inspect', diff: 0.14, to: AFTER_Q, s: `He sweats. He drinks. He looks everywhere but at you. A coward, you decide, not a killer.`, p: `A frightened man.`, f: `You learn nothing.`, fx_s: { flag: 'perrin_debt' } },
+      },
+    },
+
+    {
+      id: 'g2_q_staff', ch: 2, bg: 'tavern', mus: 'tavern', title: 'The Kitchen',
+      text: `The kitchen is the only room in Gallowmere that smells like a home. Copper pans, a long scarred table, a fire that is never allowed to go out. Wenna is kneading dough with a violence that would frighten bread. Hesper sits at the end of the table with her knees drawn up, red-eyed.
+
+'I made that cup,' Wenna says, without being asked. 'Milk, honey, a splash of brandy. I tasted it myself, the way I always do. I carried it up on the tray at ten. I *left it*, poor man, on his desk.' She wipes her eyes with a floury wrist. 'If there was a bad thing in it, it went in after me.'`,
+      a: [
+        { when: 'trait:kind|trait:cheerful|bg:acolyte|class:cleric', label: `Take Hesper's hands, then Wenna's. Neither of them has done anything wrong.`, skill: 'persuade', diff: 0.08, to: AFTER_Q,
+          s: `Wenna's shoulders let go. 'There was a light,' she says, low. 'About midnight, before the wolves. I came down to bank the fire and saw the Doctor crossing the north passage with a lantern and a *kettle.* I thought, she's heating water for the Lady's feet, they're always cold, poor lamb. I didn't think. I didn't think a *thing,* until this morning.'`,
+          p: `Wenna tells you she saw a light in the north passage around midnight, but cannot say whose, and she looks away as she says it.`, f: `Wenna dries her eyes and goes back to the dough, closed as a clam.`,
+          fx_s: { clue: 'witness', flag: 'wenna_friend', bond: 1 }, fx_p: { flag: 'wenna_hint' } },
+        { label: `Sit across from them both, and ask gently what they saw.`, skill: 'persuade', diff: 0.14, to: AFTER_Q,
+          s: `A pause, a pan set down. 'There was a light,' Wenna says, 'about midnight, in the north passage. The Doctor, with a lantern and a kettle. I thought she was heating water for the Lady's feet.' She looks at you, frightened. 'I thought nothing of it.'`,
+          p: `'There was a light,' says Wenna. 'In the passage. That's all I'll say.'`, f: `'I don't know anything,' says Wenna, in the voice of someone who does.`,
+          fx_s: { clue: 'witness', flag: 'wenna_friend' }, fx_p: { flag: 'wenna_hint' } },
+      ],
+      b: { label: `Let {partner.name} take a seat at the table, and look at them.`, skill: 'intimidate', diff: 0.2, to: AFTER_Q,
+        s: `Wenna, to your astonishment, says, 'Well, sit, then,' and puts a mug of something hot in front of {partner.name}. 'You'll frighten the milk.' She talks, and she is not cowed, but she is practical. 'Light in the north passage, midnight. The Doctor, with a kettle.'`,
+        p: `Wenna sets down her rolling pin, very slowly, and says she has nothing to add.`, f: `Hesper bursts into tears, and Wenna rounds on you both with the rolling pin. 'Out,' she says. 'OUT.' You go.`,
+        fx_s: { clue: 'witness', bond: 1 }, fx_p: { flag: 'wenna_scared' }, fx_f: { flag: 'wenna_scared' } },
+      c: { label: `Ask about the cup, the tray, and who had the run of the kitchen.`, skill: 'inspect', diff: 0.12, to: AFTER_Q,
+        s: `Wenna sets it out: the tray in the kitchen at half past nine, nobody near it. Up the north stair by quarter to ten. Left on the desk at ten. 'The only thing that wasn't mine in that cup,' she says, 'was whatever went in afterwards. The tincture bottles are kept in the Lady's cabinet. Green wax. Marrick has the key.' She hesitates. 'And the Doctor has her own stock. Blue wax. She'd never confuse them.'`,
+        p: `Wenna describes the evening's tray. The cup was clean when it left her hands, she says, and you believe her.`, f: `'Mind the pastry,' says Wenna, and goes back to work.`,
+        fx_s: { flag: 'knows_wax', clue: 'foxglove' }, fx_p: { flag: 'wenna_cup' } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.14, to: AFTER_Q, s: `Wenna talks, and the whole evening comes out.`, p: `Wenna talks a little.`, f: `Wenna clams up.`, fx_s: { clue: 'witness', flag: 'wenna_friend' }, fx_f: { flag: 'wenna_scared' } },
+        inspect: { skill: 'inspect', diff: 0.12, to: AFTER_Q, s: `A kitchen tells you a great deal: who is owed what, who slept, who ate. You leave knowing more about the household than you wanted.`, p: `You learn a little about the household.`, f: `You learn the price of flour.`, fx_s: { flag: 'wenna_cup' } },
+      },
+    },
+
+    {
+      id: 'g2_q_brandt', ch: 2, bg: 'manor', mus: 'tension', title: 'The Physician',
+      text: `Doctor Brandt receives you in the library with the composure of a woman who has delivered bad news for thirty years and has never once been rattled by the delivery. She wears a grey wool coat buttoned to the throat and her blue-ribboned surgery key at her collar. She sets down her cup before she speaks. 'Of course,' she says. 'Ask what you like.'
+
+'Foxglove, you say. Poor Marrick had a weak heart. I warned him about the cold. But of course the Lady's tincture is foxglove, and any fool might have left a bottle on a desk.' She smiles at {partner.name} with polite interest. 'You are very tall,' she says. 'I have always wondered what it is to be so entirely unafraid of cold.'`,
+      a: { label: `Ask about the foxglove: who makes it, how it is kept, and how it is sealed.`, skill: 'inspect', diff: 0.12, to: AFTER_Q,
+        s: `She answers like a book. 'I make the Lady's tincture myself and seal each bottle in green wax, the house colour. My own surgery stock I seal in blue, so that I never confuse them.' She spreads her gloved hands. 'A little care saves a great deal of grief. Anyone could take a green bottle.'`,
+        p: `She answers precisely, smoothly, and with very little detail.`, f: `She answers a question you did not ask, very well.`, fx_s: { flag: 'knows_wax' } },
+      b: { label: `Notice what she is wearing. And what she is not.`, skill: 'inspect', diff: 0.14, to: AFTER_Q,
+        s: `Yesterday she wore a grey greatcoat with black horn buttons, rings of pewter. Today she wears a grey wool coat buttoned to the throat. 'My greatcoat is drying in the surgery,' she says, catching your glance, lightly. 'The wolves, you know. Blood.' It is the only moment she has looked at you directly.`,
+        p: `She is wearing a different coat today. You note it, and are not sure why.`, f: `You are too busy watching her hands to see what she is wearing.`, fx_s: { flag: 'knows_coat_location' }, fx_p: { flag: 'knows_coat_location' } },
+      c: { label: `Let {partner.name} stand behind her chair while you talk.`, skill: 'intimidate', diff: 0.24, to: AFTER_Q,
+        s: `Her hands, you notice, do not shake. Her voice does not shake either. But she takes a very long time to lift her cup, and sets it down without drinking. 'You are *very* big,' she says, almost to herself. And then, to you, with a small, tight smile: 'I assure you, it makes no difference.'`,
+        p: `She does not flinch. She is very polite about not flinching.`, f: `'Do not try that on me,' she says, quite gently, and the interview is over.`,
+        fx_s: { flag: 'saw_brandt_flinch' } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.18, to: AFTER_Q, s: `She answers every question, well, and warmly. A little too warmly.`, p: `She answers most of them.`, f: `She answers none of them, but charmingly.`, fx_s: { flag: 'knows_wax' } },
+        inspect: { skill: 'inspect', diff: 0.14, to: AFTER_Q, s: `She is in perfect control. The control is the only thing about her that does not feel natural.`, p: `You find nothing, and are not sure it is nothing.`, f: `A woman in a grey coat. Pleasant. Careful.`, fx_s: { flag: 'knows_coat_location' } },
+      },
+    },
+
+    {
+      id: 'g2_night', ch: 2, bg: 'manor', mus: 'tension', title: 'The Second Night',
+      text: `Night closes over Gallowmere early. The wind has found a new key and plays it on every shutter. Aldane has doubled the watch on the curtain wall and relit the ward-lamps, one by one, with his own hands. The household has locked itself into its rooms, and you can hear the bolts go home all along the corridor.
+
+You and {partner.name} sit by the guttering fire. Through the arrow-slit you can see the north passage, and the surgery's one lit window. And, somewhere below, a door opens and closes, softly, a person who does not want to be heard.`,
+      a: { label: `Follow the soft footsteps.`, skill: 'sneak', diff: 0.22, mods: [['class:rogue', 0.08], ['class:ranger', 0.05], ['height:short', 0.05]], to: 'g3_charge',
+        s: `You trail Perrin from the library to the stables, a bottle in one hand and a satchel in the other, saddling a horse in the dark. By the time he turns around, {partner.name} has quietly taken the bridle from his hand. 'Where were you going?' you ask. He sags. 'Anywhere,' he says. 'Out of the snow, out of my debts, away from all of you.'`,
+        p: `You follow, but not quietly. Perrin hears you at the stable door and bolts back to the keep, white-faced.`, f: `You walk into a bucket. Perrin vanishes into the dark, and you collect only bruises.`,
+        fx_s: { flag: 'perrin_caught', bond: 1 }, fx_f: { hp: -2 } },
+      b: { label: `Watch the surgery window from the arrow-slit, and note who goes in and out.`, skill: 'inspect', diff: 0.14, to: 'g3_charge',
+        s: `The surgery lamp burns until well past midnight. A figure bends over the stove, feeding it. Something small and thick burns green at the edges. Whatever the Doctor is destroying, she has taken her time about it.`, p: `The lamp burns late. A shape moves behind the curtain.`, f: `The window gives you nothing but a blur of lamplight.`,
+        fx_s: { flag: 'surgery_burning' }, fx_p: { flag: 'surgery_burning' } },
+      c: { label: `Sleep. Whatever tomorrow brings, it will go better with an hour's rest.`, to: 'g3_charge',
+        s: `You sleep, a little, with {partner.name} between you and the door, a mountain with an arm over you. You wake once, and {partner.they} {partner.is} awake and watching the dark. 'Sleep,' {partner.they} say{partner.s}. You do.`, fx: { hp: 4, bond: 1, flag: 'slept_well' } },
+    },
+  ], 'gallowmere');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/story/gallowmere/g3.js */
+/* The Winter Guests of Gallowmere, chapter 3: Cold Hands.
+   Suspicion falls on the partner. Fears, flaws, the shared memory and the partner's class now colour the story. */
+(function (g) {
+  'use strict';
+  // the three errands of g3_after, in any order; once all are done the evening begins
+  const AFTER_ACT = [['did:g3_surgery&did:g3_wenna&did:g3_lady_ledger', 'g3_supper'], ['', 'g3_after']];
+
+  g.RPG.addScenes([
+    {
+      id: 'g3_charge', ch: 3, start: true, bg: 'castle', mus: 'tension', title: 'By the Lady\'s Law',
+      text: `The third morning is white and dead calm: the blizzard has stopped, and the silence it left behind is worse. You wake to a fist on the door.
+
+Captain Aldane stands in the corridor with six of his men, crossbows loaded and pointed at the floor, very carefully, in the way of men who are not sure the floor is the right place. {if:flag:partner_defended}He has not slept, and the doubt sits in his face like a splinter.{else}He has not slept, and the certainty sits in his face like a stone.{/if}
+
+'By the law of this keep,' he says, 'the one who opened the larder door will be held until the thaw.' He cannot quite bring himself to say the name. He does not need to. {partner.name} sits up in bed and looks at him, and for the first time since you have known {partner.them}, you see {partner.them} decide to be patient.`,
+      a: { label: `Go quietly. Let them hold {partner.name} in the cellar. Keep the peace, keep working.`, to: 'g3_cellar',
+        s: `{partner.name} gets up, dresses, and goes between the guards without a word, the crossbows following like a tide. You go with {partner.them}. It is the most peaceful arrest in history, and the only reason is that {partner.they} chose it.`, fx: { flag: 'complied', bond: -1 } },
+      b: { label: `Ask for until dusk. You will bring proof.`, to: 'g3_parley',
+        s: `'Until dusk,' Aldane repeats, as if tasting it. 'Say your piece.'` },
+      c: { label: `Refuse. Nobody takes {partner.name} anywhere.`, to: 'g3_aldane',
+        s: `You step between the crossbows and the bed. Aldane's face does something complicated. 'I don't want this,' he says, very low. 'But I have my orders.' He draws.`, fx: { flag: 'defied_aldane', bond: 1 } },
+    },
+
+    {
+      id: 'g3_parley', ch: 3, bg: 'manor', mus: 'tension', title: 'Until Dusk',
+      text: `Aldane gives you the corridor and five minutes. He keeps his hand on his sword, and he keeps his men behind him, which is, in a man like him, an enormous concession.
+
+{if:voice:commanding}You have a voice made for rooms like this, and you use it.{else}You find the words slowly, like a hand finding a light-switch in an unfamiliar room.{/if} Behind you, {partner.name} leans against the wall, ankles crossed, looking as harmless as a mountain. {if:flag:partner_forced_door}Aldane's eyes keep going to the ruined larder door, down the corridor, and to {partner.name}'s hands.{/if}`,
+      a: [
+        { when: 'clues>=2', label: `Lay out what you have found: the poison, the door, the button.`, skill: 'inspect', diff: 0.2, mods: [['flag:clue_ice', -0.08], ['flag:clue_foxglove', -0.05], ['flag:clue_button', -0.05], ['flag:partner_defended', -0.08], ['flag:aldane_wary', -0.04], ['flag:partner_suspected', 0.06]], to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane',
+          s: `You set it out in order, and Aldane, who is not a stupid man, follows every step. When you finish he is silent a long moment. 'A kettle,' he says. 'A *kettle.*' He sheathes the sword with a sound like a man putting down a very heavy bag. 'Dusk,' he says, and means *whatever you need.*`,
+          p: `He does not believe all of it. He believes enough. 'Dusk,' he says. 'Not a minute after.'`, f: `'Clever,' he says, 'and it proves nothing.' His hand tightens on the hilt.`,
+          fx_s: { flag: 'aldane_ally', bond: 1 }, fx_p: { flag: 'aldane_truce' } },
+        { label: `Lay out what you can. You have not much, but you have an honest face.`, skill: 'persuade', diff: 0.34, mods: [['flag:partner_defended', -0.1], ['flag:lady_backing', -0.08], ['flag:aldane_wary', -0.05], ['flag:partner_suspected', 0.06]], to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane',
+          s: `Against all odds, he listens. 'I do not like that you may be right,' he says, and lowers the sword.`, p: `'Until dusk,' he says tightly. 'And she stays where I can see her.'`, f: `'No,' says Aldane, unsheathing. 'I am sorry. I truly am.'`,
+          fx_s: { flag: 'aldane_truce' }, fx_p: { flag: 'aldane_truce' } },
+      ],
+      b: [
+        { when: 'class:fighter|bg:soldier|trait:honorable', label: `Speak to him as one soldier to another: you know what an order costs, and so does he.`, skill: 'persuade', diff: 0.2, mods: [['flag:aldane_respects', -0.08], ['flag:aldane_wary', -0.05], ['flag:aldane_cold', 0.08]], to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane',
+          s: `Something in his face loosens, and the old soldier looks out through the captain's eyes. 'Thirty years,' he says, 'and I have never arrested the wrong person. I would like to keep that record.' He sheathes the sword. 'Dusk.'`, p: `'I will think about it,' says Aldane. 'Dusk is a promise of nothing, mind.'`, f: `'An order is an order,' he says, with something like grief. He draws.`,
+          fx_s: { flag: 'aldane_ally', bond: 1 }, fx_p: { flag: 'aldane_truce' } },
+        { label: `Remind him that the Lady wrote for these two, and that she is still alive to be asked.`, skill: 'persuade', diff: 0.26, mods: [['flag:lady_backing', -0.12], ['flag:aldane_respects', -0.06]], to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane',
+          s: `That lands. Aldane does not like to be reminded who commands the keep. He likes even less to be wrong in front of her. 'Until dusk,' he says. 'And I will tell her myself.'`, p: `'Until dusk,' he says, stiffly.`, f: `'The Lady is ill,' says Aldane, 'and I am responsible for her safety. She will thank me later.' He draws.`,
+          fx_s: { flag: 'aldane_truce' }, fx_p: { flag: 'aldane_truce' } },
+      ],
+      c: { label: `Offer yourself as surety: if {partner.name} runs, you answer for it.`, skill: 'protect', diff: 0.22, mods: [['flag:partner_defended', -0.06], ['trait:brave', -0.04], ['trait:honorable', -0.04]], to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane',
+        s: `Aldane stares at you. 'That is a very expensive offer.' 'I mean it.' 'I can see that.' After a long, strange moment he nods. 'Dusk,' he says. 'And I hold *you.*'`, p: `He accepts, with an ugly look at the two of you. 'Dusk.'`, f: `'Noble,' says Aldane, 'and no use to me.' He draws.`,
+        fx_s: { flag: 'aldane_truce', bond: 2 }, fx_p: { flag: 'aldane_truce', bond: 1 } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.28, to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane', s: `He listens. It is enough.`, p: `He listens, and gives you until dusk.`, f: `He does not listen.`, fx_s: { flag: 'aldane_truce' }, fx_p: { flag: 'aldane_truce' } },
+        intimidate: { skill: 'intimidate', diff: 0.36, to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane', s: `{partner.name} straightens off the wall, and Aldane remembers every reason he has to be careful.`, p: `He steps back, only a little.`, f: `Aldane has never backed down from a threat, and he does not now.`, fx_s: { flag: 'aldane_wary' }, fx_p: { flag: 'aldane_wary' } },
+        inspect: { skill: 'inspect', diff: 0.24, to_s: 'g3_after', to_p: 'g3_after', to_f: 'g3_aldane', s: `You cite the evidence, point by point.`, p: `You cite what you can.`, f: `You cannot make the evidence stand up.`, fx_s: { flag: 'aldane_truce' }, fx_p: { flag: 'aldane_truce' } },
+      },
+    },
+
+    {
+      id: 'g3_aldane', ch: 3, bg: 'castle', mus: 'combat', title: 'The Captain Draws', sfx: 'clash',
+      text: `Aldane does not want this fight, and it shows in every motion. He sets his feet, raises the shield, and says to the corridor in general: 'The first man who fires a bolt in this passage, I will have flogged.' The guards, rather visibly, put their crossbows down.
+
+What follows is not a battle. It is two professionals disagreeing at close quarters, in a corridor, with no one willing to be the first to say stop. {partner.name} takes the first sword-blow on a forearm and says, quite gently, 'Captain,' and Aldane, white-faced, hits {partner.them} again anyway.`,
+      combat: {
+        enemies: [{ type: 'aldane' }, { type: 'guard' }],
+        tactic: [
+          { when: 'class:fighter|class:rogue', label: `Slip inside his guard and knock the sword from his hand.`, skill: 'trick', diff: 0.14, one: true, dmg: [12, 18], stun: true, sfx: 'crit', s: `A feint high, a step in, a twist: the sabre clatters across the flags. Aldane looks at his empty hand as if it belonged to someone else.`, p: `You knock the sabre aside, and he recovers it a heartbeat too fast.`, f: `He reads the feint a half-second early.` },
+          { label: `{partner.name} catches the shield-arm in one hand and lifts the Captain off his feet.`, skill: 'force', diff: 0.1, one: true, dmg: [12, 18], stun: true, sfx: 'crit', s: `{partner.name} takes hold of Aldane's shield-arm, lifts, and sets the Captain down against the wall as carefully as a sleeping child. 'I am sorry about this,' {partner.they} say{partner.s}. Aldane is too astonished to hit back.`, p: `{partner.name} lifts him half off the floor, loses the grip, and takes a blow for the effort.`, f: `The shield rings on {partner.name}'s head. The Captain does not look pleased with himself.` },
+        ],
+        win: 'g3_after', lose: 'g3_cellar', loseCond: 'bruised',
+        winText: `Aldane slides down the wall, breathing hard, sabre at his feet. He looks at it. He looks at {partner.name}, who has not once, in the whole fight, hit him with anything but an open hand. 'Damn it,' he says, hoarsely. He sounds very tired. 'Damn it all.'`,
+        winFx: { flag: 'aldane_beaten' },
+        loseText: `The sabre's flat catches you across the temple. The last thing you see is {partner.name} lowering {partner.their} hands, deliberately, to show they are empty, and Aldane's men closing in.`,
+        loseFx: { flag: 'locked_up', bond: -1 },
+      },
+    },
+
+    {
+      id: 'g3_cellar', ch: 3, bg: 'dungeon', mus: 'sad', title: 'The Lower Granary',
+      onEnter: { clue: 'stores' },
+      text: `They put you in the old lower granary, because it has the only door in the keep that locks from outside. It is a huge vaulted cellar, built to hold a winter's grain for the whole valley below. The bins run along the walls in rows, forty of them, oak-bound and numbered.
+
+You count them out of boredom, then out of dread. Eleven are full. Four are half-full. The rest are swept clean, the oak scoured pale, not a husk in the corners, not a mouse-dropping in the dust. Whoever was supposed to be feeding the valley this winter has not been doing it for months. {if:fear:darkness}The lamp they left you gutters, and the dark between the bins presses in. {partner.name} moves a little closer, without a word.{else}{partner.name} runs a thumb along a scoured bin and goes very quiet.{/if}
+
+{if:flag:complied}You went quietly. It is, you suspect, not what anyone expected.{else}You wake with your head ringing and your ribs aching. It is, you suspect, not what anyone expected, either.{/if}`,
+      a: { label: `Have {partner.name} take the door off its hinges.`, skill: 'force', diff: 0.08, to: 'g3_after',
+        s: `{partner.name} puts one hand on the iron-bound oak and *leans.* The lock shrieks and surrenders. You walk out of the granary into a corridor full of astonished guards, none of whom, you note, raise a crossbow.`, p: `The door takes {partner.name} three heaves and a great deal of language. You walk out, to a corridor of very wary faces.`, f: `The door holds. {partner.name} sits down, calmly, and bangs on it with a flat hand until someone comes.`,
+        fx_s: { flag: 'broke_out', bond: 1 }, fx_p: { flag: 'broke_out' }, fx_f: { php: -2 } },
+      b: [
+        { when: 'class:rogue|bg:orphan', label: `Pick the lock. It is a very old lock, and you are a very old hand.`, skill: 'trick', diff: 0.12, to: 'g3_after',
+          s: `Ninety seconds, a bent nail, a muffled oath. The bolt slides home, and you and {partner.name} slip out into the corridor, silent as snowfall.`, p: `The lock fights you for ten minutes, and gives.`, f: `The nail snaps in the lock. You hammer on the door instead, ruefully.`, fx_f: { hp: -1 } },
+        { label: `Hammer on the door until someone brings the Lady.`, skill: 'persuade', diff: 0.18, mods: [['flag:lady_backing', -0.12]], to: 'g3_after',
+          s: `Hesper, the scullery girl, hears you, goes white, and runs. The Lady arrives within the quarter-hour with a cane and a furious maid. The lock is opened by someone who has had a very bad week. Aldane is not present. He is, you gather, being spoken to.`, p: `Eventually somebody comes. The Lady, when she arrives, is distinctly displeased.`, f: `Nobody comes for a long time. When they do, it is Aldane, and he is ashamed, which is worse than angry.`, fx_s: { flag: 'lady_backing' } },
+      ],
+      c: { label: `Wait. Think. Whoever sold the keep's grain is bound to be uncomfortable about a locked granary.`, skill: 'inspect', diff: 0.14, to: 'g3_after',
+        s: `You sit with your back to a scoured bin and work it through with {partner.name} until the door opens an hour later. Somebody has been selling grain, and it was someone with the keys to a granary, a ledger, and a hand the Lady would trust to sign. The list of such people is not long.`, p: `You think it through, and arrive at nothing firm.`, f: `You think in circles until the lamp gutters.`, fx_s: { flag: 'thought_it_through' } },
+      free: {
+        attack: { skill: 'force', diff: 0.1, to: 'g3_after', s: `The door yields to an enormous shoulder.`, p: `The door yields eventually.`, f: `The door does not yield.`, fx_s: { flag: 'broke_out' }, fx_p: { flag: 'broke_out' } },
+        trick: { skill: 'trick', diff: 0.14, to: 'g3_after', s: `The lock gives up.`, p: `The lock gives up slowly.`, f: `The lock does not.` },
+      },
+    },
+
+    {
+      id: 'g3_after', ch: 3, bg: 'manor', mus: 'tension', title: 'Afternoon',
+      text: `{if:flag:aldane_ally}Aldane, to your surprise, walks beside you through the gallery, hands behind his back like a man going to his own sentencing. 'I have been a fool,' he says, to nobody. 'You will have my keys when you need them.'{elif:flag:aldane_truce}Aldane keeps pace three steps behind you for the rest of the afternoon, a living reminder that dusk is a deadline.{elif:flag:aldane_beaten}Aldane limps to the hall with a sullen guard on each arm. He does not look at you. He does not need to; the whole keep is looking at {partner.name}, and the look has changed from fear to something more uncomfortable: respect.{else}You are free, but not forgiven. The keep watches you cross the hall, and does not like what it sees.{/if}
+
+The afternoon is short and cold. There are things to be done before the light goes.`,
+      a: [
+        { when: 'did:g3_surgery', label: `Leave the surgery alone. It will keep its secrets, or give them up, in its own time.`, to: 'g3_after',
+          s: `You pass the north passage and do not turn into it. Somewhere in the keep, a door closes softly.` },
+        { label: `Slip into the surgery while the Doctor is with the Lady upstairs.`, to: 'g3_surgery' },
+      ],
+      b: [
+        { when: 'did:g3_wenna', label: `Warm your hands in the hall. The kitchen has said everything it has to say.`, to: 'g3_after',
+          s: `The hearth is hot. The hall is full of people not looking at each other. You listen, and do not learn anything new.` },
+        { label: `Go back to the kitchen. Wenna has more to say than she said.`, to: 'g3_wenna' },
+      ],
+      c: [
+        { when: 'did:g3_lady_ledger', label: `Take a turn in the gallery and let what you know settle.`, to: 'g3_after',
+          s: `The portraits look down their noses, every Gallowmere for six centuries. None of them looks surprised.` },
+        { label: `Report to the Lady. She said she wanted to be told.`, to: 'g3_lady_ledger' },
+      ],
+    },
+
+    {
+      id: 'g3_surgery', ch: 3, bg: 'manor', mus: 'tension', title: 'The Surgery', sfx: 'creak',
+      text: `The surgery is a narrow, scrubbed room that smells of carbolic and cold iron. Shelves of bottles, labelled in a small, crisp hand. A scrubbed table. A tiled stove, still warm. On the back of the door, on a peg, hangs a grey greatcoat with black horn buttons.
+
+{if:flag:surgery_burning}The stove has been cleaned, and recently. Under the ash-pan, a single fleck of something green clings to the iron.{/if}{if:flag:knows_coat_location} You were told the coat was drying here. It is.{/if}
+
+You have perhaps ten minutes before the Doctor comes back down.`,
+      a: [
+        { when: 'item:button', label: `Take down the greatcoat. Count the buttons.`, skill: 'inspect', diff: 0.14, mods: [['trait:curious', 0.05], ['trait:patient', 0.05], ['flag:knows_coat_location', 0.06]], to: AFTER_ACT,
+          s: `Six buttons on the left side, five on the right. The sixth on the right is black horn with a pewter ring, like the others, but it has been freshly sewn on in thread that does not match: dark brown, not black. You lay the button from Marrick's fist against it. It is the twin of the others.`, p: `One button on the coat looks newer than the others. You cannot be sure.`, f: `Buttons, buttons. They all look the same in this light.`,
+          fx_s: { clue: 'coat' }, fx_p: { flag: 'coat_suspicious' } },
+        { label: `Take down the greatcoat and look it over.`, skill: 'inspect', diff: 0.2, to: AFTER_ACT,
+          s: `One button has been freshly sewn in thread that does not match the rest. Dark brown on black. You wish you had something to compare it with.`, p: `A coat. Buttons. Nothing you can point at.`, f: `A coat is a coat.`, fx_s: { flag: 'coat_suspicious' } },
+      ],
+      b: [
+        { when: 'flag:wenna_key|class:rogue', label: `Go through the cabinets with a very light hand.`, skill: 'sneak', diff: 0.14, mods: [['flag:wenna_key', 0.1], ['class:rogue', 0.06]], to: AFTER_ACT,
+          s: `Two rows of blue-waxed bottles, tidy as soldiers. In the third row, a gap with a clean square in the dust where a bottle stood until very recently. And a second, smaller gap, as if one had been taken, and then another. You close the cabinet exactly as you found it.`, p: `Rows of bottles, one gap. You close the cabinet quickly.`, f: `A bottle slips. You catch it, but the clink is loud, and upstairs a door opens.`,
+          fx_s: { flag: 'blue_gap' }, fx_p: { flag: 'blue_gap' }, fx_f: { flag: 'brandt_suspicious' } },
+        { label: `Check the stock on the shelves against the labels.`, skill: 'inspect', diff: 0.18, to: AFTER_ACT,
+          s: `A gap in the third row of blue-waxed bottles: a clean square in the dust where one stood until very recently.`, p: `Rows of bottles. Probably one missing, you think.`, f: `Bottles, labels, Latin.`, fx_s: { flag: 'blue_gap' } },
+      ],
+      c: { label: `Stand {partner.name} in the passage as a lookout. Nobody gets past that.`, skill: 'protect', diff: 0.1, to: AFTER_ACT,
+        s: `{partner.name} fills the north passage from wall to wall. When the Doctor's step sounds on the stair, she takes one look at the passage and finds something to do in the other direction. You finish your search at leisure.`, p: `{partner.name} holds the passage. The Doctor appears, stops, turns round, and goes for a walk. It buys you five minutes.`, f: `{partner.name} is, regrettably, not good at standing around innocently. The Doctor arrives at the passage mouth, takes in the whole picture in a single glance, and says, 'Ah.'`,
+        fx_s: { flag: 'search_undisturbed', bond: 1 }, fx_p: { flag: 'search_undisturbed' }, fx_f: { flag: 'brandt_suspicious' } },
+    },
+
+    {
+      id: 'g3_wenna', ch: 3, bg: 'tavern', mus: 'tavern', title: 'Wenna Again',
+      text: `Wenna does not look up when you come in. The dough has been kneaded, floured, and left to rest, which means she has been waiting.
+
+{if:flag:clue_witness}'I told you what I saw,' she says, wiping her hands. 'I've been thinking about it all day. I've something else for you.'{elif:flag:wenna_scared}'Come to hector me again?' she says, but the rolling pin stays on the table, and the ghost of a smile has come back to her mouth.{else}'I've been turning it over,' she says, quietly. 'I was hoping you would come back.'{/if}`,
+      a: [
+        { when: 'flag:clue_witness', label: `Thank her, and mean it.`, to: AFTER_ACT,
+          s: `She presses a small iron key into your palm. 'The surgery's back door,' she says. 'Hesper found it on the kitchen hook and I haven't the heart to ask whose it is. Use it, and I'll say you stole it.' She pauses. 'And eat something, the pair of you.'`, fx: { flag: 'wenna_key', bond: 1 } },
+        { label: `Sit down, and ask again, gently, about the night.`, skill: 'persuade', diff: 0.14, mods: [['flag:wenna_friend', -0.1], ['flag:wenna_scared', 0.1]], to: AFTER_ACT,
+          s: `She tells it in one breath. 'A light in the north passage, a little before midnight, and the Doctor crossing it with a lantern and a kettle. I thought, she's heating water for the Lady's feet.' Her face crumples. 'I should have said at once.'`, p: `'There was a light,' she says. 'That's all I'll say.'`, f: `Wenna turns back to the dough. You have lost her, for now.`,
+          fx_s: { clue: 'witness', flag: 'wenna_friend' }, fx_p: { flag: 'wenna_hint' } },
+      ],
+      b: { label: `Ask what Marrick was like, before all this.`, skill: 'persuade', diff: 0.1, to: AFTER_ACT,
+        s: `'Dry as a biscuit,' Wenna says, fondly. 'But fair. Every Michaelmas he gave the scullions a half-day, and never said a word about it. He wasn't a cruel man. He was only a careful one.' She wipes her eyes with a floury wrist. 'Find who did it. That's all I ask.'`, p: `'A good man,' says Wenna. 'Careful.'`, f: `'Why do you want to know?' says Wenna, and goes back to the dough.`, fx_s: { bond: 1 } },
+      c: { label: `Let Hesper bring you some soup, and sit quietly with {partner.name} until someone speaks.`, to: AFTER_ACT,
+        s: `Nobody says anything for a quarter of an hour. The soup is good. {partner.name}, to the astonishment of the scullery, quietly asks for seconds, and Hesper, for the first time in three days, laughs.`, fx: { hp: 3, bond: 1 } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.14, to: AFTER_ACT, s: `She tells you the whole story.`, p: `She tells you half.`, f: `She tells you nothing.`, fx_s: { clue: 'witness' }, fx_f: { flag: 'wenna_scared' } },
+      },
+    },
+
+    {
+      id: 'g3_lady_ledger', ch: 3, bg: 'manor', mus: 'tension', title: 'The Lady Is Told',
+      text: `The Lady is propped against pillows in her sitting-room, a shawl round her shoulders and a cup of something clear untouched at her elbow. She looks older than she did three days ago, and sharper, as if the weakness had burned off everything except the edges.
+
+'Well,' she says. 'Sit. Not you,' she adds to {partner.name}, fondly. 'You will crack the chair.' She folds her hands. 'Tell me what you have found, and do not spare me.'`,
+      a: [
+        { when: 'item:ledger', label: `Give her Marrick's ledger. Tell her what it says, and what you suspect.`, skill: 'persuade', diff: 0.1, to: AFTER_ACT,
+          s: `She reads it all, page after page, with a face of stone. At the last line she closes her eyes. 'Tell her before the thaw,' she reads, very softly. 'He did try.' She is quiet for a long time. 'The hand is not mine. I have not signed a paper since March; my fingers will not close on a pen. Someone has been signing for me.' She opens her eyes. 'But I will not hang anyone on a ledger. Bring me what I cannot doubt.'`,
+          p: `She reads, and says nothing. When she looks up, her face has aged. 'Bring me more,' she says.`, f: `She pushes the ledger back across the coverlet. 'I cannot read it,' she says. 'My eyes are not what they were. Come back when you have something I can *hold.*'`,
+          fx_s: { flag: 'lady_told', bond: 1 }, fx_p: { flag: 'lady_told' } },
+        { label: `Tell her what you have learned so far, as plainly as you can.`, skill: 'persuade', diff: 0.14, to: AFTER_ACT,
+          s: `She listens with her eyes closed, nodding at each point as if checking it against something. 'Yes,' she says at the end. 'That is what I feared.' She does not say what.`, p: `She listens, nods, and tells you very little.`, f: `'I am tired,' she says. 'Come back tomorrow.'`, fx_s: { flag: 'lady_told' } },
+      ],
+      b: { label: `Keep it between you and {partner.name} for now. The fewer who know, the fewer can act on it.`, to: AFTER_ACT,
+        s: `You say very little. The Lady watches you, and you are not sure what she sees. 'Prudent,' she says at last. 'Or frightened. I cannot tell, and I am too old to mind.'`, fx: { flag: 'lady_untold' } },
+      c: { label: `Ask her to let it be known that she is much worse than she is. Frightened people make mistakes.`, skill: 'trick', diff: 0.22, to: AFTER_ACT,
+        s: `The Lady's eyes light up for the first time since you arrived. 'Oh, I *like* that,' she says. 'I shall faint at supper. I was very good at it, once.' She smiles. 'You are rather dangerous, aren't you?'`, p: `The Lady agrees, with reservations. 'I am too old to be a good liar,' she says.`, f: `'No,' says the Lady. 'I will not play at dying. I have been too close to the real thing.'`,
+        fx_s: { flag: 'lady_ruse', bond: 1 }, fx_p: { flag: 'lady_ruse' } },
+      free: {
+        persuade: { skill: 'persuade', diff: 0.14, to: AFTER_ACT, s: `The Lady listens, and trusts you a little more.`, p: `The Lady listens.`, f: `The Lady is tired.`, fx_s: { flag: 'lady_told' } },
+        inspect: { skill: 'inspect', diff: 0.14, to: AFTER_ACT, s: `Her hands shake, but her eyes do not. She is not afraid of dying. She is afraid of being wrong.`, p: `She is very tired.`, f: `She is a closed book.` },
+      },
+    },
+
+    {
+      id: 'g3_supper', ch: 3, bg: 'manor', mus: 'combat', title: 'The Cup', sfx: 'sting',
+      text: `Dusk, and the great hall, and a long table with seven places. The Lady is brought down in a chair and set at its head, wrapped in her husband's furs. {if:flag:lady_ruse}She has been practising. It is, you think, a rather good performance, and the whole table is watching.{else}She is frail, and exactly as sharp as before.{/if}
+
+The soup is served. Doctor Brandt, as always, tops up the Lady's cup from a small bottle in her bag. The Lady lifts it to her lips, and puts it down. And then, quite suddenly, and with absolutely no performance in it at all, her face goes grey, and her hand opens, and the cup rolls off the table.
+
+'Her heart,' says Doctor Brandt, on her feet already, a dark bottle in her hand. 'Stand back. I have her draught.'`,
+      a: { label: `Seize the bottle. {partner.name}: get it out of her hand.`, skill: 'force', diff: 0.1, to: 'g4_hub',
+        s: `{partner.name} crosses the floor in two strides and closes a hand round the Doctor's wrist, quite gently, and the bottle comes away. 'Do not give it to her,' you say, and the Doctor, for the first time in your acquaintance, says nothing at all. Wenna, with the presence of mind of a woman used to emergencies, runs for charcoal and hot milk. By midnight, the Lady is asleep.`,
+        p: `{partner.name} gets the bottle. The Doctor gets a few ugly words in about *murder by obstruction.* Wenna fetches charcoal. The Lady will live, but it was closer than it should have been.`, f: `The bottle shatters on the flags. The Doctor is furious, and no one can say whether she should be. The Lady is carried upstairs, grey and breathing shallowly.`,
+        fx_s: { item: 'vial', clue: 'vial', flag: 'lady_saved', bond: 1 }, fx_p: { item: 'vial', clue: 'vial', flag: 'lady_saved' }, fx_f: { flag: 'lady_weak', cond: 'shaken' } },
+      b: [
+        { when: 'class:cleric|class:mage|class:bard', label: `Kneel by the Lady and work every bit of healing craft you have.`, skill: 'heal', diff: 0.2, to: 'g4_hub',
+          s: `Your hands are steady and your training holds. The Lady's colour returns in slow, ragged pulses. 'Not the draught,' you say, 'not that.' By the time Wenna has found charcoal and milk, the worst is over.`, p: `You keep her breathing until Wenna arrives with charcoal. She lives, and you are shaking.`, f: `You do everything you know, and it is not enough. She is carried upstairs, grey, shallow, barely there.`,
+          fx_s: { flag: 'lady_saved', bond: 1 }, fx_p: { flag: 'lady_saved' }, fx_f: { flag: 'lady_weak' } },
+        { label: `Kneel by the Lady and keep her breathing while someone fetches help.`, skill: 'heal', diff: 0.3, to: 'g4_hub',
+          s: `Against every expectation, it works. She breathes, she rallies, she lives.`, p: `She holds on. Wenna arrives with charcoal and hot milk.`, f: `Your hands are not skilled enough. She is carried upstairs, grey and shallow.`,
+          fx_s: { flag: 'lady_saved' }, fx_p: { flag: 'lady_saved' }, fx_f: { flag: 'lady_weak' } },
+      ],
+      c: { label: `Bellow for Wenna: charcoal, hot milk, quickly. And keep the Doctor's hands away from the Lady.`, skill: 'persuade', diff: 0.16, to: 'g4_hub',
+        s: `Wenna is gone before you finish the sentence. Aldane, to your surprise, steps between the Doctor and the Lady's chair. The charcoal comes, the milk goes down, and the Lady gags, retches, and breathes. 'My draught,' says Doctor Brandt, stiffly, 'would have been better.'`, p: `Wenna comes with charcoal. The Lady is saved, by a hair.`, f: `Chaos. The Doctor's draught goes down the Lady's throat before anyone can stop it. She is carried up the stairs, ashen.`,
+        fx_s: { flag: 'lady_saved', bond: 1 }, fx_p: { flag: 'lady_saved' }, fx_f: { flag: 'lady_weak', cond: 'shaken' } },
+      free: {
+        protect: { skill: 'protect', diff: 0.14, to: 'g4_hub', s: `You throw yourself between the Doctor and the Lady. The bottle does not reach her lips.`, p: `You block the bottle, mostly.`, f: `You are too slow.`, fx_s: { flag: 'lady_saved' }, fx_p: { flag: 'lady_saved' }, fx_f: { flag: 'lady_weak' } },
+        heal: { skill: 'heal', diff: 0.24, to: 'g4_hub', s: `You do everything right.`, p: `You do most things right.`, f: `You do your best.`, fx_s: { flag: 'lady_saved' }, fx_p: { flag: 'lady_saved' }, fx_f: { flag: 'lady_weak' } },
+      },
+    },
+  ], 'gallowmere');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/story/gallowmere/g4.js */
+/* The Winter Guests of Gallowmere, chapter 4: The Frozen Tarn.
+   The partner's size is a strength and, on thin ice, a limit. Motivations, how you met and the partner's traits colour the options. */
+(function (g) {
+  'use strict';
+  // three places to search, in any order; once all are done the trail leads across the ice
+  const AFTER_LOC = [['did:g4_greenhouse&did:g4_icehouse&did:g4_chapel', 'g4_tarn'], ['', 'g4_hub']];
+
+  g.RPG.addScenes([
+    {
+      id: 'g4_hub', ch: 4, start: true, bg: 'blizzard', mus: 'explore', title: 'Four Days of Snow',
+      text: `{if:flag:lady_weak}The Lady has not left her bed since the supper. She sleeps, mostly. When she wakes she asks, in a voice like paper, whether you have found it yet.{else}The Lady is up, pale, with a stick in each hand and an iron will, and she is giving orders again. She is, you gather, enjoying it.{/if}
+
+The fourth morning dawns clear and brutally bright. The ward-lamps stand dark in the daylight. Smoke goes straight up from every chimney. The road, you are told, will be passable in three days, perhaps two, and then the household will scatter, and whatever was done here will go with them.
+
+{if:flag:aldane_ally}Captain Aldane waits at the foot of the stairs with his hat in his hands. 'Tell me where to dig,' he says.{else}You have three places left to look, and not much time.{/if}`,
+      a: [
+        { when: 'did:g4_greenhouse', label: `Leave the glasshouse. You have seen what it has to give.`, to: 'g4_hub',
+          s: `Fogged glass, green leaves, a brass tap dripping. You stand in the cold and run through what the plants told you, again.` },
+        { label: `Search the glasshouse behind the kitchen, where the Lady's foxglove is grown.`, to: 'g4_greenhouse' },
+      ],
+      b: [
+        { when: 'did:g4_icehouse', label: `Warm your hands in the kitchen. The ice-house can wait.`, to: 'g4_hub',
+          s: `Wenna has hot bread and nothing to say. It is, in its way, a relief.` },
+        { label: `Descend into the ice-house, where the keep's waste is dumped and the cold keeps everything.`, to: 'g4_icehouse' },
+      ],
+      c: [
+        { when: 'did:g4_chapel', label: `Walk the cloister with {partner.name} and let the quiet settle.`, to: 'g4_hub',
+          s: `The cloister is white and silent. {partner.name} walks slowly, hands behind {partner.their} back, a mountain taking a constitutional.` },
+        { label: `Look in the keep's chapel. Marrick sat there every evening, Hesper says.`, to: 'g4_chapel' },
+      ],
+    },
+
+    {
+      id: 'g4_greenhouse', ch: 4, bg: 'forest', mus: 'explore', title: 'The Glasshouse',
+      text: `The glasshouse leans against the kitchen wall like a drunk against a friend. Inside it is shockingly warm and green after the white of the yard: beds of foxglove forced into bloom in the dead of winter, purple bells nodding on their stems. A potting bench. A brass tap. A shelf of seed-tins labelled in a small, crisp hand.
+
+{partner.name} has to stoop at the door, and stoops again for every beam. The glass rings faintly in {partner.their} wake. {if:p.trait:cheerful|p.trait:charming}{partner.They} {partner.has} the grace to look apologetic.{else}{partner.They} {partner.is} very careful where {partner.they} put {partner.their} elbows.{/if}`,
+      a: { label: `Go through the notebook on the bench: dosages, dates, the Lady's name at the top of each page.`, skill: 'inspect', diff: 0.14, mods: [['bg:scholar', 0.06], ['trait:curious', 0.05], ['mot:knowledge', 0.05]], to: AFTER_LOC,
+        s: `Neat, clinical, damning only to someone who knows what to look for. A column of doses, graduated week by week; the Lady's weight; and then, on the last page, in the same careful hand, a table headed *lethal threshold, adult male, 12 stone.* A physician's note, you tell yourself. Physicians keep such notes. Marrick weighed twelve stone.`,
+        p: `A tidy record of foxglove doses. There is a page you cannot read, because someone has torn it out.`, f: `Columns of figures, Latin, and a pressed flower. If it means anything, it is above your head.`,
+        fx_s: { clue: 'foxglove', flag: 'brandt_notes' }, fx_p: { flag: 'brandt_notes' } },
+      b: { label: `Look for anything that does not belong: footprints, scraps, a missing tool.`, skill: 'inspect', diff: 0.12, to: AFTER_LOC,
+        s: `On the potting bench, behind a pile of clay pots, stands a blue enamel kettle with a long, thin spout, a physician's kettle, the kind used for steam-inhalations. The spout is coated white with fresh limescale, and when you tilt it, the last of the water runs out ice-cold. It has been used, and not for tea.`,
+        p: `A kettle, a bench, a drip. The kettle has been used recently, you think.`, f: `The glasshouse tells you nothing but that foxglove prefers a warm bed.`,
+        fx_s: { clue: 'ice', flag: 'kettle_found' }, fx_p: { flag: 'kettle_found' } },
+      c: { label: `Dig in the freshly turned bed at the back. Someone has been burying something.`, skill: 'force', diff: 0.16, to: AFTER_LOC,
+        s: `{partner.name} takes the spade out of your hands, apologetically, and the bed goes over in three scoops. Under it, wrapped in oilcloth, lies a torn-out page from the notebook: the dosage table, with a note in the margin in the same crisp hand: *Nightcap. Ten o'clock. Hope the old man's heart is as bad as he says.*`,
+        p: `{partner.name} digs. Under the roots, a scrap of oilcloth, empty. Whatever was here has been moved.`, f: `The bed is full of foxglove roots and little else. You apologise to the plants.`,
+        fx_s: { flag: 'brandt_notes', clue: 'foxglove' }, fx_p: { flag: 'brandt_notes' } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.12, to: AFTER_LOC, s: `Notebook, kettle, bench. The truth is in the details.`, p: `A few details, nothing firm.`, f: `Nothing.`, fx_s: { flag: 'brandt_notes' } },
+        attack: { skill: 'force', diff: 0.14, to: AFTER_LOC, s: `Under the flowerbed, a page.`, p: `Nothing under the flowerbed.`, f: `You wreck a flowerbed.`, fx_s: { flag: 'brandt_notes', clue: 'foxglove' } },
+      },
+    },
+
+    {
+      id: 'g4_icehouse', ch: 4, bg: 'dungeon', mus: 'tension', title: 'The Ice-House',
+      text: `The ice-house is a domed brick pit dug into the north bank, where the keep stores ice cut from the tarn in January. A narrow shaft, a ladder, and below it a cold so complete that your lungs hurt. It is where the keep drops everything it cannot burn and does not want found.
+
+{partner.name} puts a boot on the top rung, tests it, and withdraws it with great dignity. 'I will hold the rope,' {partner.they} say{partner.s}. It is the only reasonable thing to say; the shaft is a third of {partner.their} width. You go down alone, with a lantern and a line round your waist, and the rope pays out above you like the spine of a very patient animal.`,
+      a: { label: `Search the sawdust beneath the ice-blocks, where small things disappear.`, skill: 'endure', diff: 0.2, mods: [['item:furs', -0.08], ['trait:stoic', -0.05], ['fear:darkness', 0.08]], to: AFTER_LOC,
+        s: `Your fingers are numb. Your lantern is guttering. But beneath a layer of sodden sawdust, in the hollow behind the third block, you find a small glass bottle with an empty cork and a blue wax seal: the surgery's colour, not the Lady's green. The label has been scraped off. The glass smells, faintly, of something sweet and bitter.`,
+        p: `You find a small glass bottle, and lose feeling in two fingers. The wax on its neck is blue.`, f: `The cold gets to you before you find anything. {partner.name} hauls you up bodily, blue-lipped.`,
+        fx_s: { item: 'vial', clue: 'vial' }, fx_p: { item: 'vial', clue: 'vial', cond: 'frostbitten' }, fx_f: { hp: -4, cond: 'frostbitten' } },
+      b: { label: `Study the ice-blocks and the tally-board on the wall: what came in, and what went out.`, skill: 'inspect', diff: 0.14, to: AFTER_LOC,
+        s: `The ice-house has its own tally, kept in Marrick's small neat hand: venison, mutton, butter, all marked *in* in October, and marked *out* in rapid succession, long before the first snow. The ice-house was emptied of meat for the winter by someone who told the keep it was being *sent to the valley.* It was not sent to the valley. The valley, you suspect, never saw it.`,
+        p: `Marrick's tally-board shows far more going out than coming in.`, f: `Numbers, chalk, cold.`, fx_s: { clue: 'stores' }, fx_p: { flag: 'tally_seen' } },
+      c: { label: `Let {partner.name} lower you the rest of the way, and haul on the rope while you swing the lantern into the corners.`, skill: 'flee', diff: 0.14, to: AFTER_LOC,
+        s: `You swing like a pendulum in the cold dark, and the lantern finds it: a glass bottle with a blue wax seal, nudged into a crevice between two blocks. {partner.name} lifts you, and the rope, and the whole business, up the shaft in one steady pull. 'Found something?' {partner.they} ask{partner.s}. 'Maybe,' you say, through chattering teeth.`,
+        p: `The lantern shows you something small and dark. By the time you reach it, you are too cold to feel your fingers.`, f: `The rope swings. The lantern goes out. {partner.name} pulls you up and says nothing, with enormous tact.`,
+        fx_s: { item: 'vial', clue: 'vial' }, fx_p: { item: 'vial', clue: 'vial', cond: 'frostbitten' }, fx_f: { hp: -3 } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.14, to: AFTER_LOC, s: `A bottle, tucked into a crevice between two blocks.`, p: `Something small, in the dark.`, f: `Only ice.`, fx_s: { item: 'vial', clue: 'vial' }, fx_p: { clue: 'vial' } },
+      },
+    },
+
+    {
+      id: 'g4_chapel', ch: 4, bg: 'manor', mus: 'sad', title: 'The Chapel',
+      text: `The Gallowmere chapel is a small stone room with a barrel vault, six pews, and an altar with a faded cloth. A single red lamp burns under the east window. In the second pew, on the right, someone has worn a shallow hollow in the oak, the kind that forms over twenty years of one man sitting in exactly the same place.
+
+Marrick's pew. {partner.name} stands in the doorway, since the pews were built for smaller people, and does not come further in. {if:p.class:cleric|p.class:bard}{partner.They} {partner.has} the look of someone who has sung in rooms like this.{else}{partner.They} seem{partner.s} to feel it is not the place for boots.{/if}`,
+      a: { label: `Search Marrick's pew: the hymnals, the cushion, the underside of the shelf.`, skill: 'inspect', diff: 0.14, to: AFTER_LOC,
+        s: `Behind the third hymnal, in the shelf's cavity, lies a folded paper in Marrick's precise hand, dated the night he died. *If I do not wake, ask Wenna what she saw at midnight. The Doctor holds the almoner's keys, and the Doctor's seal is blue. The books are behind the third panel in the counting-house. Tell the Lady. Tell her I tried.*`,
+        p: `Behind a hymnal, a folded paper, half-eaten by damp. You can read *Wenna* and *blue.*`, f: `Hymnals, dust, and a lot of prayers for a dry roof.`,
+        fx_s: { flag: 'marrick_note', clue: 'witness' }, fx_p: { flag: 'marrick_note' } },
+      b: { label: `Look under the altar cloth. People hide things where they feel safest.`, skill: 'inspect', diff: 0.18, mods: [['class:cleric', 0.06], ['bg:acolyte', 0.06]], to: AFTER_LOC,
+        s: `Under the cloth, a small oilcloth packet. In it, a bundle of receipts bearing a blue wax seal, a cup and a pair of crossed keys, each one marking a sale of winter stores to the Salt Guild factor, each one signed *for the Lady.* Marrick must have been copying them, one by one.`,
+        p: `Under the cloth, a few receipts. The seal on them is blue. The rest is smeared.`, f: `The cloth is clean. The altar is bare. You feel slightly embarrassed.`,
+        fx_s: { clue: 'ledger', flag: 'blue_receipts' }, fx_p: { flag: 'blue_receipts' } },
+      c: { label: `Light a candle, sit in the pew, and let {partner.name} sit with you, for a moment, in the quiet.`, to: AFTER_LOC,
+        s: `You sit. {partner.name} sits beside you, on the floor, because the pew is not an option. For a long time neither of you says anything. Then {partner.name} says, very quietly, 'Do you remember *{partner.sharedMemory}*?' You do. It helps more than it should.`, fx: { hp: 3, bond: 2 } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.14, to: AFTER_LOC, s: `A note behind a hymnal.`, p: `A half-ruined note.`, f: `Nothing.`, fx_s: { flag: 'marrick_note', clue: 'witness' }, fx_p: { flag: 'marrick_note' } },
+        magic: { skill: 'magic', diff: 0.2, to: AFTER_LOC, s: `A flicker: the paper behind the hymnal, hidden from the eye.`, p: `A hint of something hidden.`, f: `A candle-flame, nothing more.`, fx_s: { flag: 'marrick_note', clue: 'witness' }, fx_p: { flag: 'marrick_note' } },
+      },
+    },
+
+    {
+      id: 'g4_tarn', ch: 4, bg: 'blizzard', mus: 'tension', title: 'The Frozen Tarn',
+      text: `Aldane's sentries found the tracks at first light: the long, parallel scores of a sledge, running across the frozen tarn from the keep's back gate to the old boathouse on the far shore, and back again. A sledge that was loaded going out and light coming home. 'Somebody's been carrying things to the boathouse all winter,' he says. 'I'd like to know what.'
+
+The tarn is two hundred yards of grey-green ice. It sings under the wind, a long, low note, like a bow drawn across a bass string. {partner.name} stands at the shore and looks at it for a long time. 'No,' {partner.they} say{partner.s}, with finality. 'Not that way.'`,
+      a: { label: `Rig a drag-sledge, spread the load, and have {partner.name} cross last, on {partner.their} belly.`, skill: 'endure', diff: 0.14, to: 'g4_wolves',
+        s: `It takes half an hour and every plank in the boat-shed. {partner.name} crosses the whole width of the tarn on hands and knees, on a raft of lashed timber, with the ice groaning under every handspan. It is not graceful. It is the single bravest thing you have ever seen. On the far shore, {partner.they} lie{partner.s} face-down in the snow for a minute, and then laugh{partner.s} out loud.`,
+        p: `The ice cracks twice under the raft, but holds. {partner.name} reaches the far shore white-faced and shaking.`, f: `A long crack runs across the ice behind you. {partner.name} goes in to the thigh, and you drag {partner.them} out between you, soaked and swearing.`,
+        fx_s: { bond: 2, flag: 'crossed_together' }, fx_p: { bond: 1, flag: 'crossed_together' }, fx_f: { php: -4, flag: 'crossed_together' } },
+      b: { label: `Run it. A light person on ice crosses fast, and the others go round by the shore.`, skill: 'flee', diff: 0.22, mods: [['height:short', 0.05], ['build:slight', 0.05], ['build:lean', 0.03], ['build:broad', -0.05], ['build:muscular', -0.04]], to: 'g4_wolves',
+        s: `You skim the ice at a dead run, hearing it sing and shift beneath you, and reach the far shore before you have time to be frightened. {partner.name} and Aldane's men follow round the headland an hour later, resentful and out of breath.`,
+        p: `You make it across with the ice cracking twice behind you. You do not look back.`, f: `The ice drops away under one foot. You go in to the knee, then the waist, and scrabble out, frozen and humiliated.`, fx_p: { hp: -2 }, fx_f: { hp: -4, cond: 'frostbitten' } },
+      c: { label: `Take the long way round by the shore: slower, but dry.`, skill: 'endure', diff: 0.18, to: 'g4_wolves',
+        s: `Three hours in knee-deep drifts, along a shoreline that was never meant for walkers. You arrive at the boathouse exhausted and dry, to the evident surprise of the wolves, who had not expected company this soon.`, p: `Three hours of misery. You arrive spent.`, f: `Four hours, a lost boot, and a fall into a snowbank. You arrive frozen and hobbling.`, fx_p: { hp: -2 }, fx_f: { hp: -3, cond: 'frostbitten' } },
+      free: {
+        flee: { skill: 'flee', diff: 0.22, to: 'g4_wolves', s: `You run, the ice sings, you arrive.`, p: `You run, the ice cracks, you arrive.`, f: `You run, and go in.`, fx_f: { hp: -4, cond: 'frostbitten' } },
+      },
+    },
+
+    {
+      id: 'g4_wolves', ch: 4, bg: 'blizzard', mus: 'combat', title: 'The Pack Returns', sfx: 'roar',
+      text: `The boathouse door is open, banging on its hinges in the wind. Around it, in a half-circle in the snow, stand the wolves: a pack you recognise by the scars on the lead one's muzzle. They have been waiting, with the dreadful patience of hungry things, for exactly this: strangers, alone, a long way from a ward-lamp.
+
+{partner.name} steps forward and puts {partner.themself} in front of you, and for a moment, the pack halts. The lead wolf's ears go flat. It is, you think, the first creature in its life to have looked up at something that looked back.`,
+      combat: {
+        enemies: [{ type: 'wolf' }, { type: 'wolf' }, { type: 'wolf' }, { type: 'wolf' }],
+        survive: 5,
+        tactic: [
+          { when: 'class:mage|class:cleric', label: `Light the whole shoreline with a burst of fire, and let the pack remember what fire is.`, skill: 'magic', diff: 0.12, dmg: [8, 14], stun: true, sfx: 'spell', s: `The snow goes orange. The wolves scatter, snarling, and for a precious few seconds the shoreline belongs to you.`, p: `Fire licks the snow. The wolves back off, grudgingly.`, f: `The wind eats the flame before it grows.` },
+          { label: `{partner.name} roars, once, an honest, bone-shaking roar. The pack flinches as one.`, skill: 'intimidate', diff: 0.06, dmg: [8, 14], stun: true, sfx: 'roar', s: `The sound rolls across the tarn and comes back doubled. Two of the three wolves bolt for the trees. The third, the lead one, holds its ground for three heartbeats, and then follows them.`, p: `The pack falters. The lead wolf does not.`, f: `The wolves are hungry enough to be brave.` },
+        ],
+        win: 'g4_boathouse', lose: 'g4_wolves_lost', loseCond: 'frostbitten',
+        winText: `Dawn is a long way off, but the wolves have remembered they have other places to be. The last grey shadow slips into the trees. {partner.name} sits down in the snow with a wolf's teeth-marks in {partner.their} sleeve and the look of someone who has had quite enough of mountain animals.`,
+        loseText: `The pack closes in, and you go down under a weight of fur and cold. The last thing you hear is {partner.name}, very loud, and then the wind drowns even that.`,
+      },
+    },
+
+    {
+      id: 'g4_wolves_lost', ch: 4, bg: 'dungeon', mus: 'sad', title: 'Fire in the Boathouse', rest: true,
+      text: `You wake in the boathouse with a fire at your feet, lit in an old oil-drum, and your boots drying on its rim. {partner.name} sits against the wall with a ragged blanket over {partner.their} shoulders, watching the door like a dog that has lost a fight and does not intend to lose another.
+
+'They went,' {partner.they} say{partner.s}, 'eventually.' You do not ask how. {partner.They} {partner.has} the look of someone who has said a few unflattering things to a pack of wolves at some length. 'Eat something,' {partner.they} add{partner.s}, and hand{partner.s} you half a cold pasty with great ceremony.`,
+      a: { label: `Eat. Thank {partner.name}. Then get on with it.`, to: 'g4_boathouse', s: `It is the best cold pasty of your life.`, fx: { bond: 1 } },
+      b: { label: `Ask {partner.name} what {partner.they} {partner.was} thinking, standing alone against a pack.`, to: 'g4_boathouse', s: `'That you were behind me,' {partner.they} say{partner.s}. It is not an answer. It is, you realise, the entire answer.`, fx: { bond: 2 } },
+      c: { label: `Warm your hands and plan the next hour.`, to: 'g4_boathouse', s: `The fire is good. The plan is short.` },
+    },
+
+    {
+      id: 'g4_boathouse', ch: 4, bg: 'dungeon', mus: 'tension', title: 'The Old Boathouse',
+      text: `The boathouse is a long, low shed on rotting piles, with a slipway full of ice and the ribs of a boat nobody has launched in twenty years. Someone has been using it. The cobwebs are broken at the door. A lean-to stove has been lit, and recently. A sledge stands against the back wall, its runners glossy from use.
+
+And in the stove, under a drift of ash, lie the charred remains of a bundle of papers. Most of it is cinders. But a few sheets have lain at the bottom of the stove, protected by the heap above, and have only browned.`,
+      a: { label: `Lift out the survivors, one by one, and read them.`, skill: 'inspect', diff: 0.14, mods: [['trait:patient', 0.05], ['bg:scholar', 0.05]], to: 'g4_bribe',
+        s: `Receipts. A dozen, half-burned, each marking a sale of the keep's winter stores to the Salt Guild factor, each stamped with a blue wax seal, a cup and a pair of crossed keys, each signed *for the Lady,* in a small, crisp hand you have seen, in a notebook, on a bench, in a glasshouse. Whoever kept the almoner's keys was the only one who could have sold the stores.`,
+        p: `You rescue three sheets. Blue wax. Receipts. Part of a signature.`, f: `The paper crumbles to ash in your fingers, and with it, whatever the stove was hiding.`,
+        fx_s: { clue: 'stores', flag: 'blue_receipts' }, fx_p: { flag: 'blue_receipts' } },
+      b: { label: `Look over the sledge and the stove. Who has been here, and how often?`, skill: 'inspect', diff: 0.12, to: 'g4_bribe',
+        s: `Two sets of footprints, one booted, one in a neat, narrow, indoor shoe, a shoe made for wooden floors and hearth-rugs, not for snow. The narrow prints go between the sledge and the stove and back, many times, and are very small. Whoever has been doing this has been doing it by themselves, on a sledge, and did not have the strength to do it quickly.`,
+        p: `Two sets of tracks: one booted, one smaller.`, f: `Footprints, many and muddled.`, fx_s: { flag: 'small_prints' }, fx_p: { flag: 'small_prints' } },
+      c: { label: `Take the sledge. If Aldane wants proof, here is the proof of a long winter's work.`, to: 'g4_bribe',
+        s: `{partner.name} drags the sledge back across the ice behind {partner.them} like a toy. Aldane meets you at the north gate, takes one look at it, and says nothing for a very long time.`, fx: { flag: 'sledge_taken', bond: 1 } },
+      free: {
+        inspect: { skill: 'inspect', diff: 0.14, to: 'g4_bribe', s: `Receipts, tracks, ash.`, p: `A little, nothing more.`, f: `Ash.`, fx_s: { clue: 'stores', flag: 'blue_receipts' } },
+      },
+    },
+
+    {
+      id: 'g4_bribe', ch: 4, bg: 'manor', mus: 'tension', title: 'An Offer in the Gallery',
+      text: `It is past midnight when you return. The keep is silent. The gallery of portraits is lit by a single lamp, and in the pool of its light, seated on a bench with her hands folded and a small velvet bag in her lap, sits Doctor Brandt.
+
+'I wondered when you would be back,' she says. {if:flag:brandt_suspicious}Her voice is very even. 'I notice my surgery has been disturbed. I am not a woman who minds a search. I am a woman who minds *clumsiness.*'{else}Her voice is very even. 'You have been working hard, and I admire hard work.'{/if} She does not rise. 'I thought we might talk, as sensible people.'
+
+She puts the velvet bag on the bench between you. It clinks. 'Do you know what a winter without stores does to a valley?' she says. 'I do. I have buried the children. Sit down.'`,
+      a: [
+        { when: 'mot:wealth|flaw:greedy', label: `Open the bag. Listen. It is, after all, a great deal of money.`, to: 'g4_eve',
+          s: `A hundred gold crowns, and a note of hand against the Lady's silver. 'I never touched a hair of that old man's head,' she says, smoothly. 'But a truth may be told badly or well, and a keep may be saved or lost. Be sensible.' You count it twice. {partner.name} watches you count it, and says nothing, and the nothing is worse than a word.`, fx: { flag: 'bribed', bond: -2 } },
+        { label: `Slide the bag back across the bench. 'No.'`, to: 'g4_eve',
+          s: `She takes the bag back without a flicker. 'A pity,' she says, mildly. 'A very great pity.' She rises, and looks, for a moment, genuinely sorry. 'Goodnight.' You do not sleep.`, fx: { flag: 'refused_bribe', bond: 1 } },
+      ],
+      b: { label: `Smile, and play along. Say you might be persuaded, and let her talk.`, skill: 'trick', diff: 0.26, mods: [['trait:cunning', -0.06], ['trait:charming', -0.05], ['class:bard', -0.05], ['class:rogue', -0.04], ['flag:brandt_suspicious', 0.1]], to: 'g4_eve',
+        s: `She takes the bait in the end, as clever people sometimes do, by being too clever. 'The old man was going to read the books to the Lady,' she says, softly. 'A week more and I could have put it all right. He would not wait a week.' She stops. Her eyes have gone very still. 'I should not have said that.' 'No,' you say. 'You should not.' She smiles, thinly. 'Prove it.'`,
+        p: `She says a little more than she meant to, and a good deal less than you would like.`, f: `'You are a very poor liar,' says the Doctor, gently, and takes her bag, and leaves.`,
+        fx_s: { flag: 'brandt_slip', bond: 1 }, fx_p: { flag: 'brandt_hint' } },
+      c: { label: `Tell her what you think she is, to her face, and watch what she does.`, skill: 'intimidate', diff: 0.28, mods: [['trait:honorable', -0.05], ['mot:justice', -0.06], ['voice:commanding', -0.05]], to: 'g4_eve',
+        s: `She does not flinch, quite. But her hands, which have been still the whole evening, tighten on the velvet. 'Very bold,' she says. 'Very loud. And very, very short of proof.' She rises. 'Dawn, then,' she says. 'We shall see who is believed.'`, p: `She listens, thin-lipped, and leaves without a word.`, f: `'How tiresome,' says Doctor Brandt, and walks away.`,
+        fx_s: { flag: 'brandt_shaken' }, fx_p: { flag: 'brandt_hint' } },
+      free: {
+        trick: { skill: 'trick', diff: 0.28, to: 'g4_eve', s: `You nod, and hum, and she tells you more than she meant to.`, p: `She tells you a little.`, f: `She sees through it.`, fx_s: { flag: 'brandt_slip' }, fx_p: { flag: 'brandt_hint' } },
+        persuade: { skill: 'persuade', diff: 0.3, to: 'g4_eve', s: `She wavers, for an instant, and a very little of the truth slips out.`, p: `She tells you nothing, but her eyes tell you something.`, f: `She smiles and leaves.`, fx_s: { flag: 'brandt_slip' }, fx_p: { flag: 'brandt_hint' } },
+      },
+    },
+
+    {
+      id: 'g4_eve', ch: 4, bg: 'manor', mus: 'sad', title: 'The Last Night',
+      text: `You do not sleep. Nobody in Gallowmere does. The Lady has sent word through Hesper, who delivers it in a whisper, wide-eyed: at dawn, in the great hall, with the whole household present, the books will be read and a name will be said. 'Whatever you have,' the message ends, 'bring it. Whatever you do not have, find.'
+
+You and {partner.name} sit up in the cold window-seat of your room, a blanket across both your knees. The tarn is a long grey blade under the moon. {if:rel:romantic}{partner.They} {partner.has} an arm round you, the kind of arm that has stopped needing to ask.{elif:rel:sibling}{partner.They} {partner.has} been awake as long as you have, and neither of you has said so.{elif:rel:sworn}{partner.They} sit{partner.s} very straight beside you, the way you did at the start of every watch you ever took together.{else}{partner.They} {partner.has} been quiet for an hour, which, for {partner.them}, is a speech.{/if}
+
+You came here because someone asked. You have stayed because you *could.* {if:fear:alone}The thought of losing the one person who has stood beside you through all this settles in your chest like a stone.{elif:fear:failure}If you are wrong tomorrow, someone innocent will pay for it, and you will have to live with having been so sure.{elif:fear:betrayal}Somebody in this keep smiled at you across a dinner-table and meant nothing by it. The memory is a splinter.{else}Every shadow on the wall looks like a witness.{/if}`,
+      a: { label: `Go over the whole case with {partner.name}, slowly, from the first letter to the last button.`, skill: 'inspect', diff: 0.1, mods: [['trait:curious', -0.05], ['trait:patient', -0.05], ['bg:scholar', -0.05]], to: 'g5_gather',
+        s: `You lay it out between you in the dark, thread by thread, and {partner.name} asks the question you had not thought to ask, and then another. By two in the morning the shape of it is clear, and so are the gaps. 'We know what we can prove,' {partner.they} say{partner.s}. 'That is enough to be going on with.'`,
+        p: `You go over it twice. The shape is clearer, but not whole.`, f: `You go over it in circles until the candle burns down.`,
+        fx_s: { flag: 'case_rehearsed', bond: 1 }, fx_p: { flag: 'case_rehearsed' } },
+      b: { label: `Talk about what you will do if you are wrong, or if the keep does not believe you.`, to: 'g5_gather',
+        s: `'Then we are wrong,' {partner.name} says, after a long while. 'And we say so. And we try again.' It is not comfort. It is something better. You think of {partner.met}, and of how you came through that, and you sleep, at last, for an hour, with your head on a shoulder like a hill.`, fx: { bond: 2, hp: 3, flag: 'talked_it_out' } },
+      c: { label: `Wake Aldane, Wenna and Perrin, one by one, and make sure they will be in the hall and will listen.`, skill: 'persuade', diff: 0.16, mods: [['flag:aldane_ally', -0.08], ['flag:wenna_friend', -0.06], ['flag:perrin_cleared', -0.04], ['flag:perrin_caught', -0.05]], to: 'g5_gather',
+        s: `It takes the better part of the night. Aldane agrees at once, gruffly. Wenna wipes her hands and says she will say what she saw, to anyone, to the King. Even Perrin, very pale, nods. 'I was a fool,' he mumbles. 'Let me be a useful one.' You return to your room with the first grey light.`,
+        p: `Aldane and Wenna agree. Perrin hides in his bedclothes. Two out of three is more than you feared.`, f: `Nobody wants to be woken, and nobody wants to be involved.`,
+        fx_s: { flag: 'allies_rallied', bond: 1 }, fx_p: { flag: 'allies_rallied' } },
+    },
+  ], 'gallowmere');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* js/story/gallowmere/g5.js */
+/* The Winter Guests of Gallowmere, chapter 5: The Reckoning at Dawn.
+   Everything you did now matters: clues found, people trusted, the partner's standing, the bond. Five endings. */
+(function (g) {
+  'use strict';
+  // the accusation: enough proof wins outright, some proof needs a final push, none loses the room
+  const NAME_HER = [['clues>=5', 'g5_proof'], ['clues>=3', 'g5_pressed'], ['', 'g5_cleared']];
+  // after the confession: how close you and your partner still are decides the ending
+  const AFTER_CONFESSION = [['bond>=12', 'end_thaw'], ['', 'end_verdict']];
+
+  g.RPG.addScenes([
+    {
+      id: 'g5_gather', ch: 5, start: true, bg: 'manor', mus: 'tension', title: 'The Reading',
+      text: `Dawn. The great hall of Gallowmere, every candle lit, every bench full. The household has come to hear the books read and a name said, and has dressed for it, as people do for a hanging or a wedding. Perrin, in a borrowed coat, grey with sleeplessness. Wenna, with her hands knotted in her apron. Hesper at her elbow. Captain Aldane at the door, sabre sheathed, face like a locked chest. {if:flag:lady_weak}The Lady has been carried down in a chair, wrapped in furs, her skin the colour of candle-wax.{else}The Lady sits at the head of the table, small and straight and iron-eyed, her cane across her knees.{/if}
+
+And Doctor Brandt, in her grey wool coat, buttoned to the throat, hands folded. She looks entirely at ease. She nods to you, as to a colleague.
+
+'We are met,' says the Lady, 'to say what happened to my steward.' She looks at you. 'You have had four days. Speak.'`,
+      a: { label: `Stand, and speak. You are {player.name}, and you have a case to make.`, to: 'g5_accuse',
+        s: `{if:voice:commanding}Your voice fills the hall without effort, and the hall falls silent.{elif:voice:soft}You speak softly, and the whole room leans in to hear you.{elif:voice:rasping}Your rasping voice carries to the back of the hall, and nobody breathes.{elif:voice:warm}Your warm voice settles over the room like a hand on a shoulder.{else}You speak plainly, and people listen.{/if}`,
+      },
+      b: { label: `Let {partner.name} stand beside you. Say nothing, until the room has had time to look.`, to: 'g5_accuse',
+        s: `{partner.name} rises, and keeps rising, until the hall has to tilt its head back to see. The silence is not fear. It is the other thing, the one people feel in the presence of a lighthouse. In the corner, you see the Doctor's hands, for the first time, move.`, fx: { flag: 'presence_used', bond: 1 } },
+      c: [
+        { when: 'flag:aldane_ally|flag:aldane_truce', label: `Ask Captain Aldane to speak first. He has earned the right to be heard.`, to: 'g5_accuse',
+          s: `Aldane steps forward, and the room goes quiet, because they have never seen him do it unasked. 'I was wrong,' he says. 'I arrested the wrong person, once. I will not stand by while it is done twice.' It is not a long speech, and not a graceful one, and it counts for more than either.`, fx: { flag: 'aldane_spoke', bond: 1 } },
+        { label: `Look round the room, one face at a time, before you open your mouth.`, to: 'g5_accuse',
+          s: `Perrin looks away. Wenna does not. Aldane's face is a locked chest. The Doctor meets your eyes and does not blink. You note it all, and you start.` },
+      ],
+    },
+
+    {
+      id: 'g5_accuse', ch: 5, bg: 'manor', mus: 'tension', title: 'A Name',
+      text: `The room waits. You have a corpse, a closed door, a dead man's fist, and four days of snow behind your eyes. {if:clues>=6}You have, you think, nearly all of it.{elif:clues>=4}You have most of it, and the gaps are small.{elif:clues>=2}You have pieces, and not yet the whole.{else}You have far less than you had hoped.{/if}
+
+{if:mot:justice}You have wanted, all your life, to see wrongdoers answer for their deeds. This is the moment.{elif:mot:protect}You came to protect the helpless, and tonight the helpless are in this room.{elif:mot:revenge}Somebody wanted a dead man silent. You intend to make them regret it.{elif:mot:knowledge}You came to uncover what the world hides. It has hidden a great deal here.{elif:mot:wealth}There is a velvet bag of gold in this keep with your name on it, if you wanted it. {if:flag:bribed}You took it.{else}You did not.{/if}{else}You came because the Lady asked. You stay because you cannot leave.{/if} {partner.name} stands at your shoulder. {if:flag:partner_suspected}{partner.They} {partner.has} been called a murderer in this hall, once. {partner.They} do{partner.es} not look at anyone.{else}{partner.They} {partner.is} the steadiest thing in the room.{/if}
+
+'Well?' says the Lady, very quietly. 'Who?'`,
+      a: { label: `Name the physician. Doctor Brandt.`, to: NAME_HER,
+        s: `The words fall into the silence like stones into a well, and you hear them land.` },
+      b: [
+        { when: 'flag:perrin_debt', label: `Name Perrin Gallowmere: the debts, the quarrel, the flight in the night.`, to: 'g5_wrong', s: `Perrin goes white. 'No,' he says. 'No, no.'` },
+        { when: 'flag:aldane_cold|flag:aldane_wage', label: `Name Captain Aldane: the keys, the quarrel over wages, the night on the wall.`, to: 'g5_wrong', s: `Aldane does not move. 'I see,' he says, very evenly.` },
+        { label: `Name Wenna the cook. She carried the cup.`, to: 'g5_wrong', s: `Wenna drops her apron. Hesper screams.` },
+      ],
+      c: [
+        { when: 'flag:bribed', label: `Say nothing. The Doctor's silver has already spoken for you.`, to: 'g5_silence', s: `Your mouth is dry. {partner.name} does not look at you.`, fx: { bond: -2 } },
+        { label: `Say you are not certain yet, and ask the Lady for more time.`, to: 'g5_cleared', s: `The Lady's face does not change. The Doctor's does, very slightly. It is relief.`, fx: { flag: 'stalled' } },
+      ],
+    },
+
+    {
+      id: 'g5_proof', ch: 5, bg: 'manor', mus: 'boss', title: 'Everything in Order',
+      text: `You lay it out in order, as you would for a court, and the hall hears every word.
+
+{if:flag:clue_foxglove}Marrick did not die of cold. He died of foxglove, in a dose no physician gives, in a cup that left Wenna's hands clean.{/if} {if:flag:clue_ice}The larder was not barred by a strong arm. The door was frozen shut with water poured from a spout, patiently, by someone with a kettle and no strength to spare. Nobody in this keep who was ever seen to lift a thing is the one you want.{/if} {if:flag:clue_button}You hold up the button from the dead man's fist: black horn, pewter ring. {if:flag:clue_coat}You lay it beside the one on the Doctor's greatcoat, freshly sewn in brown thread on a black coat, and the match is exact.{/if}{/if} {if:flag:clue_vial}The bottle from the ice-house: blue wax, the surgery's, not the Lady's green.{/if} {if:flag:clue_witness}Wenna, white and shaking, stands and says what she saw: a lantern and a kettle in the north passage, near midnight, carried by the Doctor.{/if} {if:flag:clue_ledger}And Marrick's own ledger: the winter stores sold off all autumn, on receipts signed *for the Lady* in a hand that is not hers.{/if} {if:flag:clue_stores}The granary stands half empty. The valley will starve by February.{/if} {if:flag:brandt_slip}And you repeat, word for word, what the Doctor said to you in the gallery at midnight.{/if}
+
+The silence that follows is not a long one. It ends when the Doctor stands.`,
+      a: { label: `Meet her eyes. Say it again, plainly: 'You killed him.'`, to: 'g5_fight',
+        s: `Doctor Brandt looks at you for a long time. Then she looks at the Lady, who has not moved. Then, with an odd, tidy dignity, she unbuttons her gloves, finger by finger, and lays them on the table. 'I did it for this keep,' she says. 'All of it.' And she reaches into her coat.`, fx: { flag: 'proof_given' } },
+      b: { label: `Step in front of the Lady, before the Doctor can reach her.`, to: 'g5_fight', s: `You move before you think. {partner.name} moves with you, and there is a brief and extraordinary moment when the Doctor discovers how much room a very large person can take up in a hall.`, fx: { flag: 'proof_given', bond: 1 } },
+      c: { label: `Nod to Aldane. Let the hall see who is on the right side of the door.`, to: 'g5_fight', s: `Aldane draws the sabre at last, and the whole hall hears it clear its scabbard. The Doctor smiles, thinly. 'Such a lot of steel,' she says, 'for a woman with a kettle.'`, fx: { flag: 'proof_given' } },
+    },
+
+    {
+      id: 'g5_pressed', ch: 5, bg: 'manor', mus: 'tension', title: 'Not Quite Enough',
+      text: `You lay out what you have, and it is good, and it is not quite enough. You can see it in the faces: Perrin's, hopeful; Wenna's, torn; Aldane's, unreadable; the Lady's, heavy-lidded and listening. The Doctor stands very still, with her hands folded, and lets you finish.
+
+'A kettle,' she says gently. 'A button. A bottle. All very suggestive, and all very circumstantial.' She looks round the room. 'I wonder, does anyone here truly believe I would harm a patient?'
+
+It is the moment. You have one chance to tip the hall.`,
+      a: [
+        { when: 'flag:brandt_slip', label: `Repeat what she told you in the gallery, word for word, in front of everyone.`, skill: 'persuade', diff: 0.1, to_s: 'g5_fight', to_p: 'g5_fight', to_f: 'g5_cleared',
+          s: `The Doctor goes grey. 'I said that,' she says slowly, 'in private. To a person who offered me a hearing.' She looks, quite suddenly, tired. 'Yes. All right.' She unbuttons her gloves.`, p: `A hush, and half a nod. It is enough to move her, though not to break her.`, f: `'A private conversation,' says the Doctor, 'and a very imaginative memory.' The hall exhales, uncertain.`, fx_s: { flag: 'proof_given' }, fx_p: { flag: 'proof_given' } },
+        { when: 'flag:clue_witness|flag:clue_ice', label: `Press on the kettle and the lantern: one witness, one door, one night.`, skill: 'persuade', diff: 0.22, mods: [['flag:wenna_friend', -0.06], ['flag:aldane_spoke', -0.06], ['flag:presence_used', -0.04], ['flag:case_rehearsed', -0.05]], to_s: 'g5_fight', to_p: 'g5_fight', to_f: 'g5_cleared',
+          s: `You fit the pieces together out loud, and halfway through you see Aldane's eyes narrow, and Wenna's go wide. 'The kettle,' says Wenna, in a small voice. 'I *said.*' The hall turns. The Doctor's mask, at last, slips.`, p: `It lands, if not cleanly. The Doctor's eyes go to the door, then to {partner.name}, and she does not run.`, f: `'Very pretty,' says the Doctor. 'Very theatrical.' The room is not convinced either way.`, fx_s: { flag: 'proof_given' }, fx_p: { flag: 'proof_given' } },
+        { label: `Make your case again, from the beginning, more slowly.`, skill: 'persuade', diff: 0.34, mods: [['flag:aldane_spoke', -0.06], ['flag:lady_told', -0.06], ['trait:charming', -0.05], ['voice:commanding', -0.05]], to_s: 'g5_fight', to_p: 'g5_fight', to_f: 'g5_cleared',
+          s: `It is a better speech the second time. Somewhere in the middle, you notice that the Doctor has stopped smiling.`, p: `A fraction better. The room leans, but only a little.`, f: `The room is tired of you.`, fx_s: { flag: 'proof_given' }, fx_p: { flag: 'proof_given' } },
+      ],
+      b: { label: `Let {partner.name} step out from behind you, and stand across the table from the Doctor, quite still.`, skill: 'intimidate', diff: 0.2, mods: [['flag:presence_used', 0.04], ['flag:brandt_shaken', -0.08], ['trait:stoic', -0.03]], to_s: 'g5_fight', to_p: 'g5_fight', to_f: 'g5_cleared',
+        s: `{partner.name} does nothing at all, and does it magnificently. The Doctor has faced down fevers, plagues and bad news for thirty years. She has never been looked at like this. Her composure goes, bit by bit, like a coat coming off. 'Take it away,' she says, hoarsely. 'Take it *away.*'`, p: `The Doctor holds, for a long time, and then, very slightly, breaks. It is not a confession. It is a flinch.`, f: `'How theatrical,' says the Doctor, steadily, though her knuckles are white. 'I am not afraid of you.' She may even mean it.`,
+        fx_s: { flag: 'proof_given', bond: 1 }, fx_p: { flag: 'proof_given' } },
+      c: { label: `Lay down the button, the vial, anything you have, on the table in front of the Lady. Let her judge.`, skill: 'inspect', diff: 0.24, mods: [['flag:lady_told', -0.1], ['item:button', -0.05], ['item:vial', -0.05], ['item:ledger', -0.05]], to_s: 'g5_fight', to_p: 'g5_fight', to_f: 'g5_cleared',
+        s: `The Lady looks at each in turn. Her fingers move over the button, the vial, the half-burned receipt. When she looks up, her face is very old, and very clear. 'Ysolde Gallowmere,' she says, 'has been a fool for a very long time.' The Doctor stiffens.`, p: `The Lady studies it all. 'It is not nothing,' she says, in a terrible voice. 'It is not enough, but it is not nothing.'`, f: `'Pretty trinkets,' says the Lady, tiredly. 'I am sorry. I needed more.'`, fx_s: { flag: 'proof_given' }, fx_p: { flag: 'proof_given' } },
+    },
+
+    {
+      id: 'g5_fight', ch: 5, bg: 'manor', mus: 'boss', title: 'For This Keep', sfx: 'clash',
+      text: `What comes out of the Doctor's coat is not a pistol. It is a long, thin, ugly blade, a surgeon's, and a small glass flask stoppered in blue wax. 'I buried the children,' she says, and her voice has gone strange and level. 'Every winter. Every single one. I will not bury them for a *ledger.*'
+
+The hall erupts. Benches go over. Wenna drags Hesper under the table. Perrin makes a sound like a kicked dog. The Lady does not move at all. And the Doctor, small and grey and terrible, comes round the table with the knife held low, and the flask in the other hand, towards the one person in the room who can prove it.`,
+      combat: {
+        enemies: [{ type: 'brandt' }],
+        tactic: [
+          { when: 'flag:aldane_ally|flag:aldane_spoke', label: `Aldane drives his shield into her knife-arm and pins it against the table.`, skill: 'force', diff: 0.1, one: true, dmg: [14, 20], stun: true, sfx: 'clash', s: `The Captain moves with a soldier's speed, and the knife hits the flagstones. 'I have you,' he grunts. 'Do what you need to.'`, p: `Aldane catches her arm, and she drives an elbow into his ribs, but the knife is loosened.`, f: `She twists clear of the Captain's shield, and he is left clutching at air.` },
+          { label: `{partner.name} takes the knife-arm in one hand, and the flask in the other, and holds both.`, skill: 'force', diff: 0.08, one: true, dmg: [14, 20], stun: true, sfx: 'crit', s: `{partner.name} closes a hand round her wrist and a second round the flask, quite delicately, as one might take a toy from a child. The Doctor, for the first time in the whole four days, screams.`, p: `{partner.name} gets the knife-hand and loses the flask, which shatters on the flags in a hiss of caustic vapour.`, f: `She slips the grip, slashes, and cuts {partner.name}'s forearm to the bone.` },
+        ],
+        win: 'g5_confession', lose: 'g5_lost', loseCond: 'burned',
+        winText: `The knife rings on the flags. The Doctor falls to her knees in the middle of the hall, small and old, with her hands open on her thighs, and the whole of Gallowmere looks down at her. Nobody says a word. Aldane takes the flask very carefully from {partner.name}'s hand.`,
+        winFx: { flag: 'brandt_caught' },
+        loseText: `The flask bursts at your feet. The room turns white, then red, then goes out like a lamp.`,
+      },
+    },
+
+    {
+      id: 'g5_lost', ch: 5, bg: 'manor', mus: 'sad', title: 'Smoke and Salt', rest: true,
+      text: `You wake on a bench in the great hall with a wet cloth on your face and the smell of caustic salts in your throat. {partner.name} is crouched beside you, one forearm bandaged, the other hand gentle on your shoulder. 'You are all right,' {partner.they} say{partner.s}. 'You are all right.'
+
+The Doctor has not run. She stands in the middle of the hall, hemmed in by Aldane and three of his guards, with her knife on the flags and her chin up, as if everything that has happened were something she had planned. The Lady's voice, from the head of the table, is quite calm. 'Again,' she says. 'When you are ready.'`,
+      a: { label: `Get up. Finish it.`, to: 'g5_fight', s: `Your head spins. Your hands are steady. You stand.`, fx: { flag: 'second_try' } },
+      b: { label: `Let {partner.name} help you up, and take the first step together.`, to: 'g5_fight', s: `{partner.name} lifts you as if you were a coat, and sets you on your feet, and does not let go until you are steady.`, fx: { bond: 1, flag: 'second_try' } },
+      c: { label: `Breathe. Count to ten. Then finish it.`, to: 'g5_fight', s: `Ten. Nine. Eight. You do not quite reach one.`, fx: { flag: 'second_try' } },
+    },
+
+    {
+      id: 'g5_confession', ch: 5, bg: 'manor', mus: 'sad', title: 'For the Valley',
+      text: `They sit her in a chair by the fire, because she is old, and because nobody quite knows what else to do. For a long time she says nothing. Then, to the fire, in a flat voice, she tells it.
+
+'The Lady's husband left a debt. The Salt Guild would have taken the keep at midsummer. I sold the grain to buy a year. Only a year. By spring I would have put it right.' She turns her bare hands over. 'Marrick found the books. He would not wait. He would not even wait a *week.* I thought: one night. One night, and I could have saved everyone.' Her mouth twists. 'I have never killed anything in my life. I have only ever tried to keep things alive. It is a surprising thing to learn about yourself.'
+
+{if:flag:lady_weak}The Lady, from her chair, has not taken her eyes off the Doctor once. 'Mirelle,' she says. 'Mirelle. I would have given you the keep.'{else}The Lady looks at her, and the old, iron face is grey with grief. 'Mirelle,' she says. 'I would have given you the keep, if you had only asked.'{/if}`,
+      a: { label: `Say nothing. Let her have her moment.`, to: AFTER_CONFESSION, s: `The fire pops. The snow, outside, has stopped.`, fx: { flag: 'let_her_speak' } },
+      b: { label: `Ask the Lady what is to be done. It is her keep, and her friend.`, to: AFTER_CONFESSION, s: `'The assize,' says the Lady, after a long time. 'In spring. And a letter to the valley, to say what it was, and who.' It is neither mercy nor cruelty. It is, perhaps, justice.`, fx: { flag: 'lady_decides', bond: 1 } },
+      c: { label: `Tell her you are sorry, and that it was not for nothing. The valley will be fed.`, to: AFTER_CONFESSION, s: `She looks up at you, and for an instant she is only a tired old woman who wanted something very badly. 'Thank you,' she says. It is the only word she speaks for the rest of the day.`, fx: { flag: 'showed_mercy', bond: 1 } },
+    },
+
+    {
+      id: 'g5_cleared', ch: 5, bg: 'manor', mus: 'sad', title: 'Reasonable Doubt',
+      text: `{if:flag:stalled}You ask for more time, and the Lady, after a long silence, gives it. It is the worst thing you could have done.{else}You name her, and it is not enough, and you can feel it go wrong in the room like a stair that is not there.{/if}
+
+The Doctor rises. She is entirely calm. 'I have served this house for thirty years,' she says. 'I have sat at every deathbed it has had. I am sorry that the grief of this week has made you see murderers in every kindness.' She turns to the hall. 'I forgive you. I forgive you both.' She looks at {partner.name}, gently. 'Even you.'
+
+Nobody says anything, and the not-saying turns, slowly, from silence into a verdict. Aldane's eyes go to the floor. Wenna looks at her hands. The Lady, who asked you here because she was afraid, does not look at anyone. When the road opens, two days later, nobody comes to see you off.`,
+      a: { label: `Go. There is nothing else you can do here.`, to: 'end_unproven', s: `You pack in silence. {partner.name} carries both bags, without being asked.` },
+      b: { label: `Go, but keep the button, the vial, and every scrap you found. One day, somebody will ask.`, to: 'end_unproven', s: `You pack in silence, and wrap the evidence in oilcloth, and say nothing to anyone.`, fx: { flag: 'kept_evidence' } },
+      c: { label: `Go, and make sure the Lady, at least, has your direction.`, to: 'end_unproven', s: `You leave a folded note on her pillow with an address in the lowlands. It is not much of a lifeline. It is what you have.`, fx: { flag: 'left_address' } },
+    },
+
+    {
+      id: 'g5_wrong', ch: 5, bg: 'manor', mus: 'tension', title: 'The Wrong Name',
+      text: `{if:flag:perrin_debt}Perrin Gallowmere.{elif:flag:aldane_cold|flag:aldane_wage}Captain Aldane.{else}Wenna the cook.{/if} You say the name, and the room turns. It is a terrible thing to watch: a household remembering that it has been afraid for four days, and being offered, at last, someone to be afraid *of.*
+
+{if:flag:perrin_debt}Perrin tries to speak. His voice cracks, and nobody waits to hear what he says. The debts, the quarrel, the flight in the night: every pebble you pointed to is a stone in somebody's hand.{elif:flag:aldane_cold|flag:aldane_wage}Aldane lowers his sabre onto the table, hilt first, and says only, 'I see.' His guards do not know whose order to follow. For a moment the keep hangs on the edge of something very ugly.{else}Wenna drops her apron. Hesper screams. And a roomful of people who have eaten her bread for a decade cannot, for a moment, decide whom to believe.{/if}
+
+Across the hall, Doctor Brandt looks down at her folded hands, and lets out, very quietly, a long, long breath.`,
+      a: { label: `Realise, too late, what you have done.`, to: 'end_wrongrope', s: `Your mouth goes dry. {partner.name} puts a hand on your shoulder, and it is not a comfort.` },
+      b: { label: `Try to take it back. It is too late.`, to: 'end_wrongrope', s: `You open your mouth, and nothing you say can be heard over the noise.` },
+      c: { label: `Stand your ground. You have said it. You cannot unsay it.`, to: 'end_wrongrope', s: `The only thing worse than being wrong is being wrong *loudly.* You find, to your shame, that you are doing both.` },
+    },
+
+    {
+      id: 'g5_silence', ch: 5, bg: 'manor', mus: 'sad', title: 'What the Silver Bought',
+      text: `You say nothing. You stand in the great hall of Gallowmere with a velvet bag in your coat pocket, and you say nothing at all, and the silence stretches.
+
+The Lady waits. The household waits. Aldane waits, with his hand on his sabre. And at the back of the hall, Doctor Brandt, in her grey coat, lets her eyes close for one second, and opens them again, and does not smile, because she is too well-bred to.
+
+{partner.name} has not moved. {partner.They} {partner.is} looking at you, and {partner.their} face is quite empty, which is how you know that it is not.`,
+      a: { label: `Say it was a misunderstanding, and that you were mistaken to come.`, to: 'end_silence', s: `The words are small, and they taste of metal.` },
+      b: { label: `Look at the floor. Let it end.`, to: 'end_silence', s: `The floor has a long, pale grain. You study it for a very long time.` },
+      c: { label: `Open your mouth. Close it. Say nothing.`, to: 'end_silence', s: `The moment goes by. You feel it go.` },
+    },
+
+    {
+      id: 'end_thaw', ch: 5, bg: 'mountains', mus: 'victory', title: 'The Thaw', ending: { id: 'thaw', title: 'The Thaw', tone: 'victory' },
+      text: `The thaw comes on the sixth morning, all at once: a drip, then a trickle, then the whole mountain running with water and light. The ward-lamps are put out, because there is no longer anything to ward against. The road opens down the valley like a ribbon unrolled.
+
+Doctor Brandt goes down it first, in a closed cart, with Aldane riding beside her and the Lady's letter in his coat. {if:flag:showed_mercy}She asked to speak to you before she left, and said only *the children,* and you said *I will see to it,* and meant it.{elif:flag:lady_decides}The assize will sit in spring. The Lady will give evidence herself, in a chair, in furs, and nobody will dare look at her.{else}The keep does not watch her go. It is too busy doing arithmetic.{/if} The Salt Guild's factor is sent a very short letter. The valley is fed, by hand, from the keep's own pantry, a sack at a time, until the first green.
+
+{if:flag:partner_defended}Nobody in Gallowmere now speaks of {partner.name} as anything but *the one who held the door.*{else}Nobody in Gallowmere will say aloud that they were afraid of {partner.name}. Hesper will say it for them, loudly, to anyone who asks, and then add that she has never felt safer in her life.{/if} Wenna presses a pasty into each of your hands, twice, and weeps on {partner.name}'s sleeve. Perrin, stone-cold sober and shaking, offers to learn the accounts. Aldane, at the gate, says, 'If you ever need a keep.' He stops. 'You have one.'
+
+{if:rel:romantic}You walk down the thawing road hand in hand, {partner.name}'s shadow stretching a good deal longer than yours, and you think of {partner.met}, and how far the two of you have come since.{elif:rel:sibling}You walk down the thawing road in step, the way you have done since you were small, and {partner.name} says, without looking at you, 'You were right.' You treasure it. You will bring it up for years.{elif:rel:sworn}You walk down the thawing road shoulder to shoulder, as you have since the day you swore it, and neither of you says what you both are thinking, which is that it has never been more true.{else}You walk down the thawing road side by side, and for the first time in four days you let yourself laugh, and {partner.name} laughs with you, because there is nothing else in the world to do.{/if} {if:flag:talked_it_out}On the last night, you talked about what you would do if you were wrong. You were not. It still mattered.{/if}
+
+*{partner.sharedMemory}.* You think of it at the bottom of the pass, and {partner.name} begins, quite unprompted, to tell the story. {if:flag:lady_saved}Behind you, in a high window, a small grey-haired woman lifts her cane in salute.{/if}
+
+*The Thaw.* The valley will eat. The keep will mend. And the Greywether road, which closes every winter behind every guest, will open, in spring, to anyone who needs it.`,
+    },
+
+    {
+      id: 'end_verdict', ch: 5, bg: 'mountains', mus: 'sad', title: 'A Hard Peace', ending: { id: 'verdict', title: 'A Hard Peace', tone: 'sad' },
+      text: `The assize will sit in spring. The Doctor goes down the thawing road in a closed cart, with Aldane riding beside her, and nobody in Gallowmere comes out to watch. The keep is saved, in the narrow sense that it will still be standing in a month. The valley will be fed, in the narrow sense that someone will count the sacks. It is a hard peace, and a cold one, and all of you know it.
+
+{if:flag:partner_suspected}Nobody has quite forgotten that, for two days, they believed the worst of {partner.name}. They are very polite about it. It is the politeness of people who cannot look you in the eye.{else}The household is kind. It is the kindness of people who are, privately, a little afraid.{/if} Wenna presses a pasty into your hand. Perrin shakes it, once, and lets go. Aldane says, 'You were right,' and cannot meet your eyes.
+
+You and {partner.name} go down the road together, and it is very quiet. {if:rel:romantic}You are not quite touching. You were, once, a hundred miles ago.{elif:rel:sibling}{partner.name} walks a step behind, which is not how you do it, and neither of you says so.{elif:rel:sworn}The oath is still there. It feels, today, like a thing carried rather than a thing shared.{else}The silence between you is the kind that used to be easy.{/if} Something in the last four days has cost more than either of you will say aloud: {if:flag:complied}a surrender in a cold passage, perhaps, or {/if}{if:flag:partner_suspected}a suspicion that never quite lifted, perhaps, or {/if}just the plain, grinding weight of having been right at a price.
+
+{if:fear:alone}You were afraid, once, of being left alone. You are not alone. It does not, today, feel as different as it should.{elif:fear:failure}You did not fail. You will think about that for a long time, trying to believe it.{else}The snow runs off the road in little streams, and you walk through it.{/if}
+
+*A Hard Peace.* Justice, of a sort. A road home. And, perhaps, in time, the other thing.`,
+    },
+
+    {
+      id: 'end_unproven', ch: 5, bg: 'blizzard', mus: 'sad', title: 'Unproven', ending: { id: 'unproven', title: 'Unproven', tone: 'sad' },
+      text: `The road opens on the sixth day. Nobody comes to see you off. The great gates of Gallowmere stand half-open on a courtyard of old snow, and the ward-lamps are dark, and you walk out between them with {partner.name} at your shoulder and a feeling in your chest like a bell with no clapper.
+
+Doctor Brandt remains, as she has always remained: the physician, the almoner, the one who sits at every bedside. The winter stores are, you hear, 'misplaced,' and it will be a hard February in the valley. The Lady, you gather, does not leave her room. {if:flag:left_address}You left her your address. Nothing has come yet.{/if}
+
+{if:flag:kept_evidence}You have kept the button, the vial, every scrap, wrapped in oilcloth at the bottom of your pack. Someday somebody will ask. You will be ready.{else}You tell yourself there was nothing more you could have done. You almost believe it.{/if} {if:flag:partner_suspected}{partner.name} says nothing of the days they were looked at in that hall, and you say nothing either, and the nothing sits between you like a third traveller.{else}{partner.name} says nothing, and keeps pace, and now and then, without a word, puts a hand on your shoulder.{/if}
+
+{if:mot:justice}You wanted, all your life, to see wrongdoers answer for their deeds. It is not this day.{elif:mot:revenge}Somebody walked free, and you let them. You will not forget it.{elif:mot:protect}You came to protect the helpless. You could not, and the helpless are in a valley, in February, with half a granary.{else}You came because someone asked. It was not enough, in the end, to have been asked.{/if}
+
+*Unproven.* The snow will melt. The truth, you think, is a thing that keeps.`,
+    },
+
+    {
+      id: 'end_wrongrope', ch: 5, bg: 'blizzard', mus: 'tension', title: 'The Wrong Rope', ending: { id: 'wrongrope', title: 'The Wrong Rope', tone: 'dark' },
+      text: `{if:flag:perrin_debt}Perrin is taken down the thawing road in irons, white-faced, still protesting. He will be heard at the assize in spring. Nobody in the lowlands, you are told, is very interested in a gambler's account of himself.{elif:flag:aldane_cold|flag:aldane_wage}Aldane is relieved of his sword and his keys, and sits in the guardroom for six days with his hands between his knees, saying nothing. When the road opens, two of his own men take him down it. He does not look back at the keep.{else}Wenna is taken down the road in a cart, still clutching a rolling pin, which nobody has had the heart to take from her. Hesper runs after it for half a mile, screaming.{/if}
+
+Doctor Brandt remains. She holds the Lady's hand through the whole week, and does not once mention your name.
+
+You hear, in the spring, from a carter who came up the valley road: the assize found the evidence 'sufficient,' and the matter is closed. The winter stores of Gallowmere are a story told in lowland taverns, with a different ending every time. {if:flag:partner_defended}{partner.name} does not speak of it. {partner.They} {partner.has} not forgotten what it is to be looked at like a murderer in a hall, and what it is to look at someone else the same way.{else}{partner.name} does not speak of it for a very long time, and when {partner.they} do, it is very quietly, and it is not a reproach, and it would be easier if it were.{/if}
+
+{if:flaw:proud}Pride, they say, goes before a fall. It is a long way down.{elif:flaw:stubborn}You held your ground, as you always do. For once, you wish you had not.{elif:flaw:vain}You wanted so badly to be the one with the answer.{elif:flaw:naive}You believed that the plainest answer must be the true one.{elif:flaw:vengeful}You wanted someone to pay. Someone did.{else}You were so sure.{/if}
+
+*The Wrong Rope.* You will carry it, quietly, for the rest of your life.`,
+    },
+
+    {
+      id: 'end_silence', ch: 5, bg: 'blizzard', mus: 'tension', title: 'The Quiet Winter', ending: { id: 'silence', title: 'The Quiet Winter', tone: 'dark' },
+      text: `The road opens on the sixth day. You ride down it with a velvet bag in your coat, and you do not look back. The gold is heavy. It is heavier, you find, with every mile.
+
+Nobody in Gallowmere is told. Doctor Brandt remains, the physician and the almoner, with her blue wax and her kettle and her careful hands, and the winter stores stay 'misplaced.' The Lady dies in March. {if:flag:lady_weak}It is her heart, they say, and nobody asks any further.{else}It is her heart, they say, and the physician is at her bedside, and nobody asks any further.{/if}
+
+{partner.name} rides beside you, and says almost nothing. Once, at the top of the pass, {partner.they} stop{partner.s} and look{partner.s} back at the keep, tiny and grey on its spur above the white tarn. {if:rel:romantic}Then {partner.they} look{partner.s} at you, and it is not anger, which would be easier; it is a kind of grief.{elif:rel:sibling}Then {partner.they} look{partner.s} at you, as {partner.they} did when you were small and had done something unforgivable and been forgiven anyway, and you realise, with a flinch, that you do not know if it will happen this time.{elif:rel:sworn}Then {partner.they} touch{partner.es} two fingers to {partner.their} chest, the old sign of your oath, and do not wait for you to return it.{else}Then {partner.they} look{partner.s} at you, steadily, for a long time.{/if}
+
+{if:mot:wealth}You wanted never to go hungry or poor again. You will not. You will think, every winter, of the valley.{elif:flaw:greedy}Greed is a patient thing, and it has been very patient with you.{else}You tell yourself you needed the money. It is nearly true.{/if} The gold is spent by midsummer. The thing it bought is not.
+
+*The Quiet Winter.* The road will close again, behind someone else.`,
+    },
+  ], 'gallowmere');
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 /* js/audio-files.js */
 /* audio-files.js — OPTIONAL overrides. Everything is synthesised in code by default.
    To use a real recording for any cue, drop the file in ./audio/ and list it here, e.g.
@@ -3337,7 +4503,7 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
   A.stopMusic = () => { if (curMusic) fadeOutAndKill(curMusic, 1); curMusic = null; curMusicName = null; };
 
   /* ---------------------------------------------------------------- ambience (noise beds + random events) */
-  const AMB_FOR_BG = { forest: 'forest', tavern: 'hearth', village: 'night', dungeon: 'cave', mountains: 'wind', castle: 'wind', city: 'night', lair: 'inferno', siege: 'inferno' };
+  const AMB_FOR_BG = { forest: 'forest', tavern: 'hearth', village: 'night', dungeon: 'cave', mountains: 'wind', castle: 'wind', city: 'night', lair: 'inferno', siege: 'inferno', blizzard: 'wind', manor: 'hearth' };
   function makeAmb(kind) {
     const out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ambBus);
     const bed = (type, f, q, vol) => { const n = noiseSrc(ctx.currentTime, 3600), fl = ctx.createBiquadFilter(), gn = ctx.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; gn.gain.value = vol; n.connect(fl); fl.connect(gn); gn.connect(out); return { fl, gn }; };
@@ -3431,7 +4597,7 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
 <script>
 /* js/visuals.js */
 /* visuals.js — animated location backgrounds drawn on two cross-fading <canvas> layers, plus battle overlay / camera shake.
-   Everything is drawn in code: forest, tavern, village, dungeon, mountains, castle, city, lair (heat haze), siege. */
+   Everything is drawn in code: forest, tavern, village, dungeon, mountains, castle, city, lair (heat haze), siege, blizzard and manor (second story). */
 (function (g) {
   'use strict';
   const RPG = g.RPG;
@@ -3668,6 +4834,47 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
     };
   };
 
+  /* ---- second story: a snowbound keep ---- */
+  R.blizzard = (w, h) => {
+    const r = rng(57), flakes = [...Array(220)].map(() => ({ x: r(), y: r(), z: 0.3 + r() * 1.0, l: 0.02 + r() * 0.05 })), fogs = [...Array(7)].map(() => ({ x: r(), y: 0.15 + r() * 0.7, s: 0.8 + r() * 1.4, v: 0.02 + r() * 0.05 }));
+    const pines = [...Array(11)].map((_, i) => ({ x: i / 10 + (r() - 0.5) * 0.05, h: 0.14 + r() * 0.16, ph: r() * 6 }));
+    return (ctx, t, dt) => {
+      vgrad(ctx, w, h, [[0, '#222c40'], [0.55, '#7e8fa9'], [1, '#cfd8e6']]);
+      ridge(ctx, w, h, 0.66 * h, 0.2 * h, '#6a7d9d', 3, Math.sin(t * 0.03) * 0.2, true);
+      ridge(ctx, w, h, 0.8 * h, 0.16 * h, '#445579', 8, Math.sin(t * 0.04) * 0.3, true);
+      // far lodge window: the only warm thing in the white
+      const lx = 0.74 * w, ly = 0.7 * h, fl = flick(t, 3); glow(ctx, lx, ly, w * 0.07, [255, 190, 100], 0.55 * fl); ctx.fillStyle = `rgba(255,214,140,${0.8 * fl})`; ctx.fillRect(lx - 6, ly - 4, 12, 9); ctx.fillRect(lx + 14, ly - 3, 8, 7);
+      ctx.fillStyle = '#0c1424'; pines.forEach((p) => conifer(ctx, p.x * w, h * 1.03, p.h * h, p.h * h * 0.5, Math.sin(t * 1.6 + p.ph) * p.h * h * 0.04));
+      fogs.forEach((f) => { f.x -= f.v * dt; if (f.x < -0.4) f.x = 1.4; puff(ctx, f.x * w, f.y * h, 150 * f.s, [235, 242, 252], 0.2); });
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4;
+      flakes.forEach((f) => { f.x -= dt * 0.55 * f.z; f.y += dt * 0.06 * f.z; if (f.x < -0.1) { f.x = 1.1; f.y = Math.random(); } if (f.y > 1) f.y = -0.02; ctx.globalAlpha = 0.3 + 0.45 * f.z; ctx.beginPath(); ctx.moveTo(f.x * w, f.y * h); ctx.lineTo((f.x + f.l * f.z) * w, f.y * h + 2); ctx.stroke(); });
+      ctx.globalAlpha = 1; vignette(ctx, w, h, 0.5);
+    };
+  };
+
+  R.manor = (w, h) => {
+    const r = rng(63), motes = [...Array(48)].map(() => ({ x: r(), y: r(), z: 0.3 + r() * 0.8, ph: r() * 6 })), snow = [...Array(60)].map(() => ({ x: r(), y: r(), z: 0.4 + r() * 0.8 }));
+    return (ctx, t, dt) => {
+      vgrad(ctx, w, h, [[0, '#1b120d'], [0.6, '#2c1c13'], [1, '#120b08']]);
+      // panelled wall
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; for (let i = 0; i <= 12; i++) { const x = (i / 12) * w; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 0.78 * h); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0.78 * h, w, 0.22 * h); ctx.fillStyle = 'rgba(70,40,22,.5)'; ctx.fillRect(0, 0.76 * h, w, 5);
+      // tall arched window, snow falling beyond
+      const wx = 0.6 * w, ww = 0.17 * w, wt = 0.12 * h, wb = 0.7 * h;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(wx, wb); ctx.lineTo(wx, wt + ww / 2); ctx.arc(wx + ww / 2, wt + ww / 2, ww / 2, Math.PI, 0); ctx.lineTo(wx + ww, wb); ctx.closePath(); ctx.clip();
+      vgrad(ctx, w, h, [[0, '#2b3c5c'], [1, '#8da0bd']]); ctx.fillStyle = 'rgba(255,255,255,.9)';
+      snow.forEach((s) => { s.y += dt * 0.16 * s.z; s.x -= dt * 0.05 * s.z; if (s.y > 1) { s.y = 0; s.x = Math.random(); } if (s.x < 0) s.x = 1; ctx.fillRect((wx + (s.x * 1.4 - 0.2) * ww), wt + s.y * (wb - wt), 2, 2); });
+      ctx.restore(); ctx.strokeStyle = '#0d0806'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wt); ctx.lineTo(wx + ww / 2, wb); ctx.moveTo(wx, 0.38 * h); ctx.lineTo(wx + ww, 0.38 * h); ctx.stroke(); ctx.strokeRect(wx, wt + ww / 2, ww, wb - wt - ww / 2);
+      // hearth with a real fire, and two candles
+      const hx = 0.065 * w, hy = 0.5 * h; // left of the text panel, so the fire stays visible on wide screens
+      ctx.fillStyle = '#0b0605'; ctx.fillRect(hx - 0.06 * w, hy - 0.26 * h, 0.12 * w, 0.4 * h); ctx.fillStyle = '#251711'; ctx.fillRect(hx - 0.075 * w, hy - 0.29 * h, 0.15 * w, 12);
+      flame(ctx, hx, hy + 0.1 * h, h * 0.22, w * 0.035, t, 1.3, FIRE); glow(ctx, hx, hy, w * 0.4, [255, 150, 60], 0.3 * flick(t, 1));
+      [[0.3, 0.2], [0.46, 0.2]].forEach(([x, y], i) => { ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x * w - 9, y * h + 4, 18, 5); ctx.fillStyle = '#d8c9a5'; ctx.fillRect(x * w - 3, y * h - 0.05 * h, 6, 0.055 * h + 4); flame(ctx, x * w, y * h - 0.05 * h, h * 0.045, w * 0.006, t, 4 + i, FIRE); glow(ctx, x * w, y * h - 0.06 * h, w * 0.13, [255, 200, 120], 0.4 * flick(t, 5 + i)); });
+      ctx.fillStyle = 'rgba(255,225,170,.7)'; motes.forEach((m) => { m.y -= dt * 0.006 * m.z; m.x += Math.sin(t * 0.3 + m.ph) * 0.0004; if (m.y < 0) m.y = 1; ctx.globalAlpha = 0.12 + 0.2 * Math.abs(Math.sin(t * 0.7 + m.ph)); ctx.fillRect(m.x * w, m.y * h, 1.5, 1.5); });
+      ctx.globalAlpha = 1; vignette(ctx, w, h, 0.62);
+    };
+  };
+
   /* ====================================================================== manager */
   const layers = []; let front = null, cur = null, stageEl = null, vigEl = null, flashEl = null, raf = 0, last = 0, tAcc = 0, iw = 640, ih = 360;
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3823,13 +5030,13 @@ The Lamp does not go out. It does not catch. It sits in its basin, a spark, a pr
   /* ================================================================ TITLE */
   function buildTitle() {
     const stories = Object.keys(RPG.STORIES), saved = RPG.Game.hasSave() ? RPG.Game.load() : null;
-    const foot = stories.map((id) => `${RPG.STORIES[id].title.replace(/^The /, '')}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
+    const foot = stories.map((id) => `${RPG.STORIES[id].short || RPG.STORIES[id].title}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
     $('#screen-title').innerHTML = `
       <h1><small>A TALE OF DRAGONS &amp; LAMPLIGHT</small>Embers of the<br>Hollow Crown</h1>
       <p class="tag">A fantasy adventure for two. You and the one beside you must carry three shards of sunstone to a dying Lamp, before the dragon beneath the mountain wakes.</p>
       <div class="title-btns">
         <button class="btn primary" id="btn-begin">Begin your adventure</button>
-        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}" title="${esc(RPG.STORIES[id].blurb)}">New tale: ${esc(RPG.STORIES[id].title)}</button>`).join('')}
+        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}">New tale: ${esc(RPG.STORIES[id].title)}</button><div class="tale-blurb">${esc(RPG.STORIES[id].blurb)}</div>`).join('')}
         ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>

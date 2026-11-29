@@ -226,6 +226,36 @@ async function autoplay(page, label, opts) {
     await ctx2.close();
   }
 
+  /* ---------------- 3c. second story: chosen on the title screen, played to an ending in the real browser ---------------- */
+  {
+    const p3 = await newPage(browser, { width: 1280, height: 800 });
+    await p3.goto(URL); await p3.waitForSelector('#btn-begin');
+    check((await p3.locator('#btn-begin-gallowmere').count()) === 1, 'title: no button for the second story');
+    await p3.click('#btn-begin-gallowmere'); await p3.waitForSelector('#screen-create.active');
+    for (let i = 0; i < 2; i++) {
+      await p3.click('button:has-text("Randomise this character")');
+      if (i === 1) check((await p3.locator('.chip.locked').count()) === 2, 'story 2: the partner form does not show the two locked chips');
+      await p3.click('#btn-next'); await p3.waitForTimeout(120);
+    }
+    await p3.waitForSelector('.review'); await p3.click('#btn-next');
+    await p3.waitForSelector('#chapter-card.show', { timeout: 5000 }).catch(() => fail('story 2: chapter title card never appeared'));
+    await p3.click('#chapter-card').catch(() => {});
+    const st2 = await p3.evaluate(() => ({ story: RPG.UI.game().S.story, scene: RPG.UI.game().S.scene, pb: RPG.UI.game().S.setup.partner.build, ph: RPG.UI.game().S.setup.partner.height }));
+    check(st2.story === 'gallowmere' && st2.scene === 'g1_road', 'story 2: wrong story/scene after starting: ' + JSON.stringify(st2));
+    check(st2.pb === 'titanic' && st2.ph === 'towering', 'story 2: the partner is not Towering + Titanic: ' + JSON.stringify(st2));
+    const steps3 = await autoplay(p3, 'story 2', { shots: true, typeAction: true });
+    const fin = await p3.evaluate(() => { const g = RPG.UI.game(); return { phase: g.S.phase, ending: g.S.ending && g.S.ending.id, clues: g.S.clues, seen: RPG.endingsSeen('gallowmere') }; });
+    check(fin.phase === 'ending' && fin.seen.includes(fin.ending), 'story 2: no ending recorded: ' + JSON.stringify(fin));
+    await p3.keyboard.press('j'); await p3.waitForSelector('.modal');
+    const jt = await p3.textContent('.modal');
+    check(jt.includes('The Winter Guests of Gallowmere') && (fin.clues === 0 || jt.includes('Clues')), 'story 2: journal lacks the story title / clue list');
+    await p3.keyboard.press('Escape');
+    notes.push(`story 2 reached ending "${fin.ending}" in ${steps3} UI actions with ${fin.clues} clues`);
+    check((await p3.evaluate(() => RPG.UI.errors.concat(RPG.Visuals.errors))).length === 0, 'story 2: UI/Visuals recorded internal errors');
+    p3.__errs.forEach((e) => fail('story 2: ' + e));
+    await p3.context().close();
+  }
+
   /* ---------------- 4. mobile layout ---------------- */
   page = await newPage(browser, { width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await page.goto(URL); await page.waitForSelector('#btn-begin'); await shot(page, 'm1-title');

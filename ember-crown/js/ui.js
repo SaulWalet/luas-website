@@ -58,13 +58,13 @@
   /* ================================================================ TITLE */
   function buildTitle() {
     const stories = Object.keys(RPG.STORIES), saved = RPG.Game.hasSave() ? RPG.Game.load() : null;
-    const foot = stories.map((id) => `${RPG.STORIES[id].title.replace(/^The /, '')}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
+    const foot = stories.map((id) => `${RPG.STORIES[id].short || RPG.STORIES[id].title}: ${RPG.endingsSeen(id).length}/${RPG.STORIES[id].endings}`).join(' · ');
     $('#screen-title').innerHTML = `
       <h1><small>A TALE OF DRAGONS &amp; LAMPLIGHT</small>Embers of the<br>Hollow Crown</h1>
       <p class="tag">A fantasy adventure for two. You and the one beside you must carry three shards of sunstone to a dying Lamp, before the dragon beneath the mountain wakes.</p>
       <div class="title-btns">
         <button class="btn primary" id="btn-begin">Begin your adventure</button>
-        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}" title="${esc(RPG.STORIES[id].blurb)}">New tale: ${esc(RPG.STORIES[id].title)}</button>`).join('')}
+        ${stories.filter((id) => id !== 'ember').map((id) => `<button class="btn" id="btn-begin-${id}" data-story="${id}">New tale: ${esc(RPG.STORIES[id].title)}</button><div class="tale-blurb">${esc(RPG.STORIES[id].blurb)}</div>`).join('')}
         ${RPG.Game.hasSave() ? `<button class="btn" id="btn-continue">Continue${saved ? ' — ' + esc(RPG.STORIES[saved.S.story].title) : ''}</button>` : ''}
         <button class="btn small" id="btn-settings">Settings</button>
       </div>

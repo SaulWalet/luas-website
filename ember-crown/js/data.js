@@ -249,19 +249,19 @@
       { v: 'brands with a white-hot palm', d: [8, 13], w: 3, tell: "Voss's hand blazes white." },
       { v: 'unleashes a ring of fire through', d: [6, 9], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'The air around Voss ripples with heat.' },
     ] }] }),
-    wolf: E({ name: 'Starving Wolf', hp: 18, def: 0.04, icon: 'wolf', mind: true, moves: [
-      { v: 'snaps at', d: [4, 7], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
-      { v: 'lunges at', d: [5, 8], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
+    wolf: E({ name: 'Starving Wolf', hp: 21, def: 0.04, icon: 'wolf', mind: true, moves: [
+      { v: 'snaps at', d: [5, 8], w: 3, tell: 'A wolf bunches its haunches, ribs showing.' },
+      { v: 'lunges at', d: [6, 9], w: 2, cond: { id: 'bruised', ch: 0.3 }, tell: 'A wolf circles for your throat.' },
     ] }),
-    aldane: E({ name: 'Captain Aldane', hp: 54, def: 0.1, icon: 'knight', mind: true, moves: [
-      { v: 'swings a heavy sabre at', d: [6, 10], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
+    aldane: E({ name: 'Captain Aldane', hp: 70, def: 0.1, icon: 'knight', mind: true, moves: [
+      { v: 'swings a heavy sabre at', d: [7, 11], w: 3, tell: 'Aldane sets his feet like a man who has done this a hundred times.' },
       { v: 'drives a shield into', d: [4, 7], w: 2, cond: { id: 'bruised', ch: 0.35 }, tell: 'Aldane raises his shield like a hammer.' },
     ] }),
-    brandt: E({ name: 'Doctor Brandt', hp: 62, def: 0.08, icon: 'doctor', mind: true, moves: [
-      { v: 'jabs a poisoned needle at', d: [5, 8], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
+    brandt: E({ name: 'Doctor Brandt', hp: 115, def: 0.08, icon: 'doctor', mind: true, moves: [
+      { v: 'jabs a poisoned needle at', d: [6, 10], w: 3, cond: { id: 'dazed', ch: 0.4 }, tell: 'Brandt palms a glinting needle.' },
       { v: 'hurls a flask of caustic salts at', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.3 }, tell: 'Brandt uncorks a flask with her teeth.' },
     ], phases: [{ at: 0.5, text: "Brandt tears off her gloves. 'I did all of it for this keep,' she hisses. 'All of it.'", moves: [
-      { v: 'lashes out with a scalpel at', d: [7, 11], w: 3, tell: 'Brandt stops being careful.' },
+      { v: 'lashes out with a scalpel at', d: [8, 13], w: 3, tell: 'Brandt stops being careful.' },
       { v: 'flings a spray of caustic salts over', d: [5, 8], aoe: true, w: 2, cond: { id: 'burned', ch: 0.4 }, tell: 'Brandt empties the whole bottle.' },
     ] }] }),
     auroth: E({ name: 'Auroth, the Cinder-Mother', hp: 240, def: 0.12, icon: 'dragon', mind: false, boss: true, moves: [

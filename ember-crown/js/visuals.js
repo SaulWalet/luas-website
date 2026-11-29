@@ -1,5 +1,5 @@
 /* visuals.js — animated location backgrounds drawn on two cross-fading <canvas> layers, plus battle overlay / camera shake.
-   Everything is drawn in code: forest, tavern, village, dungeon, mountains, castle, city, lair (heat haze), siege. */
+   Everything is drawn in code: forest, tavern, village, dungeon, mountains, castle, city, lair (heat haze), siege, blizzard and manor (second story). */
 (function (g) {
   'use strict';
   const RPG = g.RPG;
@@ -233,6 +233,47 @@
       fT -= dt; if (fT <= 0) { fT = 3 + Math.random() * 5; flash = 1; } flash = Math.max(0, flash - dt * 3); if (flash > 0) { ctx.fillStyle = `rgba(255,170,80,${flash * 0.18})`; ctx.fillRect(0, 0, w, h); }
       embers.forEach((e) => { e.y -= e.v * dt; e.x += 0.01 * dt + Math.sin(t + e.ph) * 0.0006; if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); } ctx.fillStyle = `rgba(255,${130 + Math.sin(t * 3 + e.ph) * 60},40,${0.5 + 0.4 * Math.sin(t * 2 + e.ph) ** 2})`; ctx.fillRect(e.x * w, e.y * h, 2, 2); });
       vignette(ctx, w, h, 0.65);
+    };
+  };
+
+  /* ---- second story: a snowbound keep ---- */
+  R.blizzard = (w, h) => {
+    const r = rng(57), flakes = [...Array(220)].map(() => ({ x: r(), y: r(), z: 0.3 + r() * 1.0, l: 0.02 + r() * 0.05 })), fogs = [...Array(7)].map(() => ({ x: r(), y: 0.15 + r() * 0.7, s: 0.8 + r() * 1.4, v: 0.02 + r() * 0.05 }));
+    const pines = [...Array(11)].map((_, i) => ({ x: i / 10 + (r() - 0.5) * 0.05, h: 0.14 + r() * 0.16, ph: r() * 6 }));
+    return (ctx, t, dt) => {
+      vgrad(ctx, w, h, [[0, '#222c40'], [0.55, '#7e8fa9'], [1, '#cfd8e6']]);
+      ridge(ctx, w, h, 0.66 * h, 0.2 * h, '#6a7d9d', 3, Math.sin(t * 0.03) * 0.2, true);
+      ridge(ctx, w, h, 0.8 * h, 0.16 * h, '#445579', 8, Math.sin(t * 0.04) * 0.3, true);
+      // far lodge window: the only warm thing in the white
+      const lx = 0.74 * w, ly = 0.7 * h, fl = flick(t, 3); glow(ctx, lx, ly, w * 0.07, [255, 190, 100], 0.55 * fl); ctx.fillStyle = `rgba(255,214,140,${0.8 * fl})`; ctx.fillRect(lx - 6, ly - 4, 12, 9); ctx.fillRect(lx + 14, ly - 3, 8, 7);
+      ctx.fillStyle = '#0c1424'; pines.forEach((p) => conifer(ctx, p.x * w, h * 1.03, p.h * h, p.h * h * 0.5, Math.sin(t * 1.6 + p.ph) * p.h * h * 0.04));
+      fogs.forEach((f) => { f.x -= f.v * dt; if (f.x < -0.4) f.x = 1.4; puff(ctx, f.x * w, f.y * h, 150 * f.s, [235, 242, 252], 0.2); });
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4;
+      flakes.forEach((f) => { f.x -= dt * 0.55 * f.z; f.y += dt * 0.06 * f.z; if (f.x < -0.1) { f.x = 1.1; f.y = Math.random(); } if (f.y > 1) f.y = -0.02; ctx.globalAlpha = 0.3 + 0.45 * f.z; ctx.beginPath(); ctx.moveTo(f.x * w, f.y * h); ctx.lineTo((f.x + f.l * f.z) * w, f.y * h + 2); ctx.stroke(); });
+      ctx.globalAlpha = 1; vignette(ctx, w, h, 0.5);
+    };
+  };
+
+  R.manor = (w, h) => {
+    const r = rng(63), motes = [...Array(48)].map(() => ({ x: r(), y: r(), z: 0.3 + r() * 0.8, ph: r() * 6 })), snow = [...Array(60)].map(() => ({ x: r(), y: r(), z: 0.4 + r() * 0.8 }));
+    return (ctx, t, dt) => {
+      vgrad(ctx, w, h, [[0, '#1b120d'], [0.6, '#2c1c13'], [1, '#120b08']]);
+      // panelled wall
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; for (let i = 0; i <= 12; i++) { const x = (i / 12) * w; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 0.78 * h); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0.78 * h, w, 0.22 * h); ctx.fillStyle = 'rgba(70,40,22,.5)'; ctx.fillRect(0, 0.76 * h, w, 5);
+      // tall arched window, snow falling beyond
+      const wx = 0.6 * w, ww = 0.17 * w, wt = 0.12 * h, wb = 0.7 * h;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(wx, wb); ctx.lineTo(wx, wt + ww / 2); ctx.arc(wx + ww / 2, wt + ww / 2, ww / 2, Math.PI, 0); ctx.lineTo(wx + ww, wb); ctx.closePath(); ctx.clip();
+      vgrad(ctx, w, h, [[0, '#2b3c5c'], [1, '#8da0bd']]); ctx.fillStyle = 'rgba(255,255,255,.9)';
+      snow.forEach((s) => { s.y += dt * 0.16 * s.z; s.x -= dt * 0.05 * s.z; if (s.y > 1) { s.y = 0; s.x = Math.random(); } if (s.x < 0) s.x = 1; ctx.fillRect((wx + (s.x * 1.4 - 0.2) * ww), wt + s.y * (wb - wt), 2, 2); });
+      ctx.restore(); ctx.strokeStyle = '#0d0806'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wt); ctx.lineTo(wx + ww / 2, wb); ctx.moveTo(wx, 0.38 * h); ctx.lineTo(wx + ww, 0.38 * h); ctx.stroke(); ctx.strokeRect(wx, wt + ww / 2, ww, wb - wt - ww / 2);
+      // hearth with a real fire, and two candles
+      const hx = 0.065 * w, hy = 0.5 * h; // left of the text panel, so the fire stays visible on wide screens
+      ctx.fillStyle = '#0b0605'; ctx.fillRect(hx - 0.06 * w, hy - 0.26 * h, 0.12 * w, 0.4 * h); ctx.fillStyle = '#251711'; ctx.fillRect(hx - 0.075 * w, hy - 0.29 * h, 0.15 * w, 12);
+      flame(ctx, hx, hy + 0.1 * h, h * 0.22, w * 0.035, t, 1.3, FIRE); glow(ctx, hx, hy, w * 0.4, [255, 150, 60], 0.3 * flick(t, 1));
+      [[0.3, 0.2], [0.46, 0.2]].forEach(([x, y], i) => { ctx.fillStyle = '#3a2a1c'; ctx.fillRect(x * w - 9, y * h + 4, 18, 5); ctx.fillStyle = '#d8c9a5'; ctx.fillRect(x * w - 3, y * h - 0.05 * h, 6, 0.055 * h + 4); flame(ctx, x * w, y * h - 0.05 * h, h * 0.045, w * 0.006, t, 4 + i, FIRE); glow(ctx, x * w, y * h - 0.06 * h, w * 0.13, [255, 200, 120], 0.4 * flick(t, 5 + i)); });
+      ctx.fillStyle = 'rgba(255,225,170,.7)'; motes.forEach((m) => { m.y -= dt * 0.006 * m.z; m.x += Math.sin(t * 0.3 + m.ph) * 0.0004; if (m.y < 0) m.y = 1; ctx.globalAlpha = 0.12 + 0.2 * Math.abs(Math.sin(t * 0.7 + m.ph)); ctx.fillRect(m.x * w, m.y * h, 1.5, 1.5); });
+      ctx.globalAlpha = 1; vignette(ctx, w, h, 0.62);
     };
   };
 
