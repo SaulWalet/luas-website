@@ -139,6 +139,38 @@
     war: { name: 'Survived the same battle', phrase: 'survived the same bloody battle and refused to leave each other behind', bond: 1 },
   };
 
+  /* Physique: height, build (musculature), age (adults only), voice. Each is a tag (height:tall, build:muscular, age:elder, voice:warm; partner = p.*),
+     gives small hidden nudges to the odds, and `hp` shifts starting health a little. They also unlock options and lines in chapters 2-6. */
+  const B = (name, phrase, blurb, skills, hp) => ({ name, phrase, blurb, skills: skills || {}, hp: hp || 0 });
+  const heights = {
+    short: B('Short', 'short', 'Small enough to be overlooked, and to fit where others cannot.', { sneak: 0.03, trick: 0.02, intimidate: -0.04 }),
+    average: B('Average', 'average-height', 'Nothing about you stands out in a crowd.'),
+    tall: B('Tall', 'tall', 'You look over most heads. Guards notice you first.', { intimidate: 0.03, sneak: -0.02 }),
+    towering: B('Towering', 'towering', 'Doorframes are your enemy.', { intimidate: 0.05, force: 0.02, sneak: -0.05 }),
+  };
+  const builds = {
+    slight: B('Slight', 'slight', 'Light on your feet, easy to knock down.', { sneak: 0.04, flee: 0.03, force: -0.04, endure: -0.04, protect: -0.02 }, -2),
+    lean: B('Lean', 'lean', 'Wiry and quick.', { flee: 0.03, sneak: 0.02 }, -1),
+    medium: B('Medium', 'medium-built', 'An ordinary frame.'),
+    athletic: B('Athletic', 'athletic', 'Strong and agile in equal measure.', { flee: 0.03, force: 0.02, endure: 0.02 }, 1),
+    muscular: B('Muscular', 'muscular', 'Built to lift, shove and hold.', { force: 0.05, intimidate: 0.03, endure: 0.03, protect: 0.02, sneak: -0.03 }, 2),
+    broad: B('Broad', 'broad-shouldered', 'A wall of a person. Hard to move, hard to hide.', { force: 0.03, endure: 0.05, protect: 0.04, flee: -0.04, sneak: -0.05 }, 3),
+  };
+  const ages = {
+    young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),
+    adult: B('Adult', 'adult', 'In your prime.'),
+    seasoned: B('Seasoned', 'middle-aged', 'Middle-aged. You have seen a few things.', { inspect: 0.03, persuade: 0.02, flee: -0.02 }),
+    elder: B('Elder', 'elderly', 'Old, and still here. Wiser, slower, stubborn as stone.', { inspect: 0.04, persuade: 0.04, magic: 0.02, force: -0.04, flee: -0.04, endure: -0.03 }, -2),
+  };
+  const voices = {
+    soft: B('Soft-spoken', 'soft', 'People lean in to hear you.', { persuade: 0.02, sneak: 0.02, intimidate: -0.03 }),
+    plain: B('Plain', 'plain', 'An ordinary speaking voice.'),
+    warm: B('Warm', 'warm', 'Easy to trust and easy to listen to.', { persuade: 0.04, heal: 0.02 }),
+    commanding: B('Commanding', 'commanding', 'Rooms go quiet when you speak.', { intimidate: 0.04, persuade: 0.02 }),
+    rasping: B('Rasping', 'rasping', 'Gravel and smoke. Unsettling.', { intimidate: 0.03, persuade: -0.02 }),
+  };
+  const bodyTables = { height: heights, build: builds, age: ages, voice: voices };
+
   const conds = {
     bruised: { name: 'Bruised ribs', desc: 'Lower odds on agile actions.', skills: ['sneak', 'flee', 'force', 'trick'], pen: 0.12, left: 4 },
     dazed: { name: 'Dazed', desc: 'Lower odds on spells and careful work.', skills: ['magic', 'inspect', 'ranged'], pen: 0.12, left: 4 },
@@ -253,12 +285,12 @@
     enemyHit: 0.9,         // chance an enemy attack connects
   };
 
-  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, conds, items, enemies, generic, skillSfx, inspire };
+  RPG.DATA = { TUNING, SKILLS, pronouns, classes, backgrounds, traits, flaws, fears, motives, rels, mets, heights, builds, ages, voices, bodyTables, conds, items, enemies, generic, skillSfx, inspire };
 
   /* ---------- setup helpers ---------- */
   const keys = (o) => Object.keys(o);
   function blankChar(isPartner) {
-    return { name: '', pro: 'they', cls: 'fighter', bg: 'soldier', traits: [], flaw: '', fear: '', mot: '', look: '', ...(isPartner ? { rel: '', met: '', memory: '' } : {}) };
+    return { name: '', pro: 'they', cls: 'fighter', bg: 'soldier', height: '', build: '', age: '', voice: '', traits: [], flaw: '', fear: '', mot: '', look: '', ...(isPartner ? { rel: '', met: '', memory: '' } : {}) };
   }
   RPG.blankChar = blankChar;
 
@@ -269,6 +301,7 @@
     if (!D.pronouns[out.pro]) out.pro = 'they';
     if (!D.classes[out.cls]) out.cls = keys(D.classes)[0];
     if (!D.backgrounds[out.bg]) out.bg = pick(keys(D.backgrounds));
+    Object.keys(D.bodyTables).forEach((k) => { if (!D.bodyTables[k][out[k]]) out[k] = pick(keys(D.bodyTables[k])); });
     let tr = (out.traits || []).filter((t, i, a) => D.traits[t] && a.indexOf(t) === i).slice(0, 2);
     while (tr.length < 2) { const t = pick(keys(D.traits)); if (!tr.includes(t)) tr.push(t); }
     out.traits = tr;
@@ -289,5 +322,6 @@
     const one = (isP) => ({ name: '', pro: pick(keys(D.pronouns)), cls: pick(keys(D.classes)), bg: pick(keys(D.backgrounds)), traits: [], flaw: '', fear: '', mot: '', look: '', ...(isP ? { rel: '', met: '', memory: '' } : {}) });
     return RPG.normalizeSetup({ player: one(false), partner: one(true) }, rnd);
   };
+  RPG.bodyHp = (o) => RPG.DATA.builds[o.build].hp + RPG.DATA.ages[o.age].hp;
   RPG.startBond = (setup) => RPG.DATA.TUNING.bondStartBase + RPG.DATA.rels[setup.partner.rel].bond + RPG.DATA.mets[setup.partner.met].bond;
 })(typeof window !== 'undefined' ? window : globalThis);

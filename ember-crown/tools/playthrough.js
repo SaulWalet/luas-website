@@ -15,6 +15,7 @@ const FREE_TEXT = [
   'asdf qwer zxcv', '', '   ', 'dance wildly', '{player.name}', '<script>alert(1)</script>', '**bold** _under_ \\n', 'a'.repeat(5000), '🔥🔥🔥', 'I want to pick the lock and steal the key',
 ];
 const keys = Object.keys;
+const heights = keys(D.heights), builds = keys(D.builds), ages = keys(D.ages), voices = keys(D.voices);
 const classes = keys(D.classes), pros = keys(D.pronouns), rels = keys(D.rels), fears = keys(D.fears), mots = keys(D.motives), traits = keys(D.traits), flaws = keys(D.flaws), mets = keys(D.mets), bgs = keys(D.backgrounds);
 
 function setupFor(i) { // cycle every option so each class / fear / motivation / relationship gets exercised many times
@@ -25,6 +26,8 @@ function setupFor(i) { // cycle every option so each class / fear / motivation /
   s.partner.cls = classes[Math.floor(i / 6) % 6]; s.partner.pro = pros[Math.floor(i / 2) % 3]; s.partner.rel = rels[i % 4]; s.partner.met = mets[i % 6];
   s.partner.fear = fears[(i + 3) % 8]; s.partner.mot = mots[(i + 5) % 8]; s.partner.flaw = flaws[(i + 2) % 8];
   s.partner.traits = [traits[(i + 4) % 12], traits[(i + 7) % 12]];
+  const body = (o, j) => { o.height = heights[(i + j) % heights.length]; o.build = builds[(i * 3 + j) % builds.length]; o.age = ages[(i + 2 * j) % ages.length]; o.voice = voices[(i + j) % voices.length]; };
+  body(s.player, 0); body(s.partner, 3);
   s.player.name = i % 7 === 0 ? 'X'.repeat(24) : s.player.name; s.partner.memory = i % 9 === 0 ? 'the "night" of *fire* & {braces}' : s.partner.memory;
   return RPG.normalizeSetup(s);
 }

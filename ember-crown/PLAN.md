@@ -60,7 +60,7 @@ Ch6  c6_ascent → c6_lair → c6_dragon ─(win)→ c6_speaks ; (lose)→ c6_dr
 Endings: **The Lamp Relit** (pact renewed, high Bond) · **Embers Remain** (relit at a cost, mid Bond) · **Two Roads** (Bond too low) · **The Dragonslayer** · **The Hollow Crown** (dark).
 
 ## 2. Mechanics
-* **Tags**: player `class:rogue bg:orphan trait:reckless flaw:proud fear:fire mot:protect pro:she`; partner is the same prefixed `p.`; plus `rel:romantic met:storm`.
+* **Tags**: player `class:rogue bg:orphan height:tall build:muscular age:adult voice:warm trait:reckless flaw:proud fear:fire mot:protect pro:she`; partner is the same prefixed `p.`; plus `rel:romantic met:storm`.
   Dynamic tags: `flag:x item:x cond:x did:scene_id`, numeric `bond>=10 hp<40 level>=3 ch>=4`.
 * **Conditions** (`a&b`, `a|b`, `!a`) work in text `{if:…}{elif:…}{else}{/if}`, in choice `when`, in `mods`, and in conditional routing.
 * **Hidden risk**: `p = 0.55 + class + background + traits + items + partner-assist(bond) − difficulty − condition penalties + scene mods`, clamped 8–93 %.

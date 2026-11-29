@@ -85,6 +85,7 @@
   const missing = (c, isP) => {
     const m = [];
     if (!c.name.trim()) m.push('a name'); if (!c.pro) m.push('pronouns'); if (!c.cls) m.push('a class'); if (!c.bg) m.push('a background');
+    if (!c.height) m.push('a height'); if (!c.build) m.push('a build'); if (!c.age) m.push('an age'); if (!c.voice) m.push('a voice');
     if (c.traits.length !== 2) m.push('exactly two traits'); if (!c.flaw) m.push('a flaw'); if (!c.fear) m.push('a fear'); if (!c.mot) m.push('a motivation');
     if (isP) { if (!c.rel) m.push('a relationship'); if (!c.met) m.push('how you met'); }
     return m;
@@ -119,7 +120,7 @@
     const h = doc.createElement('h2'); h.textContent = isP ? 'Who stands beside you?' : 'Who are you?'; form.appendChild(h);
     const prev = doc.createElement('div'); prev.className = 'preview';
     const updatePreview = () => {
-      prev.innerHTML = (c.cls ? RPG.Portraits.emblem(c.cls, 52, c.name) : '<div style="width:52px;height:52px"></div>') + `<div><div class="pn">${esc(c.name || '…')}</div><div class="ps">${esc([c.pro && D.pronouns[c.pro].label, c.cls && D.classes[c.cls].name, c.bg && D.backgrounds[c.bg].name].filter(Boolean).join(' · ') || 'Choose a class, background and traits')}</div></div>`;
+      prev.innerHTML = (c.cls ? RPG.Portraits.emblem(c.cls, 52, c.name) : '<div style="width:52px;height:52px"></div>') + `<div><div class="pn">${esc(c.name || '…')}</div><div class="ps">${esc([c.pro && D.pronouns[c.pro].label, c.cls && D.classes[c.cls].name, c.bg && D.backgrounds[c.bg].name, c.height && D.heights[c.height].name.toLowerCase(), c.build && D.builds[c.build].name.toLowerCase()].filter(Boolean).join(' · ') || 'Choose a class, background and traits')}</div></div>`;
     };
     updatePreview();
     form.appendChild(prev);
@@ -135,6 +136,13 @@
     Object.keys(D.classes).forEach((k) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'cls'; b.dataset.v = k; b.setAttribute('aria-pressed', c.cls === k ? 'true' : 'false'); b.innerHTML = RPG.Portraits.emblem(k, 44, c.name || k) + `<div><b>${esc(D.classes[k].name)}</b><span>${esc(D.classes[k].blurb)}</span></div>`; b.addEventListener('click', () => { sfx('click'); c.cls = k; clsWrap.querySelectorAll('.cls').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === k ? 'true' : 'false')); updatePreview(); }); clsWrap.appendChild(b); });
     form.appendChild(field('Class', clsWrap));
     form.appendChild(field('Background', chipGroup({ options: optsOf(D.backgrounds), value: c.bg, onChange: (v) => { c.bg = v; updatePreview(); } })));
+    const gb = doc.createElement('div'); gb.className = 'grid2';
+    gb.appendChild(field('Height', chipGroup({ options: optsOf(D.heights), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
+    gb.appendChild(field('Build', chipGroup({ options: optsOf(D.builds), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
+    gb.appendChild(field('Age', chipGroup({ options: optsOf(D.ages), value: c.age, onChange: (v) => { c.age = v; } })));
+    gb.appendChild(field('Voice', chipGroup({ options: optsOf(D.voices), value: c.voice, onChange: (v) => { c.voice = v; } })));
+    form.appendChild(gb);
+    const bodyHint = doc.createElement('div'); bodyHint.className = 'hint'; bodyHint.textContent = 'Your body quietly nudges your odds (a broad frame hits harder but cannot hide; a slight one slips through gaps) and unlocks a few options.'; form.appendChild(bodyHint);
     const tHint = doc.createElement('span');
     const traitsGroup = chipGroup({ options: optsOf(D.traits), values: c.traits, max: 2, onChange: (v) => { c.traits = v; tHint.textContent = `${v.length}/2 chosen`; } });
     const tf = field('Personality: choose two', traitsGroup, 'Traits colour your options and your odds.'); form.appendChild(tf);
@@ -162,7 +170,7 @@
     return form;
   }
   function tagList(c, isP) {
-    const t = [`class:${c.cls}`, `bg:${c.bg}`, ...c.traits.map((x) => `trait:${x}`), `flaw:${c.flaw}`, `fear:${c.fear}`, `mot:${c.mot}`, `pro:${c.pro}`];
+    const t = [`class:${c.cls}`, `bg:${c.bg}`, `height:${c.height}`, `build:${c.build}`, `age:${c.age}`, `voice:${c.voice}`, ...c.traits.map((x) => `trait:${x}`), `flaw:${c.flaw}`, `fear:${c.fear}`, `mot:${c.mot}`, `pro:${c.pro}`];
     if (isP) t.push(`rel:${c.rel}`, `met:${c.met}`);
     return t;
   }
@@ -171,7 +179,7 @@
     const h = doc.createElement('h2'); h.textContent = 'Ready to set forth?'; wrap.appendChild(h);
     const norm = RPG.normalizeSetup(draft), rv = doc.createElement('div'); rv.className = 'review';
     const card = (c, isP) => `<div class="rcard"><div class="row" style="flex-wrap:nowrap">${RPG.Portraits.emblem(c.cls, 56, c.name)}<div><h3>${esc(c.name)}</h3>${esc(D.pronouns[c.pro].label)} · ${esc(D.classes[c.cls].name)} · ${esc(D.backgrounds[c.bg].name)}</div></div>
-      <div>Traits: ${c.traits.map((x) => esc(D.traits[x].name)).join(', ')}.<br>Flaw: ${esc(D.flaws[c.flaw].name)} · Fear: ${esc(D.fears[c.fear].name)} · Wants to: ${esc(D.motives[c.mot].phrase)}.</div>
+      <div>${esc(D.heights[c.height].name)}, ${esc(D.builds[c.build].name.toLowerCase())} build, ${esc(D.ages[c.age].name.toLowerCase())}, ${esc(D.voices[c.voice].name.toLowerCase())} voice.<br>Traits: ${c.traits.map((x) => esc(D.traits[x].name)).join(', ')}.<br>Flaw: ${esc(D.flaws[c.flaw].name)} · Fear: ${esc(D.fears[c.fear].name)} · Wants to: ${esc(D.motives[c.mot].phrase)}.</div>
       ${isP ? `<div>${esc(D.rels[c.rel].name)}; you ${esc(D.mets[c.met].phrase)}.<br><em>“Remember ${esc(c.memory)}.”</em></div>` : ''}
       <div><em>${esc(c.look)}</em></div><div class="tags">${tagList(c, isP).map((t) => `<code>${esc(t)}</code>`).join('')}</div></div>`;
     rv.innerHTML = card(norm.player, false) + card(norm.partner, true); wrap.appendChild(rv);
@@ -411,7 +419,7 @@
   function openJournal() {
     if (!game) { toast('Start an adventure first.'); return; }
     const j = game.journalData();
-    const person = (p, isP) => `<div class="pcard">${RPG.Portraits.emblem(p.cls, 54, p.name)}<div><b>${esc(p.name)}</b> (${esc(p.pro)}), ${esc(p.clsName)}, ${esc(p.bg)}<br>${esc(p.traits.join(' & '))}. Flaw: ${esc(p.flaw)}. Fear: ${esc(p.fear)}. Drive: ${esc(p.mot)}.${isP ? `<br>${esc(p.rel)}; you ${esc(p.metPhrase)}.<br><em>“Remember ${esc(p.memory)}.”</em>` : ''}<br><em>${esc(p.look)}</em></div></div>`;
+    const person = (p, isP) => `<div class="pcard">${RPG.Portraits.emblem(p.cls, 54, p.name)}<div><b>${esc(p.name)}</b> (${esc(p.pro)}), ${esc(p.clsName)}, ${esc(p.bg)}<br>${esc(p.body)}<br>${esc(p.traits.join(' & '))}. Flaw: ${esc(p.flaw)}. Fear: ${esc(p.fear)}. Drive: ${esc(p.mot)}.${isP ? `<br>${esc(p.rel)}; you ${esc(p.metPhrase)}.<br><em>“Remember ${esc(p.memory)}.”</em>` : ''}<br><em>${esc(p.look)}</em></div></div>`;
     const pv = j.party, cond = (c) => c.length ? c.map((x) => `<li><b>${esc(x.name)}</b>: ${esc(x.desc)} Fades in a few scenes, or after a rest.</li>`).join('') : '';
     const condHtml = cond(pv.p.conds) + cond(pv.q.conds.map((x) => ({ ...x, name: j.partner.name + ': ' + x.name })));
     openModal('Journal', `<div><b>Chapter ${ROMAN[j.ch]}: ${esc(j.chapterTitle)}</b> · Level ${pv.level}</div>

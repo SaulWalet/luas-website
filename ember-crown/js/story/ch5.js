@@ -82,7 +82,10 @@
 A runner skids to a halt beside you, soot-faced. 'The gate's going! The Warden wants the shards at the stair *now*. Leave the wounded to the healers!'
 
 {partner.name} grips your sleeve. 'Go. I'll be fine, I'll...' 'Don't you dare finish that sentence,' you say. {if:mot:protect}Everything you have ever sworn to protect narrows to one pair of hands.{elif:mot:glory}There is glory at the gate. There is also {partner.name}.{elif:mot:redemption}You have failed someone before. You will not do it again.{elif:mot:revenge}The Hand did this. They will answer for it. Later.{elif:mot:justice}Justice can wait a minute. This cannot.{/if}`,
-      a: { label: `Carry {partner.name} to the healers yourself. Whatever else falls, falls.`, to: 'c5_tamsin', s: `You gather {partner.them} up and run. Behind you the gate shudders, and falls. In front of you, a cellar door, a healer, and {partner.name}'s hand in yours. 'You idiot,' {partner.they} whisper{partner.s}. 'My idiot.'`, fx: { bond: 2, hp: -3, flag: 'stayed_with_partner', log: `Carried {partner.name} to the healers while the gate of Highcairn fell.` } },
+      a: [
+        { when: 'build:muscular|build:broad|build:athletic', label: `Sweep {partner.name} up into your arms and carry {partner.them} the whole way yourself.`, to: 'c5_tamsin', s: `You lift {partner.them} as if {partner.they} {partner.was} made of straw. Behind you the gate shudders, and falls. In front of you: a cellar door, a healer, and {partner.name}'s arm around your neck. 'You are *very* strong,' {partner.they} murmur{partner.s}, 'and *very* stupid. My idiot.'`, fx: { bond: 2, flag: 'stayed_with_partner', log: `Carried {partner.name} to the healers while the gate of Highcairn fell.` } },
+        { label: `Carry {partner.name} to the healers yourself. Whatever else falls, falls.`, to: 'c5_tamsin', s: `You gather {partner.them} up and run. Behind you the gate shudders, and falls. In front of you, a cellar door, a healer, and {partner.name}'s hand in yours. 'You idiot,' {partner.they} whisper{partner.s}. 'My idiot.'`, fx: { bond: 2, hp: -3, flag: 'stayed_with_partner', log: `Carried {partner.name} to the healers while the gate of Highcairn fell.` } },
+      ],
       b: [
         { when: 'class:cleric|bg:acolyte', label: `Pour everything into a healing prayer. Quickly, then go.`, skill: 'heal', diff: 0.1, to: 'c5_tamsin',
           s: `The words, the warmth, the whole of your faith in one long breath. The wound knits. {partner.name} sits up, wide-eyed, with colour in {partner.their} cheeks.`, p: `The wound closes, mostly. {partner.name} can stand.`, f: `The prayer falters. {partner.name} manages a thin smile. 'Next time,' {partner.they} whisper{partner.s}.`,
@@ -141,7 +144,7 @@ A runner skids to a halt beside you, soot-faced. 'The gate's going! The Warden w
         { label: `Drag a broken statue across the stair.`, skill: 'force', diff: 0.15, to: 'c5_pass',
           s: `The statue goes over with a satisfying crash. The stair is blocked, and the pursuers have a great deal of arguing ahead.`, p: `The statue half-blocks the stair.`, f: `The statue crushes your foot, and does not block the stair.`, fx_f: { hp: -6, cond: 'bruised' } },
       ],
-      c: { label: `Take {partner.name}'s arm and help {partner.them} up the stair.`, skill: 'protect', diff: 0.15, mods: [['cond:bruised', -0.03]], to: 'c5_pass',
+      c: { label: `Take {partner.name}'s arm and help {partner.them} up the stair.`, skill: 'protect', diff: 0.15, mods: [['cond:bruised', -0.03], ['build:muscular', 0.06], ['build:broad', 0.05], ['build:slight', -0.05], ['age:elder', -0.04]], to: 'c5_pass',
         s: `You take most of {partner.their} weight. {partner.name} leans, silent, and says nothing about it. It is the most honest conversation you have had in a day.`, p: `You carry {partner.them} when you must, and run when you can.`, f: `You both stumble, and a spear scrapes the stone by your head.`, fx_s: { bond: 1 }, fx_p: { hp: -3 }, fx_f: { hp: -5 } },
     },
 

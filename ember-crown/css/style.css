@@ -58,7 +58,7 @@ button { cursor: pointer; }
 .create h2 { font-family: var(--font-display); margin: 0; font-size: 1.25rem; color: #5a3410; letter-spacing: .05em; }
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field > label, .field > .lbl { font-family: var(--font-display); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: #6b3f12; }
-.field .hint { font-size: .8rem; color: #7a5a30; font-style: italic; }
+.create .hint, .field .hint { font-size: .8rem; color: #7a5a30; font-style: italic; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .create input[type=text], .create textarea { width: 100%; background: #fff8e4; border: 1px solid #a98a52; border-radius: 8px; padding: 9px 11px; color: var(--ink); font-size: 1rem; }

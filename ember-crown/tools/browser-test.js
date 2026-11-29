@@ -40,9 +40,11 @@ async function createCharactersViaUI(page) {
   // validation: Next with nothing chosen must be refused with a visible message
   await page.fill('input[type=text]', '');
   await page.click('#btn-next');
-  check((await page.textContent('.err')).includes('Still needed'), 'creation: empty hero was not rejected with a message');
+  const firstErr = await page.textContent('.err');
+  check(firstErr.includes('Still needed') && firstErr.includes('a height') && firstErr.includes('a build'), 'creation: empty hero was not rejected with a message naming the missing physique fields: ' + firstErr);
   await page.fill('input[type=text]', 'Mira');
   await page.click('.chip:has-text("she / her")'); await page.click('.cls:has-text("Rogue")'); await page.click('.chip:has-text("Street Orphan")');
+  await page.click('.chip:text-is("Tall")'); await page.click('.chip:text-is("Athletic")'); await page.click('.chip:text-is("Adult")'); await page.click('.chip:text-is("Warm")');
   await page.click('.chip:has-text("Cunning")'); await page.click('.chip:has-text("Reckless")'); await page.click('.chip:has-text("Pride")');
   await page.click('.chip:has-text("Fire")'); await page.click('.chip:has-text("Protect the helpless")');
   await page.fill('textarea >> nth=0', 'Wind-burned, with a crooked grin and a scar through one eyebrow.');
@@ -57,7 +59,7 @@ async function createCharactersViaUI(page) {
   await page.click('#btn-next');
   await page.waitForSelector('.review');
   const reviewText = await page.textContent('.review');
-  check(reviewText.includes('class:rogue') && reviewText.includes('trait:cunning') && reviewText.includes('fear:fire') && reviewText.includes('rel:romantic'), 'review pane does not show the structured tags');
+  check(reviewText.includes('class:rogue') && reviewText.includes('trait:cunning') && reviewText.includes('fear:fire') && reviewText.includes('rel:romantic') && reviewText.includes('height:tall') && reviewText.includes('build:athletic') && reviewText.includes('age:adult') && reviewText.includes('voice:warm'), 'review pane does not show the structured tags');
   await shot(page, '04-create-review');
   await page.click('#btn-next');
 }

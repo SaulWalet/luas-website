@@ -73,7 +73,7 @@ She unrolls a map across the table. 'Beneath Cinderspire sleeps Auroth, the Cind
       id: 'c2_corvin', ch: 2, bg: 'city', mus: 'tavern', title: 'A Man in a Green Coat',
       text: `A man in a green coat has been following you since the apothecary. When you stop to confront him he simply sits down across from you at a wine-stall and smiles like the sun coming out.
 
-'Corvin Lark. At your service, and at nobody else's if I can help it.' Lean, quick, with a rapier worn like a rumour and eyes that are counting your pockets. 'That little sunrise you carry. I would pay a thousand crowns for it. Cash. Tonight.'
+'Corvin Lark. At your service, and at nobody else's if I can help it.' Lean, quick, with a rapier worn like a rumour and eyes that are counting your pockets. {if:height:towering|height:tall}He has to tilt his head back to meet your eye, and does it with great dignity.{elif:height:short}He looks down at you from a clear head's height, and visibly enjoys it.{/if} 'That little sunrise you carry. I would pay a thousand crowns for it. Cash. Tonight.'
 
 {if:p.flaw:distrustful}{partner.name}'s hand drifts to {partner.their} weapon.{elif:p.trait:charming}{partner.name} smiles back, a little too readily.{else}{partner.name} watches him with narrowed eyes.{/if} 'Funny thing,' Corvin adds. 'Seneschal Voss is offering two thousand.'`,
       a: { label: `Decline politely.`, skill: 'persuade', diff: 0.05, to: 'c2_theft',
@@ -148,6 +148,8 @@ Corvin pauses on the next ridge, a dark shape grinning at you across the gap. He
           s: `Three stacks, a gutter, and a leap you will not tell anyone about. You land in front of him.`, p: `You land behind him, but close.`, f: `A chimney pot gives way beneath your hand.`, fx_s: { flag: 'cornered_corvin' }, fx_p: { flag: 'cornered_corvin' } },
         { when: 'class:mage', label: `Cast a feather-fall and make a very short leap very long.`, skill: 'magic', diff: 0.15, to: 'c2_duel',
           s: `The air catches you like a hand. You float across the gap with {partner.name} on your tail, and land before him.`, p: `The spell catches you half-way. You land hard, but you land.`, f: `The spell flutters. You do not fall far, thankfully.`, fx_s: { flag: 'cornered_corvin' } },
+        { when: 'build:muscular|build:broad', label: `Rip a loose roof-beam free and drop it across the gap as a bridge.`, skill: 'force', diff: 0.15, to: 'c2_duel',
+          s: `The beam comes out of its mortar with a groan of old wood, and you slam it across the gap. Corvin stares at it. 'Oh, come *on*,' he calls.`, p: `The beam comes free, but lands crooked. You cross it on all fours.`, f: `The beam is bedded deeper than it looks. You wrench your back for nothing.`, fx_s: { flag: 'cornered_corvin' } },
         { label: `Take the leap. All of it.`, skill: 'flee', diff: 0.22, to: 'c2_duel',
           s: `You clear the gap by an inch, which is as good as a mile.`, p: `You clear the gap, and your landing is not graceful.`, f: `You catch the far edge by your fingers and haul yourself up, bleeding.`, fx_s: { flag: 'cornered_corvin' } },
       ],

@@ -19,8 +19,9 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
 ## What's in it
 
 * **66 scenes, 6 chapters, 5 endings** (*The Lamp Relit*, *Embers Remain*, *Two Roads*, *The Dragonslayer*, *The Hollow Crown*), 9 fights, 14 typed-action moments.
-* **Character creation** for you and your partner: name, pronouns, class (Fighter, Rogue, Ranger, Mage, Cleric, Bard), background, two traits, flaw, fear, motivation, free-text appearance;
-  partner adds relationship, how you met and a shared memory. Everything is stored as tags (`class:rogue trait:reckless fear:fire rel:romantic`, partner tags prefixed `p.`).
+* **Character creation** for you and your partner: name, pronouns, class (Fighter, Rogue, Ranger, Mage, Cleric, Bard), background, **height, build (musculature), age (adults only), voice**, two traits, flaw, fear, motivation, free-text appearance;
+  partner adds relationship, how you met and a shared memory. Everything is stored as tags (`class:rogue trait:reckless fear:fire height:tall build:muscular age:elder voice:warm rel:romantic`, partner tags prefixed `p.`).
+  Physique gives small hidden nudges to the odds (e.g. broad/muscular: stronger and tougher but worse at hiding; short/slight: better at slipping through gaps) and unlocks extra options from chapter 2 on. `node tools/validate.js` checks every tag used in the story exists.
 * **Personalisation ramps up**: chapter 1 uses class options and names; each chapter adds dimensions (traits → fears & the shared memory → flaws & motivations → past choices → everything).
   `node tools/validate.js` prints the measured ramp.
 * **Hidden odds**: no dice are shown. Every risky choice has a success chance from class, background, traits, items, your partner's help (scaled by Bond), current conditions and scene modifiers.
@@ -61,9 +62,9 @@ A brand-new story *file* must also be listed in the `FILES` array in `index.html
 * **Slots** `a`, `b`, `c` are mandatory (every scene shows exactly A, B and C). **Endings**: `ending: { id, title, tone }` and no choices. **Combat**: replace `a/b/c` with
   `combat: { enemies: [{ type: 'cutthroat' }], win: 'id', lose: 'id', tactic: {...}, winText, loseText, ... }` (see `ch1.js` `c1_inn_fight`, and options `duel`, `survive`, `stopAt`, `partnerDown`, `flee`).
 * **Text templates**: `{player.name} {partner.name} {player.they/them/their/theirs/themself/is/has/was/s/es}` (capitalise the last word for sentence starts, e.g. `{partner.They}`),
-  `{player.class} {player.bg} {player.fear} {player.motivation} {player.flaw} {player.look} {partner.rel} {partner.met} {partner.sharedMemory}`, and
+  `{player.class} {player.bg} {player.height} {player.build} {player.age} {player.voice} {player.fear} {player.motivation} {player.flaw} {player.look} {partner.rel} {partner.met} {partner.sharedMemory}`, and
   `{if:cond}…{elif:cond}…{else}…{/if}`. Quote the free-text fields (`*{partner.sharedMemory}*`); they are flavour, never logic.
-* **Conditions**: `class:rogue`, `trait:brave`, `bg:noble`, `fear:fire`, `mot:protect`, `flaw:greedy`, `rel:romantic`, `p.class:mage` (partner), `flag:x`, `item:rope`, `cond:bruised`, `did:scene_id`,
+* **Conditions**: `class:rogue`, `trait:brave`, `bg:noble`, `height:short|average|tall|towering`, `build:slight|lean|medium|athletic|muscular|broad`, `age:young|adult|seasoned|elder`, `voice:soft|plain|warm|commanding|rasping`, `fear:fire`, `mot:protect`, `flaw:greedy`, `rel:romantic`, `p.class:mage` (partner), `flag:x`, `item:rope`, `cond:bruised`, `did:scene_id`,
   `bond>=10`, `hp<40`; combine with `&` (and), `|` (or), `!` (not).
 * **Effects** (`fx`, `fx_s`, `fx_p`, `fx_f`, `onEnter`, `winFx`…): `bond hp php mp cond pcond cure rest flag unflag item lose log` (`log` writes to the journal).
 * **Routing** can depend on state: `to: [['bond>=10', 'end_dawn'], ['', 'end_embers']]` (last entry is the default).

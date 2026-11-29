@@ -21,6 +21,7 @@
     const add = (px, o) => {
       t.add(px + 'class:' + o.cls); t.add(px + 'bg:' + o.bg); o.traits.forEach((x) => t.add(px + 'trait:' + x));
       t.add(px + 'flaw:' + o.flaw); t.add(px + 'fear:' + o.fear); t.add(px + 'mot:' + o.mot); t.add(px + 'pro:' + o.pro);
+      Object.keys(D.bodyTables).forEach((k) => { if (o[k]) t.add(px + k + ':' + o[k]); });
       if (CASTERS.includes(o.cls)) t.add(px + 'caster');
     };
     add('', setup.player); add('p.', setup.partner);
@@ -32,6 +33,8 @@
   class Game {
     constructor(S) {
       this.S = S;
+      // saves made before the physique tags existed get neutral defaults
+      ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!D.bodyTables[k][o[k]]) o[k] = def[k]; }); });
       this.tags = buildTags(S.setup);
       this.events = [];
       this.notes = [];
@@ -43,9 +46,10 @@
     static create(rawSetup) {
       const setup = RPG.normalizeSetup(rawSetup);
       const cls = D.classes[setup.player.cls], pcls = D.classes[setup.partner.cls];
+      const hp0 = cls.hp + RPG.bodyHp(setup.player), php0 = pcls.hp + RPG.bodyHp(setup.partner);
       const S = {
         v: SAVE_VERSION, setup, ch: 1, level: 1, scene: null, phase: 'scene',
-        hp: cls.hp, hpMax: cls.hp, mp: cls.res.max, mpMax: cls.res.max, php: pcls.hp, phpMax: pcls.hp,
+        hp: hp0, hpMax: hp0, mp: cls.res.max, mpMax: cls.res.max, php: php0, phpMax: php0,
         conds: [], pconds: [], bond: RPG.startBond(setup), flags: {}, items: { potion: 1 }, journal: [], visited: {},
         checkpoints: {}, combat: null, pending: null, ending: null, steps: 0,
       };
@@ -97,6 +101,7 @@
         case 'trait2': val = D.traits[o.traits[1]].name.toLowerCase(); break;
         case 'flaw': val = D.flaws[o.flaw].phrase; break;
         case 'fear': val = D.fears[o.fear].phrase; break;
+        case 'height': case 'build': case 'age': case 'voice': val = D.bodyTables[key][o[key]].phrase; break;
         case 'motivation': val = D.motives[o.mot].phrase; break;
         case 'look': val = o.look; break;
         case 'rel': if (who === 'partner') val = D.rels[o.rel].phrase; break;
@@ -145,10 +150,12 @@
       const add = (o) => { if (o && o[skill]) b += o[skill]; };
       add(D.classes[su.player.cls].skills); add(D.backgrounds[su.player.bg].skills);
       su.player.traits.forEach((t) => add(D.traits[t].skills));
+      Object.keys(D.bodyTables).forEach((k) => add(D.bodyTables[k][su.player[k]].skills));
       add(FLAW_MOD[su.player.flaw]);
       for (const id in S.items) if (S.items[id] > 0) add(D.items[id].bonus);
       let pa = (D.classes[su.partner.cls].skills[skill] || 0) + (D.backgrounds[su.partner.bg].skills[skill] || 0) * 0.5;
       su.partner.traits.forEach((t) => { pa += (D.traits[t].skills[skill] || 0) * 0.5; });
+      Object.keys(D.bodyTables).forEach((k) => { pa += (D.bodyTables[k][su.partner[k]].skills[skill] || 0) * 0.5; });
       if (S.combat && S.combat.partnerDown) pa = 0;
       b += pa * 0.3 * (0.6 + S.bond * 0.04);
       return Math.min(b, 0.45);
@@ -371,7 +378,7 @@
     bondWord() { const b = this.S.bond; return b >= 14 ? 'unbreakable' : b >= 10 ? 'strong' : b >= 6 ? 'steady, but tested' : 'strained'; }
     journalData() {
       const S = this.S, su = S.setup;
-      const who = (o, isP) => ({ name: o.name, pro: D.pronouns[o.pro].label, cls: o.cls, clsName: D.classes[o.cls].name, bg: D.backgrounds[o.bg].name, traits: o.traits.map((t) => D.traits[t].name), flaw: D.flaws[o.flaw].name, fear: D.fears[o.fear].name, mot: D.motives[o.mot].name, look: o.look, ...(isP ? { rel: D.rels[o.rel].name, met: D.mets[o.met].name, metPhrase: D.mets[o.met].phrase, memory: o.memory } : {}) });
+      const who = (o, isP) => ({ name: o.name, pro: D.pronouns[o.pro].label, cls: o.cls, clsName: D.classes[o.cls].name, bg: D.backgrounds[o.bg].name, body: `${D.heights[o.height].name} · ${D.builds[o.build].name} build · ${D.ages[o.age].name} · ${D.voices[o.voice].name} voice`, traits: o.traits.map((t) => D.traits[t].name), flaw: D.flaws[o.flaw].name, fear: D.fears[o.fear].name, mot: D.motives[o.mot].name, look: o.look, ...(isP ? { rel: D.rels[o.rel].name, met: D.mets[o.met].name, metPhrase: D.mets[o.met].phrase, memory: o.memory } : {}) });
       return {
         player: who(su.player, false), partner: who(su.partner, true), party: this.partyView(), ch: S.ch, chapterTitle: (RPG.CHAPTERS[S.ch] || {}).title || '',
         items: Object.keys(S.items).filter((i) => S.items[i] > 0).map((i) => ({ name: D.items[i].name + (S.items[i] > 1 ? ' ×' + S.items[i] : ''), desc: D.items[i].desc })),

@@ -42,6 +42,7 @@ for (const px of ['', 'p.']) {
   Object.keys(D.motives).forEach((k) => tagSet.add(px + 'mot:' + k));
   Object.keys(D.pronouns).forEach((k) => tagSet.add(px + 'pro:' + k));
   tagSet.add(px + 'caster');
+  Object.keys(D.bodyTables).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => tagSet.add(px + t + ':' + k)));
 }
 Object.keys(D.rels).forEach((k) => tagSet.add('rel:' + k));
 Object.keys(D.mets).forEach((k) => tagSet.add('met:' + k));
@@ -240,7 +241,7 @@ const kindOf = (a, ch) => {
   const k = a.split(':')[0];
   return ['ident', { bg: 'background', trait: 'traits', flaw: 'flaw', fear: 'fear', mot: 'motivation', rel: 'relationship', met: 'how you met', pro: 'pronouns' }[k] || k];
 };
-const varKind = (v) => (/\.(class)$/i.test(v) ? ['cls', 'class'] : /sharedMemory/.test(v) ? ['ident', 'shared memory'] : /\.fear$/i.test(v) ? ['ident', 'fear'] : /motivation/.test(v) ? ['ident', 'motivation'] : /\.met$/.test(v) ? ['ident', 'how you met'] : /\.rel$/.test(v) ? ['ident', 'relationship'] : /\.(trait1|trait2)$/.test(v) ? ['ident', 'traits'] : /\.flaw$/.test(v) ? ['ident', 'flaw'] : /\.look$/.test(v) ? ['ident', 'appearance'] : /\.bg$/.test(v) ? ['ident', 'background'] : null);
+const varKind = (v) => (/\.(class)$/i.test(v) ? ['cls', 'class'] : /sharedMemory/.test(v) ? ['ident', 'shared memory'] : /\.fear$/i.test(v) ? ['ident', 'fear'] : /motivation/.test(v) ? ['ident', 'motivation'] : /\.met$/.test(v) ? ['ident', 'how you met'] : /\.rel$/.test(v) ? ['ident', 'relationship'] : /\.(trait1|trait2)$/.test(v) ? ['ident', 'traits'] : /\.flaw$/.test(v) ? ['ident', 'flaw'] : /\.look$/.test(v) ? ['ident', 'appearance'] : /\.bg$/.test(v) ? ['ident', 'background'] : /\.(height|build|age|voice)$/.test(v) ? ['ident', 'physique'] : null);
 for (const id of ids) {
   const sc = SC[id], st = stats[sc.ch];
   const c = { cls: 0, ident: 0, hist: 0, local: 0 };
