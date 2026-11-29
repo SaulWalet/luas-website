@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120c08">
+  <meta name="description" content="A single-player fantasy choose-your-own-adventure with hidden-odds combat. Everything, art, music and sound, is generated in code.">
+  <title>Embers of the Hollow Crown</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23201208' stroke='%23d9a24a' stroke-width='5'/%3E%3Cpath d='M50 18 C64 38 72 48 63 64 C58 72 42 72 37 64 C28 48 44 38 50 18Z' fill='%23ff9a3a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage" aria-hidden="true">
+      <canvas id="bgA" class="bg"></canvas>
+      <canvas id="bgB" class="bg"></canvas>
+      <div id="vignette"></div>
+      <div id="flash"></div>
+    </div>
+    <section id="screen-title" class="screen active" aria-label="Title"></section>
+    <section id="screen-create" class="screen" aria-label="Character creation"></section>
+    <section id="screen-game" class="screen" aria-label="Game"></section>
+    <div id="modal-root"></div>
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <div id="chapter-card" aria-hidden="true"></div>
+  </div>
+  <noscript><p style="position:fixed;inset:0;z-index:99;background:#120c08;color:#f0e2bd;padding:2rem;font-family:serif">This game needs JavaScript. Everything runs locally in your browser.</p></noscript>
+
+  <!-- classic scripts (not ES modules): Chromium blocks module scripts on file://, and this must run by opening this file -->
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/intent.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/story/meta.js"></script>
+  <script src="js/story/ch1.js"></script>
+  <script src="js/story/ch2.js"></script>
+  <script src="js/story/ch3.js"></script>
+  <script src="js/story/ch4.js"></script>
+  <script src="js/story/ch5.js"></script>
+  <script src="js/story/ch6.js"></script>
+  <script src="js/audio-files.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/visuals.js"></script>
+  <script src="js/portraits.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
