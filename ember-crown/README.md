@@ -33,6 +33,7 @@ The game autosaves at every scene (browser `localStorage`) and keeps a checkpoin
 ## How to add scenes
 
 Scenes are plain objects in `js/story/chN.js`, registered with `RPG.addScenes([...])`. Add a chapter title in `js/story/meta.js`. Then run `node tools/validate.js`.
+A brand-new story *file* must also be listed in the `FILES` array in `index.html` and in `tools/load.js` (editing an existing chapter file needs neither).
 
 ```js
 {
@@ -68,12 +69,21 @@ Scenes are plain objects in `js/story/chN.js`, registered with `RPG.addScenes([.
 * **Routing** can depend on state: `to: [['bond>=10', 'end_dawn'], ['', 'end_embers']]` (last entry is the default).
 * New classes, traits, items, conditions and enemies live in `js/data.js`. All balance numbers (enemy HP/damage, Bond gain) are in `DATA.TUNING`.
 
+## Putting it online / playing on a phone
+
+It is just static files; any static host works. Easiest: drag the `ember-crown` folder onto Netlify Drop (or similar) and open the link on your phone. Notes:
+
+* `index.html` loads its own files through a small loader. If the page is served at `.../ember-crown` **without a trailing slash** (what `cleanUrls` + `trailingSlash:false` hosts such as this repo's Vercel config do), the loader pins `<base>` to that folder so `css/` and `js/` still resolve. Over `file://`, with a trailing slash, or with `/index.html`, it changes nothing. If a file still cannot load, the page shows which one instead of staying blank.
+* `node tools/hosting-test.js` checks this against an *emulation* of those rules (not Vercel itself), including a control that proves the old plain `<script>` tags break there.
+* iPhones may mute Web Audio when the silent switch is on; I have not verified that on a device.
+
 ## Tests
 
 ```
 node tools/validate.js                 # story graph: targets, dead ends, endings, defaults, tags/flags, templates for 36 setups, personalisation ramp
 node tools/validate.js --selftest      # injects broken scenes; must FAIL and list each defect (proves the validator works)
 node tools/playthrough.js --runs 800   # random + "smart" + caring + selfish bots through the real engine; invariants, ending coverage, combat win-rates
+node tools/hosting-test.js             # boots under /ember-crown, /ember-crown/, /index.html and nested paths (emulated cleanUrls host) + a control that must fail
 node tools/browser-test.js --shots dir # real Chromium over file://: creation UI, keyboard, typewriter, music switching, mobile layout, audio levels, 0 console errors
 ```
 (`browser-test.js` needs Playwright. The first two need only Node.)
