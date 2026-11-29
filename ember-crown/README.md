@@ -73,6 +73,8 @@ A brand-new story *file* must also be listed in the `FILES` array in `index.html
 
 ## Putting it online / playing on a phone
 
+**Opening it from a phone's file manager?** Use **`ember-crown-single.html`** (everything in one file). The multi-file `index.html` shows a blank white page there, because Android hands over a lone `content://` file with no folder next to it, so `css/` and `js/` cannot load. The single file also copes with browsers that deny `localStorage` for such pages (the game plays, it just cannot save). It is generated: after changing any source file run `node tools/build-single.js` (`--check` verifies it is current; `tools/single-file-test.js` fails if it is stale).
+
 It is just static files; any static host works. Easiest: drag the `ember-crown` folder onto Netlify Drop (or similar) and open the link on your phone. Notes:
 
 * `index.html` loads its own files through a small loader. If the page is served at `.../ember-crown` **without a trailing slash** (what `cleanUrls` + `trailingSlash:false` hosts such as this repo's Vercel config do), the loader pins `<base>` to that folder so `css/` and `js/` still resolve. Over `file://`, with a trailing slash, or with `/index.html`, it changes nothing. If a file still cannot load, the page shows which one instead of staying blank.
@@ -86,6 +88,7 @@ node tools/validate.js                 # story graph: targets, dead ends, ending
 node tools/validate.js --selftest      # injects broken scenes; must FAIL and list each defect (proves the validator works)
 node tools/playthrough.js --runs 800   # random + "smart" + caring + selfish bots through the real engine; invariants, ending coverage, combat win-rates
 node tools/hosting-test.js             # boots under /ember-crown, /ember-crown/, /index.html and nested paths (emulated cleanUrls host) + a control that must fail
+node tools/single-file-test.js         # the one-file build, alone in an empty folder, with and without storage, phone viewport (emulates a file-manager open)
 node tools/browser-test.js --shots dir # real Chromium over file://: creation UI, keyboard, typewriter, music switching, mobile layout, audio levels, 0 console errors
 ```
 (`browser-test.js` needs Playwright. The first two need only Node.)

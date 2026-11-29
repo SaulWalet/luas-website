@@ -13,7 +13,7 @@
        Why a loader instead of plain <script src="js/..."> tags: some hosts (e.g. Vercel with cleanUrls + trailingSlash:false) serve this page at
        ".../ember-crown" WITHOUT a trailing slash. The browser then resolves "js/core.js" against the parent folder and the game fails to load.
        So when the URL looks like a folder without a slash, pin <base> to that folder first. Everywhere else (file://, ".../", ".../index.html") nothing changes.
-       To add a story file, add it to FILES below AND to tools/load.js. */
+       To add a story file, add it to FILES below AND to tools/load.js, then rebuild ember-crown-single.html (node tools/build-single.js). */
     (function () {
       var path = location.pathname, last = path.split('/').pop(), base = '';
       if (location.protocol !== 'file:' && path.charAt(path.length - 1) !== '/' && !/\.html?$/i.test(last)) base = path + '/';
