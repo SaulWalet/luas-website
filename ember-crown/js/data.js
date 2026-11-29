@@ -155,7 +155,10 @@
     athletic: B('Athletic', 'athletic', 'Strong and agile in equal measure.', { flee: 0.03, force: 0.02, endure: 0.02 }, 1),
     muscular: B('Muscular', 'muscular', 'Built to lift, shove and hold.', { force: 0.05, intimidate: 0.03, endure: 0.03, protect: 0.02, sneak: -0.03 }, 2),
     broad: B('Broad', 'broad-shouldered', 'A wall of a person. Hard to move, hard to hide.', { force: 0.03, endure: 0.05, protect: 0.04, flee: -0.04, sneak: -0.05 }, 3),
+    titanic: B('Titanic', 'titanically muscled', 'Biceps the size of heads, quads the size of torsos. Only your partner can be built like this.', { force: 0.1, intimidate: 0.06, endure: 0.06, protect: 0.05, sneak: -0.08, flee: -0.06 }, 5),
   };
+  builds.titanic.only = 'partner'; // special option: selectable and storable ONLY on the partner (enforced in fillChar, the UI and the validator)
+  builds.titanic.dmg = 1.2;         // the partner also hits 20% harder in fights
   const ages = {
     young: B('Young', 'young', 'A young adult: quick, bold, not yet wise.', { flee: 0.02, endure: 0.02, persuade: -0.02, inspect: -0.02 }),
     adult: B('Adult', 'adult', 'In your prime.'),
@@ -301,7 +304,10 @@
     if (!D.pronouns[out.pro]) out.pro = 'they';
     if (!D.classes[out.cls]) out.cls = keys(D.classes)[0];
     if (!D.backgrounds[out.bg]) out.bg = pick(keys(D.backgrounds));
-    Object.keys(D.bodyTables).forEach((k) => { if (!D.bodyTables[k][out[k]]) out[k] = pick(keys(D.bodyTables[k])); });
+    Object.keys(D.bodyTables).forEach((k) => {
+      const t = D.bodyTables[k];
+      if (!RPG.bodyAllowed(k, out[k], isPartner)) out[k] = pick(keys(t).filter((v) => !t[v].only)); // special options are never random and never leak to the wrong character
+    });
     let tr = (out.traits || []).filter((t, i, a) => D.traits[t] && a.indexOf(t) === i).slice(0, 2);
     while (tr.length < 2) { const t = pick(keys(D.traits)); if (!tr.includes(t)) tr.push(t); }
     out.traits = tr;
@@ -322,6 +328,9 @@
     const one = (isP) => ({ name: '', pro: pick(keys(D.pronouns)), cls: pick(keys(D.classes)), bg: pick(keys(D.backgrounds)), traits: [], flaw: '', fear: '', mot: '', look: '', ...(isP ? { rel: '', met: '', memory: '' } : {}) });
     return RPG.normalizeSetup({ player: one(false), partner: one(true) }, rnd);
   };
+  /** may this character have this physique value? (`only: 'partner'` options are partner-only) */
+  RPG.bodyAllowed = (attr, value, isPartner) => { const o = RPG.DATA.bodyTables[attr][value]; return !!o && (!o.only || (isPartner && o.only === 'partner')); };
+  RPG.bodyChoices = (attr, isPartner) => Object.keys(RPG.DATA.bodyTables[attr]).filter((v) => RPG.bodyAllowed(attr, v, isPartner));
   RPG.bodyHp = (o) => RPG.DATA.builds[o.build].hp + RPG.DATA.ages[o.age].hp;
   RPG.startBond = (setup) => RPG.DATA.TUNING.bondStartBase + RPG.DATA.rels[setup.partner.rel].bond + RPG.DATA.mets[setup.partner.met].bond;
 })(typeof window !== 'undefined' ? window : globalThis);

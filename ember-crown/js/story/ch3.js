@@ -74,6 +74,8 @@ Behind the altar, exactly as the old maps promise, a stair descends into black. 
           s: `Slow, careful, and entirely effective.`, p: `Slow and mostly effective.`, f: `A pebble sets off a plate. You dive aside, and the blade misses you narrowly.`, fx_f: { hp: -5 } },
       ],
       c: [
+        { when: 'p.build:titanic', label: `Let {partner.name} jam the scythe-slots shut with {partner.their} bare arms while you walk through.`, skill: 'protect', diff: 0.08, to: 'c3_lamps',
+          s: `{partner.name} plants both hands in the wall, and the blades, which have cut through a century of lamp-keepers, simply stop. 'Hurry,' {partner.they} say{partner.s} through {partner.their} teeth. 'It *tickles*.'`, p: `The blades slow, shudder, and nick {partner.name}'s forearms before you are through.`, f: `A scythe finds the gap {partner.name} could not cover. It is not a small cut.`, fx_s: { bond: 1 }, fx_p: { php: -3 }, fx_f: { php: -7 } },
         { when: 'p.class:rogue|p.class:ranger|p.class:bard', label: `Let {partner.name} take point. This is exactly {partner.their} kind of work.`, skill: 'inspect', diff: 0.08, to: 'c3_lamps',
           s: `{partner.name} lights up. 'Trust me,' {partner.they} say{partner.s}, and you do. {partner.They} thread the corridor like a needle, and look back at you, delighted.`, p: `{partner.name} finds most of the way, and you cover the rest.`, f: `{partner.name} misjudges a plate. You pull {partner.them} back by the collar.`, fx_s: { bond: 1 }, fx_f: { hp: -3 } },
         { label: `Make a run for it. Speed beats traps.`, skill: 'flee', diff: 0.25, to: 'c3_lamps',
@@ -171,10 +173,10 @@ At the far end stands a wide stone basin, its rim carved with Lamplighter script
 
     {
       id: 'c3_shade', ch: 3, bg: 'dungeon', mus: 'combat', title: 'The Gloom Shade', sfx: 'roar',
-      text: `{if:flag:rescued_before}{partner.name} is free, shaking and furious, but the shade is between you and the vault, a thing like the memory of a drowned man, long fingers trailing frost.{else}The darkness takes shape: a Gloom Shade, a thing like the memory of a drowned man, long fingers trailing frost. It has {partner.name} wrapped in its coils, held above the stone, and it turns its hollow face toward the shard in your pack and *hungers*.{/if}`,
+      text: `{if:flag:rescued_before}{partner.name} is free, shaking and furious, but the shade is between you and the vault, a thing like the memory of a drowned man, long fingers trailing frost.{elif:p.build:titanic}{partner.name} has torn the coils apart with both hands, and stands in the wreckage of them, furious. The shade, a thing like the memory of a drowned man, hangs between you and the vault with its long fingers trailing frost.{else}The darkness takes shape: a Gloom Shade, a thing like the memory of a drowned man, long fingers trailing frost. It has {partner.name} wrapped in its coils, held above the stone, and it turns its hollow face toward the shard in your pack and *hungers*.{/if}`,
       combat: {
         enemies: [{ type: 'shade' }, { type: 'skeleton', when: '!flag:quill_blessing' }],
-        partnerDown: '!flag:rescued_before',
+        partnerDown: '!flag:rescued_before&!p.build:titanic',
         tactic: { label: `Smash the nearest lamp. Fire is light, and light hurts it.`, skill: 'force', diff: 0.1, one: true, dmg: [10, 15], stun: true, s: `The lamp shatters. Burning oil splashes the shade, which shrieks and recoils.`, p: `The oil splashes only half of it. The shade hisses.`, f: `The lamp bounces, and rolls away unbroken.` },
         win: 'c3_vault', lose: 'c3_shade_lost', loseCond: 'gloom',
         winText: `The shade unravels into threads of cold that drift upward and go out. In the silence, {partner.name}'s breathing is the loudest sound in the world. 'Don't,' {partner.they} whisper{partner.s}, 'do that again.' {if:rel:romantic}You hold each other a little longer than the moment needs.{/if}`,
@@ -227,6 +229,8 @@ Carved around the plinth is the inscription Quill spoke of: *The Lamp does not b
           s: `A dome of pale light flares above the stair. Stone strikes it and slides off. You walk out under it, hair on end.`, p: `The ward flickers. You run the last stretch beneath it.`, f: `The ward collapses, and you with it.`, fx_f: { hp: -7, cond: 'dazed' } },
         { when: 'class:cleric', label: `Call a column of light to hold the ceiling.`, skill: 'magic', diff: 0.22, to: 'c4_gates',
           s: `Warm light fills the stairwell. The rubble hesitates, as if embarrassed, and you pass.`, p: `The light holds for half the stair.`, f: `The light flickers, and the roof falls.`, fx_f: { hp: -7, cond: 'dazed' } },
+        { when: 'p.build:titanic', label: `Let {partner.name} brace the collapsing stair on {partner.their} shoulders while you climb past.`, skill: 'protect', diff: 0.12, to: 'c4_gates',
+          s: `{partner.name} sets {partner.their} back against the falling ceiling and *pushes*. Stone groans, and holds. You climb past. {partner.They} follow{partner.s} last, with half the stair still on {partner.their} shoulders, and throw{partner.s} it down behind you.`, p: `{partner.name} holds the ceiling until you are through, then comes out limping and swearing.`, f: `The ceiling wins by an inch. {partner.name} drags you both out of the dust.`, fx_s: { bond: 1 }, fx_p: { php: -4 }, fx_f: { php: -8, hp: -3 } },
         { when: 'build:muscular|build:broad', label: `Shoulder the falling slab and hold it for a few heartbeats.`, skill: 'endure', diff: 0.2, mods: [['flag:took_hoard', -0.06]], to: 'c4_gates',
           s: `The slab comes down across your shoulders and you *hold* it. Something in your back says no; you say it louder. {partner.name} scrambles under you and out.`, p: `You hold it long enough. Then it drops, and for a moment you are underneath it.`, f: `It is far heavier than it looks.`, fx_s: { bond: 1 }, fx_p: { hp: -4 }, fx_f: { hp: -8, cond: 'bruised' } },
         { label: `Take {partner.name}'s hand and run together.`, skill: 'protect', diff: 0.18, to: 'c4_gates',

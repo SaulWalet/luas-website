@@ -28,6 +28,7 @@ function setupFor(i) { // cycle every option so each class / fear / motivation /
   s.partner.traits = [traits[(i + 4) % 12], traits[(i + 7) % 12]];
   const body = (o, j) => { o.height = heights[(i + j) % heights.length]; o.build = builds[(i * 3 + j) % builds.length]; o.age = ages[(i + 2 * j) % ages.length]; o.voice = voices[(i + j) % voices.length]; };
   body(s.player, 0); body(s.partner, 3);
+  if (i % 9 === 0) s.partner.build = 'titanic'; // the special partner-only build: exercise every story branch that uses it
   s.player.name = i % 7 === 0 ? 'X'.repeat(24) : s.player.name; s.partner.memory = i % 9 === 0 ? 'the "night" of *fire* & {braces}' : s.partner.memory;
   return RPG.normalizeSetup(s);
 }
@@ -90,6 +91,7 @@ function play(run, setup, policy, opts) {
   const ctx = { run, seed: SEED + run, setupTag: `${setup.player.cls}/${setup.partner.rel}/${policy}` };
   RPG.seedRng(ctx.seed);
   const g = RPG.Game.create(setup);
+  if (g.S.setup.player.build === 'titanic') fail(ctx, 'the hero has the partner-only build');
   const res = { ending: null, actions: 0, combats: [], visited: new Set(), bond: null, bondAtChoice: null, ctx };
   let guard = 0, cMin = 1, cMinQ = 1, cDown = false;
   while (guard++ < 1500) {
@@ -130,6 +132,15 @@ function play(run, setup, policy, opts) {
   }
   if (guard >= 1500) fail(ctx, `soft-lock or loop: no ending after 1500 steps (last scene ${g.S.scene})`);
   return res;
+}
+
+/* ---------- partner-only tag enforcement ---------- */
+{
+  const forced = RPG.normalizeSetup({ player: { build: 'titanic' }, partner: { build: 'titanic' } });
+  if (forced.player.build === 'titanic') problems.push('partner-only build leaked onto the hero');
+  if (forced.partner.build !== 'titanic') problems.push('the partner lost their explicitly chosen special build');
+  RPG.seedRng(99);
+  for (let i = 0; i < 2000; i++) { const s = RPG.randomSetup(); if (s.player.build === 'titanic' || s.partner.build === 'titanic') { problems.push('a random setup picked the special build'); break; } }
 }
 
 /* ---------- runs ---------- */

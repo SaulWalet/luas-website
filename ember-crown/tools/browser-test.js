@@ -48,18 +48,22 @@ async function createCharactersViaUI(page) {
   await page.click('.chip:has-text("Cunning")'); await page.click('.chip:has-text("Reckless")'); await page.click('.chip:has-text("Pride")');
   await page.click('.chip:has-text("Fire")'); await page.click('.chip:has-text("Protect the helpless")');
   await page.fill('textarea >> nth=0', 'Wind-burned, with a crooked grin and a scar through one eyebrow.');
+  check((await page.locator('.chip:text-is("Titanic")').count()) === 0, 'creation: the HERO form offers the partner-only Titanic build'); // checked on the hero screen, before moving on
   await shot(page, '02-create-hero');
   await page.click('#btn-next');
   await page.waitForSelector('h2:has-text("Who stands beside you")');
   await page.click('button:has-text("Randomise this character")');
   await page.fill('input[type=text]', 'Bram');
   await page.click('.chip:has-text("he / him")'); await page.click('.chip:has-text("Romantic partner")'); await page.click('.chip:has-text("Pulled each other")');
+  check((await page.locator('.chip:text-is("Titanic")').count()) === 1, 'creation: the partner form does not offer the Titanic build');
+  await page.click('.chip:text-is("Titanic")');
   await page.fill('textarea >> nth=1', 'the night we hid from the rain in a stranger hayloft');
   await shot(page, '03-create-partner');
   await page.click('#btn-next');
   await page.waitForSelector('.review');
   const reviewText = await page.textContent('.review');
   check(reviewText.includes('class:rogue') && reviewText.includes('trait:cunning') && reviewText.includes('fear:fire') && reviewText.includes('rel:romantic') && reviewText.includes('height:tall') && reviewText.includes('build:athletic') && reviewText.includes('age:adult') && reviewText.includes('voice:warm'), 'review pane does not show the structured tags');
+  check((reviewText.match(/build:titanic/g) || []).length === 1, 'review: expected exactly one build:titanic (the partner)');
   await shot(page, '04-create-review');
   await page.click('#btn-next');
 }
@@ -131,7 +135,21 @@ async function autoplay(page, label, opts) {
   if (s.phase === 'ending') { notes.push(`desktop run reached ending in ${steps} UI actions: ${await page.evaluate(() => RPG.UI.game().S.ending.title)}`); await page.waitForTimeout(300); await shot(page, '09-ending'); }
 
   /* ---------------- 2. save + Continue after reload ---------------- */
-  await page.reload(); await page.waitForSelector('#btn-continue');
+  // Persistence check. Headless Chromium over file:// occasionally shows a STALE localStorage view right after page.reload() (seen in ~1 of 3 full runs;
+  // a fresh navigation always shows the full save, same byte size). So: try reload first, note the artefact, then require the save via a fresh navigation.
+  const preReload = await page.evaluate(() => ({ phase: RPG.UI.game().S.phase, scene: RPG.UI.game().S.scene, size: (localStorage.getItem('emberCrown.save.v1') || '').length }));
+  check(preReload.size > 1000, 'no autosave present before reload');
+  await page.reload();
+  let gotContinue = await page.waitForSelector('#btn-continue', { timeout: 4000 }).then(() => true, () => false);
+  if (!gotContinue) {
+    notes.push('headless Chromium showed no save right after page.reload() (stale storage view, not data loss); verifying with a fresh navigation');
+    await page.goto(URL); gotContinue = await page.waitForSelector('#btn-continue', { timeout: 8000 }).then(() => true, () => false);
+  }
+  if (!gotContinue) {
+    const diag = await page.evaluate(() => ({ keys: Object.keys(localStorage), saveLen: (localStorage.getItem('emberCrown.save.v1') || '').length }));
+    fail('Continue button missing even after a fresh navigation. before: ' + JSON.stringify(preReload) + ' after: ' + JSON.stringify(diag) + ' page errors: ' + JSON.stringify(page.__errs.slice(0, 5)));
+    await browser.close(); console.log('\n' + problems.length + ' PROBLEM(S):'); problems.forEach((p) => console.log('  - ' + p)); process.exit(1);
+  }
   await page.click('#btn-continue');
   await page.waitForFunction(() => RPG.UI.game() && RPG.UI.state().screen === 'game', null, { timeout: 5000 }).catch(() => fail('Continue did not open the game'));
   const afterContinue = await page.evaluate(() => RPG.UI.game().S.phase);
@@ -238,4 +256,4 @@ async function autoplay(page, label, opts) {
   await browser.close();
   if (problems.length) { console.log(`\n${problems.length} PROBLEM(S):`); [...new Set(problems)].forEach((p) => console.log('  - ' + p)); process.exit(1); }
   console.log('\nOK: browser test passed (file://, no console errors).');
-})().catch((e) => { console.error('browser-test crashed:', e); process.exit(2); });
+})().catch((e) => { console.error('browser-test crashed:', e.message.split('\n')[0]); if (problems.length) { console.error('problems recorded before the crash:'); [...new Set(problems)].forEach((p) => console.error('  - ' + p)); } process.exit(2); });

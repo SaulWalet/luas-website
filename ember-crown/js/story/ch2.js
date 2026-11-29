@@ -73,7 +73,7 @@ She unrolls a map across the table. 'Beneath Cinderspire sleeps Auroth, the Cind
       id: 'c2_corvin', ch: 2, bg: 'city', mus: 'tavern', title: 'A Man in a Green Coat',
       text: `A man in a green coat has been following you since the apothecary. When you stop to confront him he simply sits down across from you at a wine-stall and smiles like the sun coming out.
 
-'Corvin Lark. At your service, and at nobody else's if I can help it.' Lean, quick, with a rapier worn like a rumour and eyes that are counting your pockets. {if:height:towering|height:tall}He has to tilt his head back to meet your eye, and does it with great dignity.{elif:height:short}He looks down at you from a clear head's height, and visibly enjoys it.{/if} 'That little sunrise you carry. I would pay a thousand crowns for it. Cash. Tonight.'
+'Corvin Lark. At your service, and at nobody else's if I can help it.' Lean, quick, with a rapier worn like a rumour and eyes that are counting your pockets. {if:height:towering|height:tall}He has to tilt his head back to meet your eye, and does it with great dignity.{elif:height:short}He looks down at you from a clear head's height, and visibly enjoys it.{/if} {if:p.build:titanic}Then he notices {partner.name}'s arms, glances at his own rapier, and then at the nearest exit.{/if} 'That little sunrise you carry. I would pay a thousand crowns for it. Cash. Tonight.'
 
 {if:p.flaw:distrustful}{partner.name}'s hand drifts to {partner.their} weapon.{elif:p.trait:charming}{partner.name} smiles back, a little too readily.{else}{partner.name} watches him with narrowed eyes.{/if} 'Funny thing,' Corvin adds. 'Seneschal Voss is offering two thousand.'`,
       a: { label: `Decline politely.`, skill: 'persuade', diff: 0.05, to: 'c2_theft',
@@ -132,7 +132,7 @@ There is a note on your pillow in an elegant hand: *Sorry. Truly. Someone has to
 
     {
       id: 'c2_roofs', ch: 2, bg: 'city', mus: 'combat', title: 'Over the Slates',
-      text: `Highcairn by night is a staircase of rooftops. Corvin runs like water, over tiles slick with dew, across alleys that open like mouths, past laundry lines and chimney stacks. {partner.name} is a step behind you, then half a step, then a heartbeat, as {partner.their} boot skids on a loose tile and {partner.they} go{partner.es} sliding toward the edge.
+      text: `Highcairn by night is a staircase of rooftops. Corvin runs like water, over tiles slick with dew, across alleys that open like mouths, past laundry lines and chimney stacks. {if:p.build:titanic}The tiles crack under {partner.name}'s every stride, and a surprising amount of roof follows you across the city. {/if}{partner.name} is a step behind you, then half a step, then a heartbeat, as {partner.their} boot skids on a loose tile and {partner.they} go{partner.es} sliding toward the edge.
 
 Corvin pauses on the next ridge, a dark shape grinning at you across the gap. He raises two fingers in salute. The shard glints in his other hand.`,
       a: { label: `Catch {partner.name} first.`, skill: 'protect', diff: 0.18, to: 'c2_duel',

@@ -36,7 +36,7 @@
     const wrap = doc.createElement('div'); wrap.className = 'chips'; wrap.setAttribute('role', opts.max > 1 ? 'group' : 'radiogroup');
     let sel = opts.values ? opts.values.slice() : opts.value ? [opts.value] : [];
     const btns = opts.options.map((o) => {
-      const b = doc.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.v = o.v; b.title = o.tip || '';
+      const b = doc.createElement('button'); b.type = 'button'; b.className = 'chip' + (o.cls ? ' ' + o.cls : ''); b.dataset.v = o.v; b.title = o.tip || '';
       b.innerHTML = esc(o.label) + (o.sub ? ` <small>${esc(o.sub)}</small>` : '');
       b.setAttribute('aria-pressed', sel.includes(o.v) ? 'true' : 'false');
       b.addEventListener('click', () => {
@@ -51,6 +51,8 @@
     return wrap;
   }
   const field = (label, content, hint) => { const f = doc.createElement('div'); f.className = 'field'; const l = doc.createElement('div'); l.className = 'lbl'; l.textContent = label; f.appendChild(l); f.appendChild(content); if (hint) { const h = doc.createElement('div'); h.className = 'hint'; h.textContent = hint; f.appendChild(h); } return f; };
+  // physique options for this character: partner-only ones (e.g. build:titanic) are simply not offered to the hero
+  const bodyOpts = (attr, isP) => RPG.bodyChoices(attr, isP).map((k) => ({ v: k, label: D.bodyTables[attr][k].name, tip: D.bodyTables[attr][k].blurb, cls: D.bodyTables[attr][k].only ? 'special' : '' }));
   const optsOf = (tbl, sub) => Object.keys(tbl).map((k) => ({ v: k, label: tbl[k].name || tbl[k].label, tip: tbl[k].blurb || '', sub: sub ? sub(tbl[k]) : '' }));
 
   /* ================================================================ TITLE */
@@ -137,10 +139,10 @@
     form.appendChild(field('Class', clsWrap));
     form.appendChild(field('Background', chipGroup({ options: optsOf(D.backgrounds), value: c.bg, onChange: (v) => { c.bg = v; updatePreview(); } })));
     const gb = doc.createElement('div'); gb.className = 'grid2';
-    gb.appendChild(field('Height', chipGroup({ options: optsOf(D.heights), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
-    gb.appendChild(field('Build', chipGroup({ options: optsOf(D.builds), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
-    gb.appendChild(field('Age', chipGroup({ options: optsOf(D.ages), value: c.age, onChange: (v) => { c.age = v; } })));
-    gb.appendChild(field('Voice', chipGroup({ options: optsOf(D.voices), value: c.voice, onChange: (v) => { c.voice = v; } })));
+    gb.appendChild(field('Height', chipGroup({ options: bodyOpts('height', isP), value: c.height, onChange: (v) => { c.height = v; updatePreview(); } })));
+    gb.appendChild(field('Build', chipGroup({ options: bodyOpts('build', isP), value: c.build, onChange: (v) => { c.build = v; updatePreview(); } })));
+    gb.appendChild(field('Age', chipGroup({ options: bodyOpts('age', isP), value: c.age, onChange: (v) => { c.age = v; } })));
+    gb.appendChild(field('Voice', chipGroup({ options: bodyOpts('voice', isP), value: c.voice, onChange: (v) => { c.voice = v; } })));
     form.appendChild(gb);
     const bodyHint = doc.createElement('div'); bodyHint.className = 'hint'; bodyHint.textContent = 'Your body quietly nudges your odds (a broad frame hits harder but cannot hide; a slight one slips through gaps) and unlocks a few options.'; form.appendChild(bodyHint);
     const tHint = doc.createElement('span');

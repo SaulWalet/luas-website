@@ -15,6 +15,7 @@ if (SELFTEST) {
     { id: 'zz_bad_var', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: 'Hello {player.nmae} and {partner.sharedMemry}', a: { label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' }, c: { label: 'c', to: 'c1_gate' } },
     { id: 'zz_no_default', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: 'x', a: { when: 'class:rogue', label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' }, c: { label: 'c', to: 'c1_gate' } },
     { id: 'zz_bad_tag', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: '{if:class:wizard}x{/if}{if:flag:never_set}y{/if}', a: { label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' }, c: { label: 'c', to: 'c1_gate' } },
+    { id: 'zz_player_titan', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: '{if:build:titanic}the hero cannot be titanic{/if}', a: { label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' }, c: { label: 'c', to: 'c1_gate' } },
     { id: 'zz_unclosed', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: '{if:class:rogue}never closed', a: { label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' }, c: { label: 'c', to: 'c1_gate' } },
     { id: 'zz_two_choices', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: 'x', a: { label: 'a', to: 'c1_gate' }, b: { label: 'b', to: 'c1_gate' } },
     { id: 'zz_loop_a', ch: 1, bg: 'forest', mus: 'explore', title: 't', text: 'x', a: { label: 'a', to: 'zz_loop_b' }, b: { label: 'b', to: 'zz_loop_b' }, c: { label: 'c', to: 'zz_loop_b' } },
@@ -42,7 +43,7 @@ for (const px of ['', 'p.']) {
   Object.keys(D.motives).forEach((k) => tagSet.add(px + 'mot:' + k));
   Object.keys(D.pronouns).forEach((k) => tagSet.add(px + 'pro:' + k));
   tagSet.add(px + 'caster');
-  Object.keys(D.bodyTables).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => tagSet.add(px + t + ':' + k)));
+  Object.keys(D.bodyTables).forEach((t) => Object.keys(D.bodyTables[t]).forEach((k) => { const only = D.bodyTables[t][k].only; if (only && (only === 'partner') !== (px === 'p.')) return; tagSet.add(px + t + ':' + k); })); // partner-only tags exist only with the p. prefix, so the story cannot test them on the hero
 }
 Object.keys(D.rels).forEach((k) => tagSet.add('rel:' + k));
 Object.keys(D.mets).forEach((k) => tagSet.add('met:' + k));
@@ -197,9 +198,12 @@ ids.forEach((id) => { if (!canEnd.has(id)) err(`${id}: cannot reach any ending (
 RPG.seedRng(12345);
 const games = [];
 const classes = Object.keys(D.classes), pros = Object.keys(D.pronouns), rels = Object.keys(D.rels);
-for (let i = 0; i < 36; i++) {
+for (let i = 0; i < 48; i++) {
   const s = RPG.randomSetup();
   s.player.cls = classes[i % classes.length]; s.player.pro = pros[i % pros.length]; s.partner.pro = pros[(i + 1) % pros.length]; s.partner.rel = rels[i % rels.length];
+  // cycle every physique value (so every {if:height:...} / build / age / voice branch is rendered), and give every 3rd partner the special build
+  Object.keys(D.bodyTables).forEach((k, j) => { const pl = RPG.bodyChoices(k, false), pa = RPG.bodyChoices(k, true); s.player[k] = pl[(i + j) % pl.length]; s.partner[k] = pa[(i + 2 * j + 1) % pa.length]; });
+  if (i % 3 === 0) s.partner.build = 'titanic';
   games.push(RPG.Game.create(s));
 }
 let rendered = 0;

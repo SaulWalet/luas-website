@@ -68,6 +68,9 @@ button { cursor: pointer; }
 .chip:hover { background: #ffe9ae; }
 .chip[aria-pressed=true] { background: #6b3f12; color: #fbeccb; border-color: #3d2208; box-shadow: 0 0 0 2px #c9a35a88; }
 .chip small { opacity: .7; }
+.chip.special { border-color: #b8742a; background: linear-gradient(#ffeab8, #f4c874); font-weight: 700; }
+.chip.special::before { content: "\2605 "; }
+.chip.special[aria-pressed=true] { background: #8a3f08; color: #fff3d4; border-color: #3d1c04; }
 .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cls { display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid #a98a52; background: #fff4d2; color: #3a2610; border-radius: 10px; padding: 6px 8px; }
 .cls[aria-pressed=true] { background: #6b3f12; color: #fbeccb; box-shadow: 0 0 0 2px #c9a35a; }

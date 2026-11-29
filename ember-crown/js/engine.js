@@ -34,7 +34,7 @@
     constructor(S) {
       this.S = S;
       // saves made before the physique tags existed get neutral defaults
-      ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!D.bodyTables[k][o[k]]) o[k] = def[k]; }); });
+      ['player', 'partner'].forEach((w) => { const o = S.setup[w], def = { height: 'average', build: 'medium', age: 'adult', voice: 'plain' }; Object.keys(def).forEach((k) => { if (!RPG.bodyAllowed(k, o[k], w === 'partner')) o[k] = def[k]; }); });
       this.tags = buildTags(S.setup);
       this.events = [];
       this.notes = [];
@@ -258,7 +258,7 @@
         if (k === 'fear') return 'Fear';
         if (k === 'mot') return 'Motivation';
         if (k === 'flaw') return 'Flaw';
-        if (k === 'p.class') return this.pname();
+        if (k.startsWith('p.')) return this.pname(); // options that depend on the partner are badged with their name
         if (k === 'rel') return 'Bond';
       }
       return '';
@@ -614,7 +614,7 @@
       const S = this.S, C = S.combat, cc = SCENES[S.scene].combat, su = S.setup.partner, pc = D.classes[su.cls];
       if (cc.duel || C.partnerDown || S.php <= 0) return;
       const pn = su.name, t = this.frontEnemy(); if (!t) return;
-      const scale = (0.8 + S.bond / 40) * this.lvlMult() * (S.pconds.some((c) => c.id === 'bruised') ? 0.88 : 1) * (C.buff > 0 ? 1.3 : 1);
+      const scale = (0.8 + S.bond / 40) * this.lvlMult() * (D.builds[su.build].dmg || 1) * (S.pconds.some((c) => c.id === 'bruised') ? 0.88 : 1) * (C.buff > 0 ? 1.3 : 1);
       if (RPG.rand() > 0.86) { this.clog(`${pn} swings at ${t.name} and misses.`); return; }
       const line = (k) => this.fmt(RPG.pick(pc.partner.lines), t.name);
       const low = (S.hp / S.hpMax < 0.5 || S.php / S.phpMax < 0.5);
