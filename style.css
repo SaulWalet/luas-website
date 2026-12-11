@@ -134,9 +134,8 @@ footer a:hover { color: var(--orange-dim); }
 .hero-label {
   font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
   color: var(--orange); margin-bottom: 20px;
-  display: flex; align-items: center; gap: 12px;
+  font-weight: 500;
 }
-.hero-label::before { content: ''; width: 32px; height: 1px; background: var(--orange); }
 
 .hero h1 {
   font-family: 'Barlow Condensed', sans-serif;
@@ -155,10 +154,7 @@ footer a:hover { color: var(--orange-dim); }
 .section-label {
   font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
   color: var(--orange); margin-bottom: 28px;
-  display: flex; align-items: center; gap: 14px;
-}
-.section-label::after {
-  content: ''; flex: 1; height: 1px; background: var(--border);
+  font-weight: 600;
 }
 
 /* ── CTA BUTTON ── */
@@ -202,11 +198,6 @@ footer a:hover { color: var(--orange-dim); }
   border-radius: 10px;
   padding: 60px 40px;
   position: relative; overflow: hidden;
-}
-.cta-box::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, var(--orange), var(--orange-dim));
 }
 .cta-box h2 {
   font-family: 'Barlow Condensed', sans-serif;
@@ -976,22 +967,12 @@ body, nav, footer,
   border: 1px solid var(--border);
   padding: 36px 32px 32px;
   position: relative;
-  overflow: hidden;
   transition: border-color 0.25s, transform 0.25s, background 0.25s;
-}
-.service-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 0; height: 2px;
-  background: var(--orange);
-  transition: width 0.35s ease;
 }
 .service-card:hover {
   border-color: var(--orange);
   transform: translateY(-3px);
 }
-.service-card:hover::before { width: 100%; }
 
 .service-num {
   font-family: 'Barlow Condensed', sans-serif;
